@@ -1,5 +1,8 @@
 # NordDrive changelog
 
+## 1.5.1 — 2026-11-21
+- Radio → Diagnostics now appends a **platform scan**: key system properties (brand, model, board, platform, MCU version, FYT/TS/MTK markers) and the installed radio / MCU / system apps. This identifies non-FYT units (like the Ainavi H6, which is not FYT) so their tuner-control method can be added. Save it to Downloads and share it.
+
 ## 1.5.0 — 2026-11-21
 - **Ecofleet / ABAX driving log** (NordDrive tools → Ecofleet (ABAX)): connects to the ABAX Open API (ecofleet.com is now ABAX) and classifies each trip in your official ABAX mileage log as **work** or **private**, automatically.
   - Rule: a trip is marked **BusinessTrip** when it starts or ends at a known work place (your Workinfo sites, own work sites or saved Work), or when its time overlaps your work (a Workinfo shift or a running NordDrive task). Everything else, including when nothing confirms work, is **PrivateTrip** — the safe default.

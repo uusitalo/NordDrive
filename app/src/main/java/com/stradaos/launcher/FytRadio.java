@@ -103,6 +103,46 @@ final class FytRadio implements ServiceConnection {
           .append("\nlearned tune_fm = ").append(prefs.getInt("tune_fm", -1)).append(", tune_am = ").append(prefs.getInt("tune_am", -1))
           .append("\nwheel keys = ").append(wheel()).append("\n\n");
         synchronized (log) { for (String l : log) sb.append(l).append('\n'); }
+        sb.append(scan());
+        return sb.toString();
+    }
+
+    /** Reports what this unit actually is, so a non-FYT tuner can be supported: key system properties and the radio /
+     * MCU apps installed. The factory radio app's package name identifies the platform (com.syu = FYT, com.microntek =
+     * MTK/MTC, com.txznet / com.ts = Topway, com.autochips = AC8227, etc.). */
+    String scan() {
+        StringBuilder sb = new StringBuilder("\n── Platform scan ──\n");
+        String[] props = {"ro.product.brand", "ro.product.manufacturer", "ro.product.model", "ro.product.device",
+            "ro.product.board", "ro.board.platform", "ro.hardware", "ro.build.display.id", "ro.build.version.release",
+            "ro.build.version.incremental", "ro.mediatek.platform", "ro.sf.lcd_density",
+            "sys.mcu.version", "persist.sys.mcu.version", "persist.sys.ts.version", "ro.ts.platform",
+            "ro.fyt.platform", "sys.fyt.radio_type", "persist.lsec.radio.ms_handler", "ro.hct.platform",
+            "persist.sys.mtk.version", "ro.microntek.version", "ro.txz.version"};
+        for (String p : props) { String v = prop(p); if (v != null && v.length() > 0) sb.append(p).append(" = ").append(v).append('\n'); }
+        sb.append("\nRadio / system / MCU apps:\n");
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            String[] key = {"radio", ".fm", "fmradio", "mcu", "microntek", "txz", "autochips", "syu", "clw", "hct",
+                "hsae", "topway", "canbus", "tuner", "carassist", "carservice", "factory", "hardkey", "mediacenter"};
+            java.util.List<String> hits = new java.util.ArrayList<String>();
+            for (android.content.pm.PackageInfo pi : pm.getInstalledPackages(0)) {
+                String pkg = pi.packageName.toLowerCase(java.util.Locale.ROOT);
+                boolean sys = pi.applicationInfo != null && (pi.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+                for (String k : key) if (pkg.contains(k)) { hits.add((sys ? "[sys] " : "[usr] ") + pi.packageName); break; }
+            }
+            java.util.Collections.sort(hits);
+            for (String h : hits) sb.append(h).append('\n');
+            if (hits.isEmpty()) sb.append("(none matched)\n");
+            // which app opens when the factory radio is launched by the usual actions
+            for (String act : new String[]{"com.radio", "android.intent.action.MUSIC_PLAYER"}) { }
+            android.content.Intent[] probes = {
+                new android.content.Intent("android.intent.action.MAIN").addCategory("android.intent.category.APP_RADIO"),
+                new android.content.Intent("com.android.fmradio.action.FMRADIO_LAUNCH")};
+            for (android.content.Intent it : probes) {
+                android.content.pm.ResolveInfo ri = pm.resolveActivity(it, 0);
+                if (ri != null && ri.activityInfo != null) sb.append("radio intent -> ").append(ri.activityInfo.packageName).append('\n');
+            }
+        } catch (Throwable e) { sb.append("scan error: ").append(e).append('\n'); }
         return sb.toString();
     }
 

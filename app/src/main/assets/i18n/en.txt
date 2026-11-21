@@ -1802,3 +1802,19 @@ Carátulas borradas	Covers deleted
 Reproducir al arrancar y al conectar el celular	Play at startup and when the phone connects
 Empieza a sonar solo: la música del celular por Bluetooth o la app de música preferida	Starts playing by itself: the phone's music over Bluetooth, or the preferred music app
 App preferida	Preferred app
+Estéreo	Stereo
+Local	Local
+Buscar emisoras	Search stations
+Favoritas  ·  toca para sintonizar, mantén para guardar	Favourites  ·  tap to tune, hold to save
+Lista de emisoras de la pantalla	Head unit's station list
+Radio apagada · toca ▶	Radio off · tap ▶
+En esta pantalla el sintonizador lo maneja la app de radio de fábrica: si no cambia de emisora, ábrela una vez.	On this screen the factory radio app runs the tuner: if stations don't change, open it once.
+Conectando con el sintonizador…	Connecting to the tuner…
+Guardar aquí:	Save here:
+Favorita	Favourite
+Vacía: toca «Buscar emisoras» arriba	Empty: tap “Search stations” above
+Usar la radio de NordDrive	Use NordDrive radio
+Sintonizador de la pantalla FYT: favoritas con nombre, dial, RDS y búsqueda. Apagado: el botón Radio abre la de fábrica	The FYT head unit's tuner: named favourites, dial, RDS and search. Off: the Radio button opens the factory app
+Abrir la radio	Open the radio
+Radio FM	FM radio
+Radio AM	AM radio

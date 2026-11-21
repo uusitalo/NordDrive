@@ -1,5 +1,12 @@
 # NordDrive changelog
 
+## 1.1.0 — 2026-11-21
+- NordDrive radio for FYT head units (MCU tuner, e.g. Ainavi H6 / ST TDA7708): full-screen page with big station name + frequency, RDS radio text, stereo/TP/TA flags, a drag-to-tune dial (tap a side = one step), seek and step, FM/AM, Stereo/Local/AF/TA switches, 12 named favourites (tap = tune, hold = save/delete), and the head unit's station list filled by "Search stations".
+- Talks to the tuner through FYT's com.syu.ms service (radio module 1). Learns on first tune whether this unit wants direct-MCU or band-limit frequency commands and remembers it. Protocol credit: FYT launcher's FinalRadio constants and github.com/nikhil914/CarRadio's protocol notes.
+- Home screen: the Radio shortcut opens it; the player shows the station and radio text; ⏮/⏭ jump between favourites (seek if none), ▶/⏸ turns the radio on/off; tapping the player opens the radio page.
+- Auto-play no longer switches to Bluetooth while the radio is playing.
+- Settings → Music → Radio: "Use NordDrive radio" (on by default on FYT units; off = factory radio app) and "Open the radio".
+
 ## 1.0.2 — 2026-11-21
 - Album art for Bluetooth music (e.g. iPhone): songs that arrive without a cover get one from the iTunes Search API by artist + title. Covers are saved on the head unit (max ~60 MB), so repeats work offline. Settings → Music: "Find album art online" (on by default) and "Delete saved covers". Radio station names are skipped.
 - Auto-play: at app start and when the phone connects by Bluetooth, music starts by itself. Settings → Music → Bluetooth audio: Off / Bluetooth (default) / Preferred app. Skipped if something is already playing or Android Auto is active.

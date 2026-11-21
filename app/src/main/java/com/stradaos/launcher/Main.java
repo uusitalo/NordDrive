@@ -310,6 +310,7 @@ public class Main extends Activity {
             registerReceiver(btConnReceiver, bf);
         } catch (Throwable ignored) { }
         // NordDrive: auto-play once per start of the app (not on every screen rebuild)
+        if (nordRadio()) FytRadio.get(this).addListener(radioListener);
         if (!bootAutoPlayDone) { bootAutoPlayDone = true; scheduleAutoPlay(9000, "start"); }
     }
 
@@ -360,6 +361,40 @@ public class Main extends Activity {
         openBtAudioApp(false);
     }
 
+    // ───────────────────────── NordDrive: radio (FYT MCU tuner) ─────────────────────────
+
+    /** NordDrive's own radio page is used on FYT units unless turned off in Settings → Music. */
+    private boolean nordRadio() { return fytOn() && prefs.getBoolean("radio_nd", true); }
+
+    private void openRadio() {
+        try { startActivity(new Intent(this, RadioActivity.class)); } catch (Throwable e) { toast("No se pudo abrir la app"); }
+    }
+
+    private String radioSig = "";
+    /** Shows the station on the home player (station name, radio text) while the radio has the sound. */
+    private final FytRadio.Listener radioListener = new FytRadio.Listener() { public void onRadio() {
+        FytRadio fr = FytRadio.get(Main.this);
+        NowPlaying.Track t = new NowPlaying.Track();
+        t.origin = "radio";
+        String sig;
+        if (fr.playing() && fr.khz > 0) {
+            String f = FytRadio.fmt(fr.khz) + " " + FytRadio.unit(fr.khz);
+            t.title = fr.ps.length() > 0 ? fr.ps : f;
+            t.artist = fr.rt.length() > 0 ? fr.rt : (fr.ps.length() > 0 ? f : "");
+            t.source = fr.fm ? "Radio FM" : "Radio AM";
+            t.playing = true;
+            t.art = null; t.artSet = true;
+            sig = t.title + "|" + t.artist + "|" + t.source;
+        } else {
+            if (!"radio".equals(curOrigin)) { radioSig = ""; return; }
+            t.clear = true; t.artSet = true;
+            sig = "off";
+        }
+        if (sig.equals(radioSig)) return;
+        radioSig = sig;
+        showTrack(t);
+    }};
+
     // ───────────────────────── NordDrive: auto-play ─────────────────────────
 
     private static boolean bootAutoPlayDone;
@@ -381,6 +416,8 @@ public class Main extends Activity {
         if (now - lastAutoPlay < 30000) return;
         if (am.isMusicActive()) { BtBridge.log("auto-play (" + why + "): something is already playing"); return; }
         if (aaRunning()) { BtBridge.log("auto-play (" + why + "): Android Auto has the sound"); return; }
+        // the MCU radio doesn't count as Android "music", so check it separately
+        if (nordRadio() && FytRadio.get(this).playing()) { BtBridge.log("auto-play (" + why + "): the radio is playing"); return; }
         if ("app".equals(mode) && prefs.getString("music_app", null) != null) {
             lastAutoPlay = now;
             BtBridge.log("auto-play (" + why + "): preferred music app");
@@ -5935,6 +5972,7 @@ public class Main extends Activity {
 
     private void openMusicApp() {
         if (notifHint && wantsNotifAccess()) { askNotifAccess(); return; }
+        if ("radio".equals(curOrigin)) { openRadio(); return; }
         if (launchSaved("music_app")) return;
         if ("Android Auto".equals(curSource) && launchPkg(PKG_HUR)) return;
         if ("Bluetooth".equals(curSource)) { ComponentName cn = btMusicApp(); if (cn != null && launchComponent(cn)) return; }
@@ -6825,6 +6863,11 @@ public class Main extends Activity {
             public void onClick(View v) {
                 int which = code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0;
                 boolean done = false;
+                if ("radio".equals(curOrigin) && nordRadio()) {
+                    FytRadio fr = FytRadio.get(Main.this);
+                    if (which == 0) { if (fr.playing()) fr.off(); else fr.on(); } else fr.nextFav(which > 0);
+                    return;
+                }
 
                 if (mediaWatcher != null && "ms".equals(curOrigin)) {
                     try { done = mediaWatcher.command(which); } catch (Throwable ignored) { }
@@ -9676,6 +9719,16 @@ public class Main extends Activity {
             CoverLookup.clearCache(Main.this); onlineKey = null; onlineArt = null; renderTrack(); toast("Carátulas borradas");
         }});
         row(c, "Diagnóstico del reproductor", "Fuente activa, lector de notificaciones y Bluetooth", null, new Runnable() { public void run() { showPlayerDiag(); } });
+        if (fytOn()) {
+            LinearLayout rd = section(body, "Radio");
+            toggle(rd, "Usar la radio de NordDrive", "Sintonizador de la pantalla FYT: favoritas con nombre, dial, RDS y búsqueda. Apagado: el botón Radio abre la de fábrica",
+                prefs.getBoolean("radio_nd", true), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("radio_nd", i == 1).apply();
+                    if (i == 1) FytRadio.get(Main.this).addListener(radioListener); else FytRadio.get(Main.this).removeListener(radioListener);
+                    showSettings(settingsCat);
+                }});
+            if (nordRadio()) row(rd, "Abrir la radio", null, null, new Runnable() { public void run() { closeSettings(); openRadio(); } });
+        }
         LinearLayout b = section(body, "Audio Bluetooth");
         String apm = autoPlayMode();
         segmented(b, "Reproducir al arrancar y al conectar el celular", "Empieza a sonar solo: la música del celular por Bluetooth o la app de música preferida",
@@ -10763,6 +10816,7 @@ public class Main extends Activity {
 
     private void openSlot(int idx) {
         String key = SLOTS[idx][0];
+        if ("radio".equals(key) && nordRadio()) { openRadio(); return; }
         if (launchSaved(key)) return;
         if ("settings".equals(key)) {
             openSystemSettings();

@@ -518,7 +518,9 @@ public class HubActivity extends Activity implements Hub.Listener {
             }});
         }
         final boolean wp = hub.prefs.getBoolean("wp_on", true);
+        final boolean as = hub.prefs.getBoolean("wl_auto_site", true);
         LinearLayout r3 = row(tl);
+        button(r3, as ? "Lugar automático: sí" : "Lugar automático: no", as ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.prefs.edit().putBoolean("wl_auto_site", !as).apply(); show(); } });
         button(r3, wp ? "Panel de trabajo: sí" : "Panel de trabajo: no", wp ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.prefs.edit().putBoolean("wp_on", !wp).apply(); show(); } });
         line(tl, I18n.t("El panel aparece a la derecha del inicio cuando estás estacionado en el trabajo, durante tu turno de Workinfo o mientras mides una tarea."), 12, Main.MUTED, false);
     }

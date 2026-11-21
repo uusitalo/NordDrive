@@ -1969,3 +1969,7 @@ Nombre de la tarea	Task name
 Panel de trabajo: sí	Work panel: on
 Panel de trabajo: no	Work panel: off
 El panel aparece a la derecha del inicio cuando estás estacionado en el trabajo, durante tu turno de Workinfo o mientras mides una tarea.	The panel appears on the right of the home screen when you're parked at work, during your Workinfo shift or while timing a task.
+Elige el lugar de trabajo	Choose the workplace
+Añade lugares de trabajo en NordDrive → Workinfo	Add workplaces in NordDrive → Workinfo
+Lugar automático: sí	Auto workplace: on
+Lugar automático: no	Auto workplace: off

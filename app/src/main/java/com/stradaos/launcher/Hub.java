@@ -499,6 +499,8 @@ final class Hub {
         saveTrip(t);
         // parked here
         prefs.edit().putString("park_lat", String.valueOf(t.eLat)).putString("park_lon", String.valueOf(t.eLon)).putLong("park_at", t.end).apply();
+        String ns = nearestSite(t.eLat, t.eLon);
+        if (ns != null && prefs.getBoolean("wl_auto_site", true)) setSite(ns, false);
         if (nearWork(t.eLat, t.eLon) && prefs.getBoolean("wi_remind", true)) remind(true);
         final Trip ft = t;
         bg(new Runnable() { public void run() { geocode(ft); } });
@@ -599,6 +601,7 @@ final class Hub {
         Nav.Place w = Nav.savedPlace(ctx, "nav_work");
         if (w != null && dist(la, lo, w.lat, w.lon) < prefs.getInt("work_radius", 300)) return true;
         for (WiSite x : wiSites) if (!Double.isNaN(x.lat) && dist(la, lo, x.lat, x.lon) < prefs.getInt("work_radius", 300)) return true;
+        if (nearestSite(la, lo) != null) return true;
         try {
             JSONArray a = new JSONArray(prefs.getString("work_sites", "[]"));
             for (int i = 0; i < a.length(); i++) {
@@ -916,6 +919,22 @@ final class Hub {
                 wiKm = km;
                 wiSites = sites;
                 try {
+                    JSONArray sa = arr(wiGet("/sites"));
+                    JSONArray keep = new JSONArray();
+                    for (int i = 0; i < sa.length(); i++) {
+                        JSONObject o = sa.getJSONObject(i);
+                        String n = o.optString("name", "");
+                        if (n.length() > 0) keep.put(new JSONObject().put("name", n).put("address", o.optString("address", "")));
+                    }
+                    if (keep.length() > 0) prefs.edit().putString("wl_wi_sites", keep.toString()).apply();
+                    // look up a few addresses per refresh (OpenStreetMap allows 1 request/s); cached for good
+                    int budget = 25;
+                    for (int i = 0; i < keep.length() && budget > 0; i++) {
+                        String ad = keep.getJSONObject(i).optString("address", "");
+                        if (ad.length() >= 4 && prefs.getString("geo:" + ad.trim().toLowerCase(Locale.ROOT), null) == null) { geo(ad); budget--; }
+                    }
+                } catch (Throwable ignored) { }
+                try {
                     JSONArray ta = arr(wiGet("/tasks"));
                     JSONArray names = new JSONArray();
                     for (int i = 0; i < ta.length(); i++) { String n = ta.getJSONObject(i).optString("name", ""); if (n.length() > 0) names.put(n); }
@@ -1007,10 +1026,69 @@ final class Hub {
         post();
     }
 
-    private String siteNow() {
-        if (!wiShifts.isEmpty()) return wiShifts.get(0).site;
-        Nav.Place w = Nav.savedPlace(ctx, "nav_work");
-        return w != null && w.name != null ? w.name : "";
+    private String siteNow() { return curSite(); }
+
+    // ───── workplace (site) ─────
+
+    String curSite() { return prefs.getString("wl_site", ""); }
+
+    /** All workplaces: Workinfo's sites (API) or your own work places, each {name, address, lat, lon}. */
+    List<WiSite> allSites() {
+        List<WiSite> l = new ArrayList<WiSite>();
+        try {
+            if (wiReady()) {
+                JSONArray a = new JSONArray(prefs.getString("wl_wi_sites", "[]"));
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    WiSite x = new WiSite(); x.name = o.optString("name"); x.address = o.optString("address", "");
+                    String c = x.address.length() >= 4 ? prefs.getString("geo:" + x.address.trim().toLowerCase(Locale.ROOT), "") : "";
+                    if (c != null && c.contains(",")) { String[] p = c.split(","); x.lat = Double.parseDouble(p[0]); x.lon = Double.parseDouble(p[1]); }
+                    l.add(x);
+                }
+            }
+            JSONArray a = new JSONArray(prefs.getString("work_sites", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                WiSite x = new WiSite(); x.name = o.optString("name"); x.address = ""; x.lat = o.optDouble("lat"); x.lon = o.optDouble("lon");
+                l.add(x);
+            }
+            Nav.Place w = Nav.savedPlace(ctx, "nav_work");
+            if (w != null) { WiSite x = new WiSite(); x.name = w.name != null && w.name.length() > 0 ? w.name : I18n.t("Trabajo"); x.address = w.sub != null ? w.sub : ""; x.lat = w.lat; x.lon = w.lon; l.add(x); }
+        } catch (Throwable ignored) { }
+        return l;
+    }
+
+    /** Workplaces sorted: nearest first (when we know where we are), then by name. */
+    List<WiSite> sitesByDistance() {
+        List<WiSite> l = allSites();
+        final double la = lat, lo = lon;
+        Collections.sort(l, new java.util.Comparator<WiSite>() { public int compare(WiSite a, WiSite b) {
+            boolean ka = !Double.isNaN(a.lat) && !Double.isNaN(la), kb = !Double.isNaN(b.lat) && !Double.isNaN(la);
+            if (ka && kb) return Double.compare(dist(la, lo, a.lat, a.lon), dist(la, lo, b.lat, b.lon));
+            if (ka != kb) return ka ? -1 : 1;
+            return a.name.compareToIgnoreCase(b.name);
+        }});
+        return l;
+    }
+
+    /** Name of the workplace within the work radius of (la, lo), or null. */
+    String nearestSite(double la, double lo) {
+        if (Double.isNaN(la)) return null;
+        String best = null; double bd = prefs.getInt("work_radius", 300);
+        for (WiSite x : allSites()) if (!Double.isNaN(x.lat)) { double d = dist(la, lo, x.lat, x.lon); if (d < bd) { bd = d; best = x.name; } }
+        return best;
+    }
+
+    /** Change workplace. A running task is split: the time so far stays on the old site, it continues on the new one. */
+    void setSite(String name, boolean manual) {
+        if (name.equals(curSite())) return;
+        String task = curTask();
+        if (task.length() > 0) {
+            stopTask();
+            prefs.edit().putString("wl_site", name).apply();
+            prefs.edit().putString("wl_cur", task).putLong("wl_cur_start", System.currentTimeMillis()).putString("wl_cur_site", name).apply();
+        } else prefs.edit().putString("wl_site", name).apply();
+        post();
     }
 
     /** Switch to task (stops the running one first). Same task again = stop. */
@@ -1075,8 +1153,9 @@ final class Hub {
         for (Object[] e : l) {
             double h = ((Long) e[3] - (Long) e[2]) / 3600000.0;
             tot += h;
-            Double p = per.get((String) e[0]);
-            per.put((String) e[0], (p != null ? p : 0) + h);
+            String k = (((String) e[1]).length() > 0 ? e[1] + " — " : "") + e[0];
+            Double p = per.get(k);
+            per.put(k, (p != null ? p : 0) + h);
             sb.append(hm((Long) e[2])).append('–').append(hm((Long) e[3])).append("  ").append(e[0])
               .append(((String) e[1]).length() > 0 ? " @ " + e[1] : "").append(String.format(Locale.US, "  %.2f h", h)).append('\n');
         }

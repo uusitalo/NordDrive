@@ -1,5 +1,13 @@
 # NordDrive changelog
 
+## 1.4.1 — 2026-11-21
+- **Workplace in the work panel**: a big 📍 button at the top shows the current workplace; tap it for the list — Workinfo's sites (via the API) plus your own work places and saved Work — nearest first with distance, and a search box when the list is long.
+- Arriving at a known workplace selects it automatically (can be turned off: NordDrive tools → Workinfo → Auto workplace).
+- Changing workplace while a task runs splits the time: what's done so far stays on the old site, the task continues on the new one.
+- Workinfo sites' addresses are looked up on the map (a few per refresh, remembered), so arriving at any company site counts as being at work.
+- Day summary totals hours per workplace — task.
+- Shifts and work orders still show in the panel, but only when there are some.
+
 ## 1.4.0 — 2026-11-21
 - **Work panel** on the right of the home screen, shown automatically while you're parked at a work site, during a Workinfo shift (from 15 min before to 15 min after), or while a task is being timed:
   - today's shift / work orders and hours already logged in Workinfo;

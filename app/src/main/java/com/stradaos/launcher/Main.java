@@ -416,7 +416,7 @@ public class Main extends Activity {
 
     private FrameLayout workPanel;
     private LinearLayout wpTasks;
-    private TextView wpShift, wpCur, wpTime, wpTab;
+    private TextView wpShift, wpCur, wpTime, wpTab, wpSite;
     private String wpSig = "";
     private boolean wpHidden;   // closed by hand: stays closed until you're at work again
     private boolean wpWasAtWork;
@@ -449,8 +449,19 @@ public class Main extends Activity {
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wpHidden = true; updateWorkPanel(); } });
         head.addView(close);
         col.addView(head);
+        wpSite = tv("", 16, TEXT, true);
+        wpSite.setGravity(Gravity.CENTER_VERTICAL);
+        wpSite.setSingleLine(true);
+        wpSite.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        wpSite.setPadding((int) (12 * s), 0, (int) (10 * s), 0);
+        wpSite.setBackground(round(BTN, 14));
+        wpSite.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { chooseWorkSite(); } });
+        LinearLayout.LayoutParams wslp = new LinearLayout.LayoutParams(-1, (int) (50 * s));
+        wslp.topMargin = (int) (8 * s);
+        col.addView(wpSite, wslp);
         wpShift = tv("", 12, MUTED, false);
         wpShift.setMaxLines(3);
+        wpShift.setPadding(0, (int) (6 * s), 0, 0);
         col.addView(wpShift);
         wpCur = tv("", 16, TEXT, true);
         wpCur.setPadding(0, (int) (10 * s), 0, 0);
@@ -496,6 +507,46 @@ public class Main extends Activity {
         h.post(wpTick);
     }
 
+    /** Workplace picker: nearest first, with distance; filter box when the list is long. */
+    private void chooseWorkSite() {
+        final Hub hb = Hub.get(this);
+        final List<Hub.WiSite> all = hb.sitesByDistance();
+        if (all.isEmpty()) { toast("Añade lugares de trabajo en NordDrive → Workinfo"); openHub(3); return; }
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final android.widget.EditText q = new android.widget.EditText(this);
+        q.setHint(I18n.t("Buscar"));
+        q.setSingleLine(true);
+        if (all.size() > 8) box.addView(q);
+        final android.widget.ListView lv = new android.widget.ListView(this);
+        box.addView(lv, new LinearLayout.LayoutParams(-1, (int) (380 * s)));
+        final List<Hub.WiSite> shown = new ArrayList<Hub.WiSite>();
+        final Runnable fill = new Runnable() { public void run() {
+            String f = q.getText().toString().toLowerCase(java.util.Locale.ROOT).trim();
+            shown.clear();
+            List<String> labels = new ArrayList<String>();
+            for (Hub.WiSite x : all) {
+                if (f.length() > 0 && !(x.name + " " + x.address).toLowerCase(java.util.Locale.ROOT).contains(f)) continue;
+                shown.add(x);
+                String d = !Double.isNaN(x.lat) && !Double.isNaN(hb.lat) ? String.format(java.util.Locale.US, "  ·  %.1f km", Hub.dist(hb.lat, hb.lon, x.lat, x.lon) / 1000) : "";
+                labels.add((x.name.equals(hb.curSite()) ? "● " : "") + x.name + d + (x.address.length() > 0 ? "\n" + x.address : ""));
+            }
+            lv.setAdapter(new android.widget.ArrayAdapter<String>(Main.this, android.R.layout.simple_list_item_1, labels));
+        }};
+        fill.run();
+        q.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence a, int b, int c, int d) { }
+            public void onTextChanged(CharSequence a, int b, int c, int d) { fill.run(); }
+            public void afterTextChanged(android.text.Editable e) { }
+        });
+        final android.app.AlertDialog dlg = new TB(this, dlg()).raw().setTitle(I18n.t("Lugar de trabajo")).setView(box).setNegativeButton(I18n.t("Cancelar"), null).create();
+        lv.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() { public void onItemClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
+            hb.setSite(shown.get(pos).name, true);
+            dlg.dismiss();
+        }});
+        dlg.show();
+    }
+
     private void updateWorkPanel() {
         if (workPanel == null) return;
         final Hub hb = Hub.get(this);
@@ -510,6 +561,8 @@ public class Main extends Activity {
         if (hb.wiHoursToday > 0) sh.append(sh.length() > 0 ? "\n" : "").append(I18n.t("Horas registradas hoy:")).append(String.format(java.util.Locale.US, " %.2f h", hb.wiHoursToday));
         wpShift.setText(sh);
         wpShift.setVisibility(sh.length() > 0 ? View.VISIBLE : View.GONE);
+        String site = hb.curSite();
+        wpSite.setText("📍 " + (site.length() > 0 ? site : I18n.t("Elige el lugar de trabajo")));
         String cur = hb.curTask();
         wpCur.setText(cur.length() > 0 ? cur : I18n.t("Ninguna tarea en curso"));
         long el = cur.length() > 0 ? System.currentTimeMillis() - hb.curTaskStart() : 0;

@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "notes": "# NordDrive 1.4.0\n\n- Work panel on the home screen while you're at work: shift, work orders and one-tap task switching with a timer; daily task summary for Workinfo.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.4.0",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.4.0/NordDrive-1.4.0.apk"
+  "version": "1.4.1",
+  "notes": "# NordDrive 1.4.1\n\n- Work panel: workplace selector (Workinfo sites, nearest first, picked automatically on arrival) next to the task buttons.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.4.1",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.4.1/NordDrive-1.4.1.apk"
 }

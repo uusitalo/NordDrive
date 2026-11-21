@@ -16,8 +16,8 @@ android {
         minSdk 16
         // 28 a propósito: mantiene el comportamiento probado en pantallas viejas y nuevas.
         targetSdk 28
-        versionCode 9
-        versionName '1.4.0'
+        versionCode 10
+        versionName '1.4.1'
         manifestPlaceholders = [appLabel: 'NordDrive']
     }
 

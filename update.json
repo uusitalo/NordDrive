@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
-  "notes": "# NordDrive 1.4.1\n\n- Work panel: workplace selector (Workinfo sites, nearest first, picked automatically on arrival) next to the task buttons.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.4.1",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.4.1/NordDrive-1.4.1.apk"
+  "version": "1.5.0",
+  "notes": "# NordDrive 1.5.0\n\n- Ecofleet/ABAX: marks each trip in your ABAX driving log as work or private automatically (work when it starts/ends at a work place or overlaps your work time, private otherwise).\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.5.0",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.5.0/NordDrive-1.5.0.apk"
 }

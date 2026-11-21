@@ -30,8 +30,8 @@ import java.util.Locale;
 /** NordDrive tools page: Road · Home Assistant · Trips · Workinfo · Parking · Airsoft. Engine: {@link Hub}. */
 public class HubActivity extends Activity implements Hub.Listener {
 
-    static final String[] TABS = {"Carretera", "Home Assistant", "Viajes", "Workinfo", "Estacionamiento", "Airsoft"};
-    static final String[] ICONS = {"ac_unit", "lightbulb", "speed", "fact_check", "location_on", "my_location"};
+    static final String[] TABS = {"Carretera", "Home Assistant", "Viajes", "Workinfo", "Ecofleet (ABAX)", "Estacionamiento", "Airsoft"};
+    static final String[] ICONS = {"ac_unit", "lightbulb", "speed", "fact_check", "car_repair", "location_on", "my_location"};
 
     private Hub hub;
     private float u = 1f;
@@ -132,7 +132,8 @@ public class HubActivity extends Activity implements Hub.Listener {
             case 1: ha(); break;
             case 2: trips(); break;
             case 3: workinfo(); break;
-            case 4: parking(); break;
+            case 4: abax(); break;
+            case 5: parking(); break;
             default: airsoft(); break;
         }
     }
@@ -556,6 +557,68 @@ public class HubActivity extends Activity implements Hub.Listener {
         if (r == null) return;
         try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(r.activityInfo.packageName, r.activityInfo.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         catch (Throwable ignored) { }
+    }
+
+    // ───── Ecofleet / ABAX ─────
+
+    private void abax() {
+        title("Ecofleet (ABAX)");
+        LinearLayout c = card();
+        line(c, I18n.t("Marca cada viaje en tu diario de conducción de ABAX (antes Ecofleet) como trabajo o privado, automáticamente."), 15, Main.MUTED, false);
+        boolean hasId = hub.prefs.getString("abax_id", "").length() > 0, hasSec = hub.prefs.getString("abax_secret", "").length() > 0;
+        line(c, "Client ID: " + (hasId ? "••••••" : "—") + "    Secret: " + (hasSec ? "••••••" : "—"), 16, Main.TEXT, false);
+        line(c, hub.abaxStatus, 13, Main.MUTED, false);
+        LinearLayout r = row(c);
+        button(r, "Client ID", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+            ask("ABAX Client ID", "developers.abax.cloud → API credentials", hub.prefs.getString("abax_id", ""), false, new Text() { public void got(String s) { hub.prefs.edit().putString("abax_id", s).apply(); show(); } });
+        }});
+        button(r, "Client Secret", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+            ask("ABAX Client Secret", "", "", true, new Text() { public void got(String s) { if (s.length() > 0) hub.prefs.edit().putString("abax_secret", s).apply(); show(); } });
+        }});
+        button(r, "Probar", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+            hub.abaxTest(new Hub.Result2() { public void done(boolean ok, String msg) { toast(ok ? "Conectado" : msg); show(); } });
+        }});
+        if (hasId) button(r, "Quitar", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+            hub.prefs.edit().remove("abax_id").remove("abax_secret").remove("abax_done").apply(); show();
+        }});
+        if (!hub.abaxReady()) {
+            line(c, I18n.t("Crea credenciales de API en developers.abax.cloud (Getting Started → API credentials) y pégalas aquí. No pegues el secret en el chat."), 12, Main.MUTED, false);
+            return;
+        }
+        LinearLayout o = card();
+        final boolean auto = hub.prefs.getBoolean("abax_auto", true);
+        LinearLayout r2 = row(o);
+        button(r2, auto ? "Automático: sí" : "Automático: no", auto ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.prefs.edit().putBoolean("abax_auto", !auto).apply(); show(); } });
+        button(r2, "Sincronizar ahora", Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.abaxSync(true); toast("Buscando…"); } });
+        final boolean sb = hub.prefs.getBoolean("abax_sandbox", false);
+        button(r2, sb ? "Entorno: pruebas" : "Entorno: real", Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.prefs.edit().putBoolean("abax_sandbox", !sb).apply(); hub.abaxTest(new Hub.Result2(){ public void done(boolean ok,String m){ show(); }}); } });
+        line(o, I18n.t("Trabajo = el viaje empieza o termina en un lugar de trabajo, o coincide con tu jornada (turno de Workinfo o tarea en curso). Lo demás es privado. Solo se tocan los viajes aún «Sin marcar» en ABAX."), 12, Main.MUTED, false);
+
+        java.util.List<Hub.AbaxTrip> l = hub.abaxTrips;
+        if (l.isEmpty()) { line(body, I18n.t("No hay viajes todavía. Toca «Sincronizar ahora».") + " (" + hub.abaxStatus + ")", 15, Main.MUTED, false); return; }
+        SimpleDateFormat df = new SimpleDateFormat("EEE d.M. HH:mm", Locale.getDefault());
+        int n = 0;
+        for (final Hub.AbaxTrip t : l) {
+            if (n++ >= 25) break;
+            LinearLayout tc = card();
+            String when = t.start > 0 ? df.format(new Date(t.start)) + (t.end > t.start ? "–" + Hub.hm(t.end) : "") : I18n.t("sin hora");
+            line(tc, when + String.format(Locale.US, "   %.1f km", t.meters / 1000.0), 16, Main.TEXT, true);
+            if (t.addr.length() > 0) line(tc, t.addr, 14, Main.MUTED, false);
+            boolean biz = "BusinessTrip".equals(t.cls);
+            line(tc, Hub.abaxClassName(t.cls), 15, biz ? 0xFF3DDC84 : "PrivateTrip".equals(t.cls) ? Main.MUTED : 0xFFF5A524, true);
+            LinearLayout br = row(tc);
+            button(br, "Trabajo", biz ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+                hub.abaxSetClass(t, true, new Hub.Result2() { public void done(boolean ok, String m) { if (!ok) toast(I18n.t("Error") + ": " + m); show(); } });
+            }});
+            button(br, "Privado", !biz && "PrivateTrip".equals(t.cls) ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+                hub.abaxSetClass(t, false, new Hub.Result2() { public void done(boolean ok, String m) { if (!ok) toast(I18n.t("Error") + ": " + m); show(); } });
+            }});
+        }
+        LinearLayout d = card();
+        line(d, I18n.t("Diagnóstico"), 16, Main.TEXT, true);
+        TextView raw = line(d, hub.abaxLastRaw.length() > 0 ? hub.abaxLastRaw : I18n.t("(sincroniza para ver un viaje)"), 12, Main.MUTED, false);
+        raw.setTextIsSelectable(true);
+        line(body, hub.abaxStatus + " · ABAX Open API V4", 12, Main.MUTED, false);
     }
 
     // ───── Parking ─────

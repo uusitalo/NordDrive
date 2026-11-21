@@ -1973,3 +1973,18 @@ Elige el lugar de trabajo	Choose the workplace
 Añade lugares de trabajo en NordDrive → Workinfo	Add workplaces in NordDrive → Workinfo
 Lugar automático: sí	Auto workplace: on
 Lugar automático: no	Auto workplace: off
+Ecofleet (ABAX)	Ecofleet (ABAX)
+Marca cada viaje en tu diario de conducción de ABAX (antes Ecofleet) como trabajo o privado, automáticamente.	Marks each trip in your ABAX (formerly Ecofleet) driving log as work or private, automatically.
+Crea credenciales de API en developers.abax.cloud (Getting Started → API credentials) y pégalas aquí. No pegues el secret en el chat.	Create API credentials at developers.abax.cloud (Getting Started → API credentials) and paste them here. Don't paste the secret in the chat.
+Automático: sí	Automatic: on
+Automático: no	Automatic: off
+Sincronizar ahora	Sync now
+Entorno: pruebas	Environment: sandbox
+Entorno: real	Environment: production
+Trabajo = el viaje empieza o termina en un lugar de trabajo, o coincide con tu jornada (turno de Workinfo o tarea en curso). Lo demás es privado. Solo se tocan los viajes aún «Sin marcar» en ABAX.	Work = the trip starts or ends at a work place, or overlaps your work (a Workinfo shift or a running task). Everything else is private. Only trips still “Unmarked” in ABAX are touched.
+No hay viajes todavía. Toca «Sincronizar ahora».	No trips yet. Tap “Sync now”.
+sin hora	no time
+Sin marcar	Unmarked
+Trabajo-matka	Commute
+marcados	marked
+(sincroniza para ver un viaje)	(sync to see a trip)

@@ -1,5 +1,13 @@
 # NordDrive changelog
 
+## 1.5.0 — 2026-11-21
+- **Ecofleet / ABAX driving log** (NordDrive tools → Ecofleet (ABAX)): connects to the ABAX Open API (ecofleet.com is now ABAX) and classifies each trip in your official ABAX mileage log as **work** or **private**, automatically.
+  - Rule: a trip is marked **BusinessTrip** when it starts or ends at a known work place (your Workinfo sites, own work sites or saved Work), or when its time overlaps your work (a Workinfo shift or a running NordDrive task). Everything else, including when nothing confirms work, is **PrivateTrip** — the safe default.
+  - Only trips still "Unknown" in ABAX are touched, so anything you set yourself or in the ABAX app is never overridden. Re-classified trips are remembered and not touched again.
+  - Trip list on the stereo shows each trip's class with one-tap Work/Private buttons to fix any by hand.
+  - Setup: create OAuth2 API credentials at developers.abax.cloud (client id + secret, scope open_platform.trips) and enter them on the stereo. Production/sandbox toggle. Uses only the documented trip endpoints (GET /v4/trips, PATCH commercial-class and work-trip). The secret is stored privately on the stereo, never shown.
+  - This is scoped per-account OAuth, not a company-wide key — a cleaner fit than the Workinfo key for the mileage log, since the ABAX record is the official driving log anyway.
+
 ## 1.4.1 — 2026-11-21
 - **Workplace in the work panel**: a big 📍 button at the top shows the current workplace; tap it for the list — Workinfo's sites (via the API) plus your own work places and saved Work — nearest first with distance, and a search box when the list is long.
 - Arriving at a known workplace selects it automatically (can be turned off: NordDrive tools → Workinfo → Auto workplace).

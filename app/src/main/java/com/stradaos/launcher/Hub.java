@@ -81,7 +81,7 @@ final class Hub {
 
     // ───────────────────────── ticking ─────────────────────────
 
-    private long roadAt, kpAt, haAt, wiAt;
+    private long roadAt, kpAt, haAt, wiAt, abaxAt;
     private double roadLat = Double.NaN, roadLon = Double.NaN;
 
     private final Runnable tick = new Runnable() { public void run() {
@@ -96,9 +96,10 @@ final class Hub {
         if (prefs.getBoolean("kp_on", true) && (kpAt == 0 || now - kpAt > 2 * 3600000L)) { kpAt = now; refreshGames(); }
         if (haReady() && prefs.getBoolean("ha_publish", true) && now - haAt > 60000) { haAt = now; haPublish(); }
         if (wiReady() && (wiAt == 0 || now - wiAt > 30 * 60000L)) { wiAt = now; wiRefresh(); }
+        if (abaxReady() && prefs.getBoolean("abax_on", true) && (abaxAt == 0 || now - abaxAt > 10 * 60000L)) { abaxAt = now; abaxSync(false); }
     }};
 
-    void refreshNow() { roadAt = 0; kpAt = 0; wiAt = 0; ui.removeCallbacks(tick); ui.post(tick); }
+    void refreshNow() { roadAt = 0; kpAt = 0; wiAt = 0; abaxAt = 0; ui.removeCallbacks(tick); ui.post(tick); }
 
     void onLocation(Location l) {
         if (l == null) return;
@@ -1180,6 +1181,225 @@ final class Hub {
             } catch (Throwable ignored) { }
         }
         return !tripActive && !Double.isNaN(lat) && kmh < 5 && nearWork(lat, lon);
+    }
+
+    // ───────────────────────── ABAX / Ecofleet (official mileage log) ─────────────────────────
+    // ecofleet.com is now ABAX. Its Open API V4 (https://api.abax.cloud, OAuth2 client-credentials via
+    // identity.abax.cloud) can read trips and SET each trip's commercial class (BusinessTrip / PrivateTrip) and
+    // work-trip flag. NordDrive classifies automatically: a trip whose start or end is at a known work site, or whose
+    // time overlaps your work (a Workinfo shift or a NordDrive work-task period), is BusinessTrip; everything else,
+    // including when nothing confirms work, is PrivateTrip. Only trips still "Unknown" in ABAX are touched, so manual
+    // choices and the ABAX app are never overridden.
+
+    static final class AbaxTrip {
+        String id = "", cls = "", addr = "";
+        long start, end; double sLat = Double.NaN, sLon = Double.NaN, eLat = Double.NaN, eLon = Double.NaN;
+        int meters; boolean business; String raw = "";
+    }
+
+    volatile List<AbaxTrip> abaxTrips = new ArrayList<AbaxTrip>();
+    volatile String abaxStatus = "—", abaxLastRaw = "";
+    private String abaxToken; private long abaxTokenExp;
+
+    String abaxBase() { return prefs.getBoolean("abax_sandbox", false) ? "https://api-test.abax.cloud" : "https://api.abax.cloud"; }
+    boolean abaxReady() { return prefs.getString("abax_id", "").length() > 0 && prefs.getString("abax_secret", "").length() > 0; }
+
+    private synchronized String abaxAuth() throws Exception {
+        if (abaxToken != null && System.currentTimeMillis() < abaxTokenExp - 60000) return abaxToken;
+        String body = "grant_type=client_credentials"
+            + "&client_id=" + URLEncoder.encode(prefs.getString("abax_id", ""), "UTF-8")
+            + "&client_secret=" + URLEncoder.encode(prefs.getString("abax_secret", ""), "UTF-8")
+            + "&scope=" + URLEncoder.encode("openid abax_profile open_api open_platform.trips", "UTF-8");
+        HttpURLConnection c = Net.open("https://identity.abax.cloud/connect/token", 15000);
+        c.setRequestProperty("User-Agent", UA);
+        c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        OutputStream o = c.getOutputStream(); o.write(body.getBytes("UTF-8")); o.close();
+        int code = c.getResponseCode();
+        String r = readStream(code >= 400 ? c.getErrorStream() : c.getInputStream());
+        c.disconnect();
+        if (code >= 300) throw new Exception("login HTTP " + code + (code == 400 || code == 401 ? " (check client id/secret and that the key allows open_platform.trips)" : ""));
+        JSONObject j = new JSONObject(r);
+        abaxToken = j.getString("access_token");
+        abaxTokenExp = System.currentTimeMillis() + j.optLong("expires_in", 3600) * 1000;
+        return abaxToken;
+    }
+
+    private static String readStream(InputStream in) throws Exception {
+        if (in == null) return "";
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] b = new byte[16384]; int n;
+        while ((n = in.read(b)) > 0) out.write(b, 0, n);
+        in.close();
+        return new String(out.toByteArray(), "UTF-8");
+    }
+
+    /** HttpURLConnection refuses PATCH on Android: force it, through the OkHttp delegate if needed. */
+    private static void setMethod(HttpURLConnection c, String m) {
+        try { c.setRequestMethod(m); return; } catch (Throwable ignored) { }
+        try {
+            Object t = c;
+            try { java.lang.reflect.Field d = c.getClass().getDeclaredField("delegate"); d.setAccessible(true); Object dv = d.get(c); if (dv instanceof HttpURLConnection) t = dv; } catch (Throwable ignored) { }
+            Class<?> k = t.getClass();
+            while (k != null) {
+                try { java.lang.reflect.Field f = k.getDeclaredField("method"); f.setAccessible(true); f.set(t, m); return; }
+                catch (NoSuchFieldException e) { k = k.getSuperclass(); }
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private void abaxPatch(String path) throws Exception {
+        String tok = abaxAuth();
+        HttpURLConnection c = Net.open(abaxBase() + path, 15000);
+        c.setRequestProperty("User-Agent", UA);
+        c.setRequestProperty("Authorization", "Bearer " + tok);
+        c.setRequestProperty("Content-Length", "0");
+        setMethod(c, "PATCH");
+        int code = c.getResponseCode();
+        String r = readStream(code >= 400 ? c.getErrorStream() : c.getInputStream());
+        c.disconnect();
+        if (code >= 300) throw new Exception("set HTTP " + code + " " + r);
+    }
+
+    interface Result2 { void done(boolean ok, String msg); }
+
+    void abaxTest(final Result2 cb) {
+        bg(new Runnable() { public void run() {
+            boolean ok; String msg;
+            try { abaxToken = null; abaxAuth(); ok = true; msg = "OK"; }
+            catch (Throwable e) { ok = false; msg = String.valueOf(e.getMessage()); }
+            abaxStatus = (ok ? I18n.t("Conectado") : I18n.t("Error") + ": " + msg);
+            final boolean fo = ok; final String fm = msg;
+            ui.post(new Runnable() { public void run() { cb.done(fo, fm); } });
+            post();
+        }});
+    }
+
+    private static double num(JSONObject o, String... keys) {
+        for (String k : keys) if (o.has(k) && !o.isNull(k)) return o.optDouble(k, Double.NaN);
+        return Double.NaN;
+    }
+
+    private static long tripTime(JSONObject point, JSONObject trip, String... tripKeys) {
+        // the timestamp may sit on the point or on the trip; try the usual names
+        String[] keys = {"date", "timestamp", "datetime", "time", "date_time", "occurred_at"};
+        for (JSONObject o : new JSONObject[]{point, trip}) {
+            if (o == null) continue;
+            for (String k : keys) { String v = o.optString(k, ""); long t = parseIso(v); if (t > 0) return t; }
+        }
+        for (String k : tripKeys) { String v = trip.optString(k, ""); long t = parseIso(v); if (t > 0) return t; }
+        return 0;
+    }
+
+    private static long parseIso(String v) {
+        if (v == null || v.length() < 16) return 0;
+        try {
+            String x = v.replace("Z", "+00:00");
+            if (x.length() > 19 && (x.charAt(x.length() - 6) == '+' || x.charAt(x.length() - 6) == '-')) x = x.substring(0, x.length() - 3) + x.substring(x.length() - 2);
+            String pat = x.contains(".") ? "yyyy-MM-dd'T'HH:mm:ss.SSSZ" : "yyyy-MM-dd'T'HH:mm:ssZ";
+            return new SimpleDateFormat(pat, Locale.US).parse(x).getTime();
+        } catch (Throwable e) { return 0; }
+    }
+
+    /** Were you working during this window? A work-task period, or a Workinfo shift today. */
+    private boolean workingDuring(long a, long b) {
+        if (a <= 0) return false;
+        // NordDrive task-log entries that day (and the day before, for a trip around midnight)
+        for (long ds : new long[]{dayStart(a), dayStart(a) - 86400000L}) {
+            try {
+                JSONArray arr = new JSONArray(prefs.getString("wl_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(ds)), "[]"));
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    if (o.optLong("start") < b && o.optLong("end") > a) return true;
+                }
+            } catch (Throwable ignored) { }
+        }
+        if (curTaskStart() > 0 && curTaskStart() < b) return true;
+        return false;
+    }
+
+    private boolean atWorkSite(double la, double lo) { return !Double.isNaN(la) && nearestSite(la, lo) != null; }
+
+    void abaxSync(final boolean manual) {
+        if (!abaxReady()) return;
+        bg(new Runnable() { public void run() {
+            try {
+                String tok = abaxAuth();
+                SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US); iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+                long now = System.currentTimeMillis();
+                int days = Math.max(1, Math.min(60, prefs.getInt("abax_days", 5)));
+                String q = "/v4/trips?page_size=200&date_from=" + iso.format(new Date(now - days * 86400000L)) + "&date_to=" + iso.format(new Date(now + 3600000L));
+                if (prefs.getString("abax_vehicle", "").length() > 0) q += "&vehicle_id=" + prefs.getString("abax_vehicle", "");
+                String js = http("GET", abaxBase() + q, null, "raw:Bearer " + tok, 20000);
+                JSONArray a = arr(js);
+                List<AbaxTrip> list = new ArrayList<AbaxTrip>();
+                java.util.HashSet<String> done = new java.util.HashSet<String>(java.util.Arrays.asList(prefs.getString("abax_done", "").split(",")));
+                boolean auto = prefs.getBoolean("abax_auto", true);
+                int set = 0;
+                for (int i = 0; i < a.length() && i < 200; i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    AbaxTrip t = new AbaxTrip();
+                    t.id = o.optString("id", "");
+                    if (i == 0) { abaxLastRaw = o.toString(); }
+                    t.cls = o.optString("commercial_class", "Unknown");
+                    t.meters = o.optInt("distance", 0);
+                    JSONObject st = o.optJSONObject("start"), fi = o.optJSONObject("finish");
+                    JSONObject sl = st != null ? st.optJSONObject("location") : null, fl = fi != null ? fi.optJSONObject("location") : null;
+                    if (sl != null) { t.sLat = num(sl, "latitude", "lat"); t.sLon = num(sl, "longitude", "lon", "lng"); }
+                    if (fl != null) { t.eLat = num(fl, "latitude", "lat"); t.eLon = num(fl, "longitude", "lon", "lng"); }
+                    if (st != null) t.addr = st.optString("address", "");
+                    t.start = tripTime(st, o, "start_date", "started_at", "from", "start_time");
+                    t.end = tripTime(fi, o, "end_date", "ended_at", "to", "end_time");
+                    if (t.end <= 0 && t.start > 0) t.end = t.start + Math.max(60000, o.optLong("duration", 0) * 1000);
+                    t.business = atWorkSite(t.sLat, t.sLon) || atWorkSite(t.eLat, t.eLon) || workingDuring(t.start, t.end);
+                    list.add(t);
+                    if (auto && "Unknown".equals(t.cls) && t.id.length() > 0 && !done.contains(t.id)) {
+                        try {
+                            abaxPatch("/v4/trips/" + t.id + "/commercial-class/" + (t.business ? "BusinessTrip" : "PrivateTrip"));
+                            abaxPatch("/v4/trips/" + t.id + "/work-trip/" + (t.business ? "true" : "false"));
+                            t.cls = t.business ? "BusinessTrip" : "PrivateTrip";
+                            done.add(t.id); set++;
+                        } catch (Throwable e) { abaxStatus = I18n.t("Error") + ": " + e.getMessage(); }
+                    }
+                }
+                // keep the processed-id list bounded
+                StringBuilder sb = new StringBuilder();
+                int keep = 0;
+                for (String d : done) { if (d.length() == 0) continue; if (keep++ > 500) break; if (sb.length() > 0) sb.append(','); sb.append(d); }
+                prefs.edit().putString("abax_done", sb.toString()).apply();
+                abaxTrips = list;
+                abaxStatus = I18n.t("Actualizado") + " " + hm(System.currentTimeMillis()) + (set > 0 ? " · " + set + " " + I18n.t("marcados") : "");
+            } catch (Throwable e) { abaxStatus = I18n.t("Error") + ": " + e.getMessage(); }
+            post();
+        }});
+    }
+
+    /** Manual flip from the trip list. */
+    void abaxSetClass(final AbaxTrip t, final boolean business, final Result2 cb) {
+        bg(new Runnable() { public void run() {
+            boolean ok; String msg;
+            try {
+                abaxPatch("/v4/trips/" + t.id + "/commercial-class/" + (business ? "BusinessTrip" : "PrivateTrip"));
+                abaxPatch("/v4/trips/" + t.id + "/work-trip/" + (business ? "true" : "false"));
+                t.cls = business ? "BusinessTrip" : "PrivateTrip"; t.business = business;
+                java.util.HashSet<String> done = new java.util.HashSet<String>(java.util.Arrays.asList(prefs.getString("abax_done", "").split(",")));
+                done.add(t.id);
+                StringBuilder sb = new StringBuilder(); for (String d : done) if (d.length() > 0) { if (sb.length() > 0) sb.append(','); sb.append(d); }
+                prefs.edit().putString("abax_done", sb.toString()).apply();
+                ok = true; msg = "OK";
+            } catch (Throwable e) { ok = false; msg = String.valueOf(e.getMessage()); }
+            final boolean fo = ok; final String fm = msg;
+            ui.post(new Runnable() { public void run() { cb.done(fo, fm); } });
+            post();
+        }});
+    }
+
+    static String abaxClassName(String cls) {
+        if ("BusinessTrip".equals(cls)) return I18n.t("Trabajo");
+        if ("PrivateTrip".equals(cls)) return I18n.t("Privado");
+        if ("Commute".equals(cls)) return I18n.t("Trabajo-matka");
+        return I18n.t("Sin marcar");
     }
 
     // ───────────────────────── small helpers ─────────────────────────

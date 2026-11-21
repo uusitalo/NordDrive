@@ -311,6 +311,7 @@ public class Main extends Activity {
         } catch (Throwable ignored) { }
         // NordDrive: auto-play once per start of the app (not on every screen rebuild)
         if (nordRadio()) FytRadio.get(this).addListener(radioListener);
+        Hub.get(this).addListener(hubListener);
         try {
             registerReceiver(hsScanReceiver, new IntentFilter(android.net.wifi.WifiManager.SCAN_RESULTS_AVAILABLE_ACTION));
         } catch (Throwable ignored) { }
@@ -363,6 +364,73 @@ public class Main extends Activity {
         trackSource();
         if (btRouted) { BtBridge.log("el sonido ya es Bluetooth"); return; }
         openBtAudioApp(false);
+    }
+
+    // ───────────────────────── NordDrive: tools (road, HA, trips, Workinfo, airsoft) ─────────────────────────
+
+    private TextView hubChip;
+
+    void openHub(int tab) {
+        Intent i = new Intent(this, HubActivity.class);
+        if (tab >= 0) i.putExtra("tab", tab);
+        try { startActivity(i); } catch (Throwable e) { toast("No se pudo abrir la app"); }
+    }
+
+    /** Small pill at the top centre: slippery road, traffic accident nearby, airsoft game today, road temperature. */
+    private void addHubChip() {
+        if (hubChip != null && hubChip.getParent() instanceof ViewGroup) ((ViewGroup) hubChip.getParent()).removeView(hubChip);
+        hubChip = null;
+        if (!Hub.get(this).prefs.getBoolean("chip_on", true) || root == null) return;
+        hubChip = tv("", 13, TEXT, true);
+        hubChip.setGravity(Gravity.CENTER);
+        hubChip.setPadding((int) (14 * s), 0, (int) (14 * s), 0);
+        hubChip.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            Hub hb = Hub.get(Main.this);
+            openHub(hb.roadLevel > 0 || !hb.warnings.isEmpty() || hb.nextGame() == null ? 0 : 5);
+        }});
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, (int) (28 * s));
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = (int) (8 * s);
+        root.addView(hubChip, lp);
+        updateHubChip();
+    }
+
+    private void updateHubChip() {
+        if (hubChip == null) return;
+        Hub hb = Hub.get(this);
+        String t = hb.chip();
+        hubChip.setVisibility(t == null ? View.GONE : View.VISIBLE);
+        if (t == null) return;
+        hubChip.setText(t);
+        int bg = hb.roadLevel >= 2 ? 0xE6C62828 : hb.roadLevel == 1 ? 0xE6B26A00 : (CARD & 0x00FFFFFF) | 0xD9000000;
+        hubChip.setBackground(round(bg, 14));
+    }
+
+    private final Hub.Listener hubListener = new Hub.Listener() { public void onHub() {
+        updateHubChip();
+        if (hasWindowFocus()) showHubReminder();
+    }};
+
+    /** Workinfo: arrived at / leaving work. Shown once; offers the Workinfo app and the clock-in QR code. */
+    private void showHubReminder() {
+        final String msg = Hub.pendingReminder;
+        if (msg == null || isFinishing()) return;
+        Hub.pendingReminder = null;
+        final String code = Hub.get(this).prefs.getString("wi_qr", "");
+        TB d = new TB(this, dlg()).raw().setTitle("Workinfo").setMessage(msg).setPositiveButton("OK", null);
+        if (Hub.pendingReminderIn && code.length() > 0) d.setNeutralButton(I18n.t("Mostrar QR"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) {
+            ImageView iv = new ImageView(Main.this);
+            iv.setImageBitmap(qrBitmap(code, (int) (380 * s)));
+            iv.setBackgroundColor(0xFFFFFFFF);
+            iv.setPadding((int) (16 * s), (int) (16 * s), (int) (16 * s), (int) (16 * s));
+            new TB(Main.this, dlg()).raw().setTitle("Workinfo").setView(iv).setPositiveButton("OK", null).show();
+        }});
+        d.setNegativeButton(I18n.t("Detalles"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { openHub(3); } });
+        d.show();
+        try {
+            android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70);
+            tg.startTone(android.media.ToneGenerator.TONE_PROP_ACK, 300);
+        } catch (Throwable ignored) { }
     }
 
     // ───────────────────────── NordDrive: phone hotspot ─────────────────────────
@@ -692,6 +760,12 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (Hub.navRequest != null) {
+            final Nav.Place np = Hub.navRequest;
+            Hub.navRequest = null;
+            h.postDelayed(new Runnable() { public void run() { try { startInternalNav(np); } catch (Throwable ignored) { } } }, 400);
+        }
+        h.postDelayed(new Runnable() { public void run() { showHubReminder(); } }, 800);
         Obd.addListener(obdWatch);
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
         immersive();
@@ -1436,6 +1510,7 @@ public class Main extends Activity {
     private void build(int W, int H) {
         build0(W, H);
         attachVehicle();
+        addHubChip();
     }
 
     private void build0(int W, int H) {
@@ -3871,7 +3946,7 @@ public class Main extends Activity {
         {"music", "Música", "music_note"}, {"nav", "Navegación", "map"}, {"aa", "Android Auto", "navigation"},
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
-        {"obd", "Vehículo (OBD-II)", "car_repair"},
+        {"obd", "Vehículo (OBD-II)", "car_repair"}, {"hub", "NordDrive", "tune"},
         {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
     };
 
@@ -5926,6 +6001,7 @@ public class Main extends Activity {
     }
 
     private void runFn(String id) {
+        if ("hub".equals(id)) { openHub(-1); return; }
         if ("radio".equals(id)) openSlot(0);
         else if ("bt".equals(id)) openSlot(1);
         else if ("cam".equals(id)) openSlot(2);
@@ -6930,6 +7006,7 @@ public class Main extends Activity {
             feedMap(l);
             sunSpot(l.getLatitude(), l.getLongitude());
             saveLoc(l);
+            Hub.get(Main.this).onLocation(l);
         }
         public void onStatusChanged(String p, int st, Bundle e) { }
         public void onProviderEnabled(String p) { }
@@ -8224,7 +8301,7 @@ public class Main extends Activity {
     private void startFyt() {
         if (fyt != null || !fytOn() || !prefs.getBoolean("fyt_data", false)) return;
         try {
-            fyt = new Fyt(this, new Fyt.Listener() { public void onCarData() { updateCarData(); } });
+            fyt = new Fyt(this, new Fyt.Listener() { public void onCarData() { if (fyt != null) Hub.voltDeci = fyt.voltDeci; updateCarData(); } });
             fyt.start();
         } catch (Throwable e) { Guard.log("FYT: " + e); fyt = null; }
     }
@@ -9446,6 +9523,13 @@ public class Main extends Activity {
             new Runnable() { public void run() { pickFor("aa", "Android Auto"); } });
         row(c, "App de CarPlay", "Requiere pantalla con CarPlay o un adaptador", appLabel("carplay", carPlayApp() != null ? labelOf(carPlayApp()) : "Ninguna"),
             new Runnable() { public void run() { pickFor("carplay", "CarPlay"); } });
+        LinearLayout nd = section(body, "NordDrive");
+        row(nd, "Herramientas de NordDrive", "Carretera (Fintraffic), Home Assistant, viajes, Workinfo, estacionamiento y airsoft", null,
+            new Runnable() { public void run() { closeSettings(); openHub(-1); } });
+        toggle(nd, "Aviso arriba en el inicio", "Carretera resbaladiza, accidentes cerca, partida de airsoft hoy o la temperatura de la carretera",
+            Hub.get(this).prefs.getBoolean("chip_on", true), new IntCb() { public void on(int i) {
+                Hub.get(Main.this).prefs.edit().putBoolean("chip_on", i == 1).apply(); rebuild(); showSettings(settingsCat);
+            }});
         LinearLayout hs = section(body, "Internet del celular");
         toggle(hs, "Conectar al hotspot del celular", "Sin Wi-Fi, lo busca cada 40 s y se conecta en cuanto aparece",
             prefs.getBoolean("hs_on", true), new IntCb() { public void on(int i) {
@@ -10603,7 +10687,7 @@ public class Main extends Activity {
             .show();
     }
 
-    private static Bitmap qrBitmap(String text, int size) {
+    static Bitmap qrBitmap(String text, int size) {
         io.nayuki.qrcodegen.QrCode q = io.nayuki.qrcodegen.QrCode.encodeText(text, io.nayuki.qrcodegen.QrCode.Ecc.MEDIUM);
         int border = 2, n = q.size + border * 2;
         int scale = Math.max(1, size / n);

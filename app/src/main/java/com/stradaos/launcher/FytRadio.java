@@ -48,9 +48,9 @@ final class FytRadio implements ServiceConnection {
         C_TA = 19, C_AF = 20, C_SEARCH = 22;
     static final int U_BAND = 0, U_FREQ = 1, U_AREA = 2, U_CHANNEL = 3, U_CHANNEL_FREQ = 4, U_PTY = 5, U_AF = 6, U_TA = 7,
         U_TP = 8, U_TA_EN = 9, U_RDS_TEXT = 13, U_RDS_CH_TEXT = 14, U_RDS_EN = 15, U_BAND_INFO = 16, U_STEREO = 21,
-        U_SEARCH = 22, U_LOC = 23, U_PS = 26;
+        U_SEARCH = 22, U_LOC = 23, U_PS = 26, U_FORWARD = 28;
     private static final int[] UPDATES = {U_BAND, U_FREQ, U_AREA, U_CHANNEL, U_CHANNEL_FREQ, U_PTY, U_AF, U_TA, U_TP, U_TA_EN,
-        U_RDS_TEXT, U_RDS_CH_TEXT, U_RDS_EN, U_BAND_INFO, U_STEREO, U_SEARCH, U_LOC, U_PS};
+        U_RDS_TEXT, U_RDS_CH_TEXT, U_RDS_EN, U_BAND_INFO, U_STEREO, U_SEARCH, U_LOC, U_PS, U_FORWARD};
     private static final int MAIN_SOURCE = 0, SRC_RADIO = 1, SRC_NONE = 0;
 
     private static FytRadio inst;
@@ -86,6 +86,36 @@ final class FytRadio implements ServiceConnection {
     final String radioType;
     private long lastTuneAt;
     private int tuneTarget;
+
+    // ───── diagnostics: last 150 commands and updates ─────
+    private final java.util.LinkedList<String> log = new java.util.LinkedList<String>();
+    void log(String s) {
+        String line = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date()) + "  " + s;
+        synchronized (log) { log.add(line); while (log.size() > 150) log.removeFirst(); }
+    }
+    String diag() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("NordDrive radio\n").append("sys.fyt.radio_type = ").append(radioType).append("\nro.fyt.platform = ").append(prop("ro.fyt.platform"))
+          .append("\npersist.lsec.radio.ms_handler = ").append(prop("persist.lsec.radio.ms_handler"))
+          .append("\nconnected = ").append(connected()).append(", source = ").append(source).append(", status = ").append(status)
+          .append("\nfreq = ").append(khz).append(" kHz, fm = ").append(fm).append(", band ").append(bandMin()).append("–").append(bandMax()).append(" step ").append(bandStep())
+          .append("\narea = ").append(area).append(", channel = ").append(channel).append(", MCU presets = ").append(java.util.Arrays.toString(mcuPresets))
+          .append("\nlearned tune_fm = ").append(prefs.getInt("tune_fm", -1)).append(", tune_am = ").append(prefs.getInt("tune_am", -1))
+          .append("\nwheel keys = ").append(wheel()).append("\n\n");
+        synchronized (log) { for (String l : log) sb.append(l).append('\n'); }
+        return sb.toString();
+    }
+
+    // ───── steering wheel: FYT turns wheel ▲/▼ into "next/previous MCU preset"; with favourites, use those ─────
+    private long lastOwnCmd;
+    boolean wheel() { return prefs.getBoolean("wheel_favs", true); }
+    void setWheel(boolean on) { prefs.edit().putBoolean("wheel_favs", on).apply(); }
+    private boolean hasFavs() { for (int i = 0; i < FAV_N; i++) { int k = favKhz(i); if (k > 0 && (k >= 64000) == fm) return true; } return false; }
+    private void onWheel(boolean up, String how) {
+        log("wheel " + (up ? "NEXT" : "PREV") + " (" + how + ")");
+        if (!wheel() || !playing() || !hasFavs()) return;
+        nextFav(up);
+    }
 
     private FytRadio(Context c) {
         ctx = c;
@@ -227,6 +257,22 @@ final class FytRadio implements ServiceConnection {
 
     private void onRadio(int code, int[] ints, String[] strs) {
         int v = ints != null && ints.length > 0 ? ints[0] : Integer.MIN_VALUE;
+        if (code != U_RDS_TEXT && code != U_PS && code != U_RDS_CH_TEXT)
+            log("update " + code + " " + java.util.Arrays.toString(ints) + (strs != null && strs.length > 0 ? " " + java.util.Arrays.toString(strs) : ""));
+        boolean own = SystemClock.elapsedRealtime() - lastOwnCmd < 3000;
+        if (code == U_FORWARD && v != Integer.MIN_VALUE) {
+            // SoC-FM units: com.syu.ms forwards keys to the factory radio app; [0]/[1] = next/previous preset (wheel)
+            if (v == C_NEXT_CH || v == C_PREV_CH) onWheel(v == C_NEXT_CH, "forwarded");
+            return;
+        }
+        if (code == U_CHANNEL && v != Integer.MIN_VALUE && channel >= 0 && v != channel && !own) {
+            // MCU tuner: the wheel moved to another MCU preset without a command from us
+            boolean up = v > channel || (channel > 0 && v == 0 && channel > 3);
+            channel = v;
+            onWheel(up, "MCU preset " + v);
+            post();
+            return;
+        }
         String s = strs != null && strs.length > 0 && strs[0] != null ? strs[0].trim() : null;
         switch (code) {
             case U_FREQ: {
@@ -306,6 +352,8 @@ final class FytRadio implements ServiceConnection {
     }
 
     private void cmd(IBinder m, int code, int... ints) {
+        lastOwnCmd = SystemClock.elapsedRealtime();
+        log((m == modMain ? "main" : "radio") + " cmd " + code + " " + java.util.Arrays.toString(ints));
         if (m == null) { connect(); status = "tuner not connected yet"; post(); return; }
         Parcel d = Parcel.obtain();
         try {

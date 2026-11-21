@@ -1,0 +1,62 @@
+name: NordDrive release
+
+# Push a tag like v1.3.0 (or run it by hand) → builds the release APK, signs it with your key and publishes
+# NordDrive-<version>.apk as a GitHub Release. The app's online update check reads the latest release.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64    base64 of norddrive-release.jks   (Mac: base64 -i norddrive-release.jks | pbcopy)
+#   KEYSTORE_PASSWORD  the keystore password
+#   KEY_ALIAS          norddrive
+#   KEY_PASSWORD       the same password as KEYSTORE_PASSWORD
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::KEYSTORE_BASE64 secret is missing"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "STRADAOS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build signed APK
+        env:
+          STRADAOS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          STRADAOS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STRADAOS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Version
+        id: v
+        run: |
+          V=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$V" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match versionName $V"; exit 1
+          fi
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="## ${{ steps.v.outputs.version }}" 'index($0,v)==1{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "NordDrive ${{ steps.v.outputs.version }}" > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ steps.v.outputs.version }}
+          APK=app/build/outputs/apk/release/NordDrive-$V.apk
+          test -f "$APK"
+          gh release view "v$V" >/dev/null 2>&1 && gh release upload "v$V" "$APK" --clobber \
+            || gh release create "v$V" "$APK" --title "NordDrive $V" --notes-file notes.md

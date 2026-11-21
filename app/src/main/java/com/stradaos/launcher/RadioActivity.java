@@ -144,6 +144,10 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
             lp.leftMargin = px(8);
             top.addView(toggles[i], lp);
         }
+        TextView diag = chip("Diagnóstico", new View.OnClickListener() { public void onClick(View v) { showDiag(); } });
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, px(44));
+        dlp.leftMargin = px(8);
+        top.addView(diag, dlp);
         searchBtn = chip("Buscar emisoras", new View.OnClickListener() { public void onClick(View v) { r.search(); } });
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, px(44));
         slp.leftMargin = px(16);
@@ -338,6 +342,33 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
             lp.rightMargin = px(8);
             listRow.addView(c, lp);
         }
+    }
+
+    private void showDiag() {
+        final String txt = r.diag();
+        TextView t = tv(txt, 13, Main.TEXT, false);
+        t.setSingleLine(false);
+        t.setEllipsize(null);
+        t.setTypeface(Typeface.MONOSPACE);
+        t.setTextIsSelectable(true);
+        t.setPadding(px(16), px(12), px(16), px(12));
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(t);
+        final boolean wh = r.wheel();
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(I18n.t("Diagnóstico de la radio")).setView(sv)
+            .setPositiveButton(I18n.t("Guardar en Descargas"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                try {
+                    java.io.File f = new java.io.File(Hub.get(RadioActivity.this).exportDir(), "radio-log.txt");
+                    Hub.write(f, txt);
+                    android.widget.Toast.makeText(RadioActivity.this, f.getAbsolutePath(), android.widget.Toast.LENGTH_LONG).show();
+                } catch (Throwable e) { android.widget.Toast.makeText(RadioActivity.this, String.valueOf(e), android.widget.Toast.LENGTH_LONG).show(); }
+            }})
+            .setNeutralButton(I18n.t(wh ? "Volante: favoritas" : "Volante: de fábrica"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                r.setWheel(!wh);
+                android.widget.Toast.makeText(RadioActivity.this, I18n.t(!wh ? "Volante: favoritas" : "Volante: de fábrica"), android.widget.Toast.LENGTH_SHORT).show();
+            }})
+            .setNegativeButton("OK", null).show();
     }
 
     /** Tuning scale: drag left/right, the station under the red needle is tuned when you let go. */

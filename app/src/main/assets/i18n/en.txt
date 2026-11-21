@@ -1835,3 +1835,104 @@ Guárdala una vez en los ajustes de Wi-Fi de la pantalla	Save it once in the scr
 Automático (iPhone)	Automatic (iPhone)
 Avisar si el hotspot está apagado	Remind me if the hotspot is off
 Si el celular está conectado por Bluetooth pero no hay hotspot después de 2 min	If the phone is connected by Bluetooth but there's no hotspot after 2 min
+Actualizado	Updated
+Carretera	Road
+Resbaladizo	Slippery
+Aviso de tráfico	Traffic notice
+Datos enviados	Data sent
+Llegaste al trabajo: recuerda empezar tu jornada en Workinfo.	You've arrived at work: remember to start your workday in Workinfo.
+Saliendo del trabajo: recuerda terminar tu jornada en Workinfo.	Leaving work: remember to end your workday in Workinfo.
+Viajes de trabajo	Work trips
+Total	Total
+Resbaladizo: maneja con cuidado	Slippery: drive carefully
+Cerca de cero: puede haber hielo	Near freezing: there may be ice
+Condiciones normales	Normal conditions
+Aire	Air
+Estación:	Station:
+Pronóstico del tramo	Road section forecast
+Avisos de tráfico cerca	Traffic notices nearby
+Datos: Fintraffic / digitraffic.fi, CC 4.0 BY	Data: Fintraffic / digitraffic.fi, CC 4.0 BY
+Dirección:	Address:
+Token:	Token:
+Se envían device_tracker.norddrive y sensor.norddrive_battery / _speed / _road_temperature / _trip_km cada minuto.	Sends device_tracker.norddrive and sensor.norddrive_battery / _speed / _road_temperature / _trip_km every minute.
+Mantén presionado un botón para borrarlo. Home Assistant tiene que ser accesible por internet (por ejemplo Nabu Casa o tu propio HTTPS).	Hold a button to delete it. Home Assistant has to be reachable over the internet (for example Nabu Casa or your own HTTPS).
+Viaje en curso	Trip in progress
+Guardado:	Saved:
+Todavía no hay viajes. Se guardan solos cuando manejas.	No trips yet. They're saved automatically when you drive.
+¿Borrar este viaje?	Delete this trip?
+NordDrive marca como «Trabajo» los viajes que empiezan o terminan en el trabajo, y te recuerda marcar la entrada y la salida en Workinfo.app.	NordDrive marks trips that start or end at work as “Work”, and reminds you to clock in and out in Workinfo.app.
+Lugares de trabajo	Work places
+sin guardar (Navegación → Trabajo)	not saved (Navigation → Work)
+Lugar de trabajo	Work site
+Código QR de entrada de Workinfo	Workinfo clock-in QR code
+Si tu empresa usa códigos QR para marcar la entrada, guarda aquí el texto del código y NordDrive lo muestra al llegar para escanearlo con el celular.	If your company uses QR codes to clock in, save the code's text here and NordDrive shows it when you arrive, so you can scan it with your phone.
+Diario de manejo para Workinfo	Driving log for Workinfo
+QR al celular	QR to phone
+Escanéalo y pégalo en Workinfo	Scan it and paste it into Workinfo
+Escanea el QR con la cámara del iPhone, copia el texto y pégalo en el diario de manejo / kilómetros de Workinfo. La sincronización directa necesita la API de Workinfo (se pide a Silmu Software).	Scan the QR with the iPhone camera, copy the text and paste it into Workinfo's driving log / kilometres. Direct sync needs the Workinfo API (requested from Silmu Software).
+Todavía no hay lugar guardado. Se guarda solo al terminar cada viaje.	No spot saved yet. It's saved automatically at the end of every trip.
+Guardado	Saved
+desde aquí	from here
+Abre el lugar en Apple Maps	Opens the spot in Apple Maps
+Filtro:	Filter:
+Radio:	Radius:
+No hay partidas próximas con este filtro.	No upcoming games with this filter.
+Viajes	Trips
+Estacionamiento	Parking
+Actualizar	Refresh
+Dirección	Address
++ Botón	+ Button
+Exportar CSV	Export CSV
+Probar recordatorio	Test reminder
++ Añadir este lugar	+ Add this place
+Mostrar	Show
+Abrir Workinfo	Open Workinfo
+QR al iPhone	QR to iPhone
+Guardar aquí ahora	Save here now
+Distancia	Distance
+Dirección de Home Assistant	Home Assistant address
+Token de acceso de larga duración	Long-lived access token
+Nombre del botón	Button name
+Servicio	Service
+Entidad (opcional)	Entity (optional)
+Nombre del lugar	Place name
+Texto del código QR	QR code text
+Equipos o campos (separados por comas)	Teams or fields (comma separated)
+Distancia máxima desde Casa (km)	Maximum distance from Home (km)
+Esperando el GPS…	Waiting for GPS…
+No hay viajes de trabajo ese día	No work trips that day
+Mostrar QR	Show QR
+Detalles	Details
+Herramientas de NordDrive	NordDrive tools
+Carretera (Fintraffic), Home Assistant, viajes, Workinfo, estacionamiento y airsoft	Road (Fintraffic), Home Assistant, trips, Workinfo, parking and airsoft
+Aviso arriba en el inicio	Notice at the top of the home screen
+Carretera resbaladiza, accidentes cerca, partida de airsoft hoy o la temperatura de la carretera	Slippery road, accidents nearby, an airsoft game today or the road temperature
+Diagnóstico de la radio	Radio diagnostics
+Guardar en Descargas	Save to Downloads
+Volante: favoritas	Steering wheel: favourites
+Volante: de fábrica	Steering wheel: factory
+Registro: sí	Recording: on
+Registro: no	Recording: off
+Recordatorios: sí	Reminders: on
+Recordatorios: no	Reminders: off
+Enviar datos: sí	Send data: on
+Enviar datos: no	Send data: off
+Privado	Private
+Ayer	Yesterday
+Cambiar código	Change code
+Guardar código	Save code
+Muy mala	Very poor
+Mala	Poor
+Seca	Dry
+Húmeda	Moist
+Mojada	Wet
+Aguanieve	Slush
+Escarcha	Frost
+Hielo en partes	Partly icy
+Hielo	Ice
+Nieve mojada	Wet snow
+Token	Token
+Home Assistant	Home Assistant
+Workinfo	Workinfo
+Airsoft · kuulaportti.fi	Airsoft · kuulaportti.fi
+Airsoft	Airsoft

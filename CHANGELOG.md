@@ -1,5 +1,18 @@
 # NordDrive changelog
 
+## 1.3.0 — 2026-11-21
+- **NordDrive tools** (dock button "NordDrive", Settings → Connection → NordDrive tools, or tap the chip at the top of the home screen):
+  - **Road** — Fintraffic Digitraffic open data: nearest road weather station (road surface + air temperature, road condition), the forecast for the road section you're on (normal / poor / very poor, ice, slush, snow, frost) and traffic announcements (accidents etc.) within 20 km. Refreshes every 10 min or after 5 km.
+  - **Home Assistant** — your HA address + long-lived token; buttons that call any service (e.g. switch.toggle for the block heater, cover.toggle for the garage). Sends device_tracker.norddrive (position, driving/parked) and sensor.norddrive_battery / _speed / _road_temperature / _trip_km every minute.
+  - **Trips** — every drive recorded automatically (starts above 12 km/h, ends after 4 min stopped; survives the unit losing power): times, km, duration, max speed, start/end street via OpenStreetMap. Mark work/private, export GPX per trip or CSV of all trips to Downloads/NordDrive.
+  - **Workinfo** — trips starting/ending at your saved Work place (or extra work sites) are marked Work; arriving at work reminds you to clock in, leaving reminds you to clock out (with an optional clock-in QR code to scan, and a button for the Workinfo app if it's installed on the unit). Day summary of work trips (times, from → to, km, total) as text + QR for Workinfo's driving log.
+  - **Parking** — where the car was left at the end of the last trip, distance from here, QR that opens the spot in Apple Maps on the iPhone.
+  - **Airsoft** — upcoming games from kuulaportti.fi within 150 km of Home (or filtered by team/field names), with date, field, organiser, players and a Navigate button.
+- **Home screen chip** — top centre: slippery road (red), near-freezing (amber), accident within 5 km, airsoft game today, otherwise the road temperature. Can be turned off.
+- **Steering wheel** — with the NordDrive radio playing and favourites saved, wheel ▲/▼ jumps between favourites instead of the head unit's preset list (toggle in radio Diagnostics).
+- **Radio diagnostics** — tuner type, platform, learned tuning method and the last 150 commands/updates; can be saved to Downloads/NordDrive/radio-log.txt.
+- **GitHub release workflow** — `.github/workflows/norddrive-release.yml` builds, signs and publishes NordDrive-x.y.z.apk when you push a tag like v1.3.0. The original StradaOS workflows are kept in `.github/workflows-stradaos/` (not run).
+
 ## 1.2.1 — 2026-11-21
 - Phone hotspot watcher (Settings → Connection → Phone internet): while the screen has no Wi-Fi it scans every 40 s and connects to the phone's hotspot as soon as it shows up; also checks right when the phone connects by Bluetooth. Default network: any saved network with "iPhone" in its name, or pick one.
 - Reminder: if the phone is connected by Bluetooth but its hotspot is still missing after ~2.5 min, a message asks you to turn on Personal Hotspot (at most every 30 min; can be turned off). The Status row shows what it last saw.

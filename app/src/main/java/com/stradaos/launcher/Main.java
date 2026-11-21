@@ -167,6 +167,9 @@ public class Main extends Activity {
     // estado de la pista
     private String curTitle, curArtist, curSource;
     private Bitmap curArt;
+    /** NordDrive: cover found online for the current song (kept apart from curArt, which sources reset often). */
+    private Bitmap onlineArt;
+    private String onlineKey;
     private long durMs = -1, posBaseMs = 0, posBaseAt = 0;
     // para el diagnóstico del reproductor: de dónde salió el tiempo y el último que mandó Bluetooth
     private String posSrc = "—";
@@ -306,6 +309,8 @@ public class Main extends Activity {
             bf.addAction("android.bluetooth.a2dp-sink.profile.action.CONNECTION_STATE_CHANGED");
             registerReceiver(btConnReceiver, bf);
         } catch (Throwable ignored) { }
+        // NordDrive: auto-play once per start of the app (not on every screen rebuild)
+        if (!bootAutoPlayDone) { bootAutoPlayDone = true; scheduleAutoPlay(9000, "start"); }
     }
 
     // ───────────────────────── audio Bluetooth ─────────────────────────
@@ -355,6 +360,72 @@ public class Main extends Activity {
         openBtAudioApp(false);
     }
 
+    // ───────────────────────── NordDrive: auto-play ─────────────────────────
+
+    private static boolean bootAutoPlayDone;
+    private long lastAutoPlay;
+
+    /** "bt" = play the phone over Bluetooth (default), "app" = the preferred music app, "off". */
+    private String autoPlayMode() { return prefs.getString("autoplay", "bt"); }
+
+    private void scheduleAutoPlay(long delayMs, final String why) {
+        if ("off".equals(autoPlayMode())) return;
+        h.postDelayed(new Runnable() { public void run() { autoPlay(why); } }, delayMs);
+    }
+
+    private void autoPlay(String why) {
+        String mode = autoPlayMode();
+        if ("off".equals(mode)) return;
+        final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastAutoPlay < 30000) return;
+        if (am.isMusicActive()) { BtBridge.log("auto-play (" + why + "): something is already playing"); return; }
+        if (aaRunning()) { BtBridge.log("auto-play (" + why + "): Android Auto has the sound"); return; }
+        if ("app".equals(mode) && prefs.getString("music_app", null) != null) {
+            lastAutoPlay = now;
+            BtBridge.log("auto-play (" + why + "): preferred music app");
+            playPreferredApp();
+            return;
+        }
+        if (btState() != 2) { BtBridge.log("auto-play (" + why + "): phone not connected by Bluetooth"); return; }
+        lastAutoPlay = now;
+        BtBridge.log("auto-play (" + why + "): Bluetooth");
+        if (!clwBt && !btRouted) openBtAudioApp(false);   // gives the sound to Bluetooth, then comes back
+        h.postDelayed(new Runnable() { public void run() {
+            if (am.isMusicActive()) return;
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);   // PLAY (not toggle): reaches the phone as AVRCP play
+            h.postDelayed(new Runnable() { public void run() {
+                if (am.isMusicActive()) return;
+                // some factory Bluetooth apps ignore PLAY: use their own play/pause once
+                if (bt != null && bt.command(0)) { h.postDelayed(new Runnable() { public void run() { if (bt != null) bt.refresh(); } }, 700); return; }
+                if (clwBt) {
+                    try { Intent i = new Intent("com.clw.btmusic.togglepause"); i.setClassName("com.clw.btmusic", "com.clw.btmusic.BTPlaybackService"); startService(i); }
+                    catch (Throwable ignored) { }
+                }
+            }}, 3000);
+        }}, 2500);
+    }
+
+    /** Sends PLAY to the preferred music app; opens it if nothing plays after 2.5 s. */
+    private void playPreferredApp() {
+        final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        ComponentName cn = ComponentName.unflattenFromString(prefs.getString("music_app", ""));
+        final String pkg = cn != null ? cn.getPackageName() : firstInstalled(MUSIC_PKGS);
+        if (pkg == null) return;
+        long t = SystemClock.uptimeMillis();
+        for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+            Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON);
+            i.setPackage(pkg);
+            i.putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(t, t, a, KeyEvent.KEYCODE_MEDIA_PLAY, 0));
+            try { sendBroadcast(i); } catch (Throwable ignored) { }
+        }
+        h.postDelayed(new Runnable() { public void run() {
+            if (am.isMusicActive()) return;
+            if (!launchSaved("music_app")) launchPkg(pkg);
+            h.postDelayed(new Runnable() { public void run() { if (!am.isMusicActive()) sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY); } }, 2500);
+        }}, 2500);
+    }
+
     /** Otras pantallas: al conectar el celular, abre un momento la app de música Bluetooth y vuelve. */
     private final BroadcastReceiver btConnReceiver = new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
@@ -365,6 +436,7 @@ public class Main extends Activity {
                 if (st != 2) return; // 2 = conectado
             }
             BtBridge.log("celular conectado por Bluetooth");
+            scheduleAutoPlay(6000, "phone connected");
             if (clwBt) { if (bt != null && btAutoOn()) bt.connect(); return; }
             if (!prefs.getBoolean("bt_open_connect", false)) return;
             long now = SystemClock.elapsedRealtime();
@@ -7123,6 +7195,7 @@ public class Main extends Activity {
         String msg = "Fuente: " + (curOrigin != null ? curOrigin : "—") + " / " + (curSource != null ? curSource : "—")
                 + "\nPista: " + curTitle + " — " + curArtist
                 + "\nCarátula: " + (curArt != null ? curArt.getWidth() + "x" + curArt.getHeight() : "no")
+                + "\nCarátula en línea: " + CoverLookup.lastStatus
                 + "\nTiempo en NordDrive: " + (currentPos() / 1000) + "/" + (durMs / 1000) + " s · " + posSrc
                 + "\nÚltimo tiempo por Bluetooth: " + (btPosMs < 0 ? "ninguno"
                     : (btPosMs / 1000) + " s, hace " + ((SystemClock.elapsedRealtime() - btPosAt) / 1000) + " s")
@@ -7182,6 +7255,25 @@ public class Main extends Activity {
         return (sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
     }
 
+    /** NordDrive: the source's own cover, or the one found online for this song (Bluetooth from an iPhone has none). */
+    private Bitmap displayArt() {
+        if (curArt != null) return curArt;
+        if (curTitle == null || !prefs.getBoolean("cover_online", true)) return null;
+        String src = curSource != null ? curSource.toLowerCase(java.util.Locale.ROOT) : "";
+        if (src.contains("radio") || src.contains(" fm") || src.startsWith("fm")) return null;   // station names aren't songs
+        final String k = CoverLookup.key(curArtist, curTitle);
+        if (k.equals(onlineKey)) return onlineArt;
+        CoverLookup.find(this, curArtist, curTitle, new CoverLookup.Cb() { public void on(final String key, final Bitmap b) {
+            if (b == null) return;
+            h.post(new Runnable() { public void run() {
+                if (curTitle == null || !key.equals(CoverLookup.key(curArtist, curTitle))) return;   // song already changed
+                onlineKey = key; onlineArt = b;
+                renderTrack();
+            }});
+        }});
+        return null;
+    }
+
     private void renderTrack() {
         if (trackTv == null) return;
         if (curTitle == null && curArtist == null) {
@@ -7199,7 +7291,7 @@ public class Main extends Activity {
             trackTv.setText(curTitle != null ? curTitle : (curSource != null ? I18n.t(curSource) : ""));
             artistTv.setText(aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist : ""));
             sourceTv.setText(curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
-            playerArt.setArt(curArt);
+            playerArt.setArt(displayArt());
             updateProgress();
         }
         if (playIc != null) {
@@ -9576,8 +9668,20 @@ public class Main extends Activity {
                 try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (Throwable e) { notifAccessAdb(); }
             }});
+        toggle(c, "Buscar carátulas en internet", "Para canciones sin carátula (Bluetooth del iPhone y otros): la busca por artista y título y la guarda en la pantalla",
+            prefs.getBoolean("cover_online", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("cover_online", i == 1).apply(); onlineKey = null; onlineArt = null; renderTrack(); showSettings(settingsCat);
+            }});
+        row(c, "Borrar carátulas guardadas", "Vuelve a buscarlas la próxima vez que suene cada canción", null, new Runnable() { public void run() {
+            CoverLookup.clearCache(Main.this); onlineKey = null; onlineArt = null; renderTrack(); toast("Carátulas borradas");
+        }});
         row(c, "Diagnóstico del reproductor", "Fuente activa, lector de notificaciones y Bluetooth", null, new Runnable() { public void run() { showPlayerDiag(); } });
         LinearLayout b = section(body, "Audio Bluetooth");
+        String apm = autoPlayMode();
+        segmented(b, "Reproducir al arrancar y al conectar el celular", "Empieza a sonar solo: la música del celular por Bluetooth o la app de música preferida",
+            new String[]{"No", "Bluetooth", "App preferida"}, "off".equals(apm) ? 0 : "app".equals(apm) ? 2 : 1, new IntCb() { public void on(int i) {
+                prefs.edit().putString("autoplay", i == 0 ? "off" : i == 2 ? "app" : "bt").apply(); showSettings(settingsCat);
+            }});
         row(b, "¿La música Bluetooth se corta o no aparece?", "Qué hacer en cada caso", null, new Runnable() { public void run() { btHelp(); } });
         toggle(b, "Volver al Bluetooth al desconectar Android Auto", "Al quitar el cable, abre un instante la app de música Bluetooth para que el sonido siga por Bluetooth",
             prefs.getBoolean("aa_off_bt", true), new IntCb() { public void on(int i) {

@@ -404,6 +404,86 @@ public class LiveMapView extends View {
     /** Pruebas: fija el zoom (14–18). */
     void setZoom(int z) { userZoom = true; zoom = Math.max(10, Math.min(18, z)); invalidate(); }
 
+    // ───────── NordDrive: visible map area ─────────
+    private float curCx = Float.NaN, curCy = Float.NaN;
+    private final android.graphics.RectF free = new android.graphics.RectF();
+    private final int[] myLoc = new int[2], vLoc = new int[2];
+    private long freeAt;
+
+    /**
+     * The map's rectangle minus whatever is drawn on top of it (button bar, cards, zoom buttons, the side fade).
+     * Views are walked in drawing order: only views drawn after the map count. Re-measured at most 5 times a second.
+     */
+    /** Buttons that hide or slide away don't redraw the map by themselves: watch every frame, re-centre on change. */
+    private final android.view.ViewTreeObserver.OnPreDrawListener freeWatch = new android.view.ViewTreeObserver.OnPreDrawListener() {
+        float lx = -1, ly = -1;
+        public boolean onPreDraw() {
+            if (getWidth() > 0 && SystemClock.uptimeMillis() - freeAt >= 200) {
+                android.graphics.RectF r = freeArea(getWidth(), getHeight());
+                if (Math.abs(r.centerX() - lx) > 1 || Math.abs(r.centerY() - ly) > 1) { lx = r.centerX(); ly = r.centerY(); invalidate(); }
+            }
+            return true;
+        }
+    };
+
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); watchFree(true); }
+    @Override protected void onDetachedFromWindow() { watchFree(false); super.onDetachedFromWindow(); }
+
+    private void watchFree(boolean on) {
+        try {
+            if (on) getViewTreeObserver().addOnPreDrawListener(freeWatch);
+            else getViewTreeObserver().removeOnPreDrawListener(freeWatch);
+        } catch (Throwable ignored) { }
+    }
+
+    private android.graphics.RectF freeArea(float w, float h) {
+        long now = SystemClock.uptimeMillis();
+        if (now - freeAt < 200 && free.width() > 0) return free;
+        freeAt = now;
+        free.set(0, 0, w, h);
+        if (fadeEdge == 1 && fadeLen > 0) free.right = Math.max(w * 0.4f, w - fadeLen * 0.6f);
+        if (fadeEdge == 2 && fadeLen > 0) free.bottom = Math.max(h * 0.4f, h - fadeLen * 0.6f);
+        try {
+            getLocationInWindow(myLoc);
+            android.view.View root = getRootView();
+            boolean[] after = {false};
+            walk(root, after, w, h);
+        } catch (Throwable ignored) { }
+        if (free.width() < w * 0.3f || free.height() < h * 0.3f) free.set(0, 0, w, h);   // something odd: plain centre
+        return free;
+    }
+
+    private void walk(android.view.View v, boolean[] after, float w, float h) {
+        if (v == this) { after[0] = true; return; }
+        if (v.getVisibility() != VISIBLE || v.getAlpha() < 0.05f) return;
+        if (after[0]) cut(v, w, h);
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) walk(g.getChildAt(i), after, w, h);
+        }
+    }
+
+    private void cut(android.view.View v, float w, float h) {
+        // transparent containers don't hide anything; their children are checked one by one
+        if (v instanceof android.view.ViewGroup && v.getBackground() == null) return;
+        if (v.getWidth() <= 0 || v.getHeight() <= 0) return;
+        v.getLocationInWindow(vLoc);
+        float l = vLoc[0] - myLoc[0], t = vLoc[1] - myLoc[1];
+        float r = l + v.getWidth(), b = t + v.getHeight();
+        l = Math.max(l, free.left); t = Math.max(t, free.top); r = Math.min(r, free.right); b = Math.min(b, free.bottom);
+        if (r <= l || b <= t) return;
+        float fa = free.width() * free.height();
+        if ((r - l) * (b - t) < w * h * 0.015f) return;                       // tiny icons: ignore
+        if ((r - l) >= free.width() * 0.98f && (b - t) >= free.height() * 0.98f) return;   // covers everything: a backdrop
+        // cut the side that keeps the biggest free area
+        float aTop = free.width() * (free.bottom - b), aBot = free.width() * (t - free.top);
+        float aLeft = (free.right - r) * free.height(), aRight = (l - free.left) * free.height();
+        float best = Math.max(Math.max(aTop, aBot), Math.max(aLeft, aRight));
+        if (best <= fa * 0.25f) return;
+        if (best == aBot) free.bottom = t; else if (best == aTop) free.top = b;
+        else if (best == aRight) free.right = l; else free.left = r;
+    }
+
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
@@ -422,7 +502,16 @@ public class LiveMapView extends View {
             double fy = (1.0 - Math.log(Math.tan(latR) + 1.0 / Math.cos(latR)) / Math.PI) / 2.0 * n;
             float ts = 256 * s;                                    // tamaño de tesela en pantalla
             boolean rot = headingUp && !Float.isNaN(dBr);
-            float cx = w / 2f, cy = Nav.active != null ? (rot ? h * 0.54f : h * 0.50f) : h * 0.42f;
+            // NordDrive: centre on the part of the map you can actually see (buttons/cards on top of it move it)
+            android.graphics.RectF fr = freeArea(w, h);
+            float tcx = fr.centerX(), tcy = fr.top + fr.height() * (Nav.active != null ? (rot ? 0.54f : 0.50f) : 0.50f);
+            if (Float.isNaN(curCx) || Math.abs(tcx - curCx) > w || Math.abs(tcy - curCy) > h) { curCx = tcx; curCy = tcy; }
+            else {
+                curCx += (tcx - curCx) * 0.18f; curCy += (tcy - curCy) * 0.18f;
+                if (Math.abs(tcx - curCx) < 0.5f && Math.abs(tcy - curCy) < 0.5f) { curCx = tcx; curCy = tcy; }
+                else postInvalidateOnAnimation();
+            }
+            float cx = curCx, cy = curCy;
             int tx0 = (int) Math.floor(fx - cx / ts) - 1, tx1 = (int) Math.floor(fx + (w - cx) / ts) + 1;
             int ty0 = (int) Math.floor(fy - cy / ts) - 1, ty1 = (int) Math.floor(fy + (h - cy) / ts) + 1;
             if (rot) {

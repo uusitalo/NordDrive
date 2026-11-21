@@ -1794,3 +1794,11 @@ Aplicar ahora	Apply now
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	Unlocks with a 5 USD donation, or 8 USD for two themes. Every NordDrive feature stays free.
 Usar la velocidad del escáner	Use the scanner's speed
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	With the scanner connected, the home screen shows the car's speed instead of GPS speed: more accurate, no lag
+Buscar carátulas en internet	Find album art online
+Para canciones sin carátula (Bluetooth del iPhone y otros): la busca por artista y título y la guarda en la pantalla	For songs without a cover (iPhone over Bluetooth and others): looks it up by artist and title and keeps it on the screen
+Borrar carátulas guardadas	Delete saved covers
+Vuelve a buscarlas la próxima vez que suene cada canción	They're looked up again the next time each song plays
+Carátulas borradas	Covers deleted
+Reproducir al arrancar y al conectar el celular	Play at startup and when the phone connects
+Empieza a sonar solo: la música del celular por Bluetooth o la app de música preferida	Starts playing by itself: the phone's music over Bluetooth, or the preferred music app
+App preferida	Preferred app

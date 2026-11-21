@@ -1,5 +1,10 @@
 # NordDrive changelog
 
+## 1.0.2 — 2026-11-21
+- Album art for Bluetooth music (e.g. iPhone): songs that arrive without a cover get one from the iTunes Search API by artist + title. Covers are saved on the head unit (max ~60 MB), so repeats work offline. Settings → Music: "Find album art online" (on by default) and "Delete saved covers". Radio station names are skipped.
+- Auto-play: at app start and when the phone connects by Bluetooth, music starts by itself. Settings → Music → Bluetooth audio: Off / Bluetooth (default) / Preferred app. Skipped if something is already playing or Android Auto is active.
+- Map centring: your position now sits in the middle of the part of the map you can see, and slides smoothly when buttons/cards over the map appear or hide (it used to stay where it fit with the buttons visible).
+
 ## 1.0.1 — 2026-11-21
 - All themes unlocked: Faro no longer needs a donation license.
 

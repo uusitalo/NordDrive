@@ -386,7 +386,7 @@ public class Main extends Activity {
         hubChip.setPadding((int) (14 * s), 0, (int) (14 * s), 0);
         hubChip.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             Hub hb = Hub.get(Main.this);
-            openHub(hb.roadLevel > 0 || !hb.warnings.isEmpty() || hb.nextGame() == null ? 0 : 5);
+            openHub(hb.roadLevel > 0 || !hb.warnings.isEmpty() ? HubActivity.T_ROAD : HubActivity.T_AIRSOFT);
         }});
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, (int) (28 * s));
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -484,7 +484,7 @@ public class Main extends Activity {
         TextView sum = tv(I18n.t("Resumen"), 14, TEXT, true);
         sum.setGravity(Gravity.CENTER);
         sum.setBackground(round(BTN, 14));
-        sum.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openHub(3); } });
+        sum.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openHub(HubActivity.T_WORKINFO); } });
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, (int) (40 * s), 1f);
         blp.leftMargin = (int) (8 * s);
         bot.addView(sum, blp);
@@ -511,7 +511,7 @@ public class Main extends Activity {
     private void chooseWorkSite() {
         final Hub hb = Hub.get(this);
         final List<Hub.WiSite> all = hb.sitesByDistance();
-        if (all.isEmpty()) { toast("Añade lugares de trabajo en NordDrive → Workinfo"); openHub(3); return; }
+        if (all.isEmpty()) { toast("Añade lugares de trabajo en NordDrive → Workinfo"); openHub(HubActivity.T_WORKINFO); return; }
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         final android.widget.EditText q = new android.widget.EditText(this);
@@ -600,7 +600,7 @@ public class Main extends Activity {
             iv.setPadding((int) (16 * s), (int) (16 * s), (int) (16 * s), (int) (16 * s));
             new TB(Main.this, dlg()).raw().setTitle("Workinfo").setView(iv).setPositiveButton("OK", null).show();
         }});
-        d.setNegativeButton(I18n.t("Detalles"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { openHub(3); } });
+        d.setNegativeButton(I18n.t("Detalles"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) { openHub(HubActivity.T_WORKINFO); } });
         d.show();
         try {
             android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70);

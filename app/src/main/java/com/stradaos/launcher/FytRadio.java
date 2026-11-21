@@ -118,10 +118,39 @@ final class FytRadio implements ServiceConnection {
             "sys.mcu.version", "persist.sys.mcu.version", "persist.sys.ts.version", "ro.ts.platform",
             "ro.fyt.platform", "sys.fyt.radio_type", "persist.lsec.radio.ms_handler", "ro.hct.platform",
             "persist.sys.mtk.version", "ro.microntek.version", "ro.txz.version"};
-        for (String p : props) { String v = prop(p); if (v != null && v.length() > 0) sb.append(p).append(" = ").append(v).append('\n'); }
-        sb.append("\nRadio / system / MCU apps:\n");
         try {
             android.content.pm.PackageManager pm = ctx.getPackageManager();
+            // 1) active media sessions — on non-FYT units the radio app is driven through one of these
+            sb.append("\nMedia sessions (need notification access):\n");
+            try {
+                android.media.session.MediaSessionManager msm = (android.media.session.MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
+                java.util.List<android.media.session.MediaController> cs = msm.getActiveSessions(new ComponentName(ctx, MediaListener.class));
+                if (cs.isEmpty()) sb.append("  (none active right now — start the factory radio, then re-open this)\n");
+                for (android.media.session.MediaController m : cs) {
+                    String extra = "";
+                    try { android.media.MediaMetadata md = m.getMetadata(); if (md != null) { String t = md.getString(android.media.MediaMetadata.METADATA_KEY_TITLE); if (t != null) extra = " · " + t; } } catch (Throwable ignored) { }
+                    sb.append("  ").append(m.getPackageName()).append(extra).append('\n');
+                }
+            } catch (Throwable e) { sb.append("  (no access: enable Settings → Music → Music from any app)\n"); }
+            // 2) MediaBrowserService apps — the standard controllable-radio interface
+            sb.append("Media browser services:\n");
+            try {
+                java.util.List<android.content.pm.ResolveInfo> bs = pm.queryIntentServices(new android.content.Intent("android.media.browse.MediaBrowserService"), 0);
+                if (bs.isEmpty()) sb.append("  (none)\n");
+                for (android.content.pm.ResolveInfo ri : bs) if (ri.serviceInfo != null) sb.append("  ").append(ri.serviceInfo.packageName).append("/").append(ri.serviceInfo.name).append('\n');
+            } catch (Throwable e) { sb.append("  err ").append(e).append('\n'); }
+            // 3) what opens for common radio launch actions
+            android.content.Intent[] probes = {
+                new android.content.Intent("android.intent.action.MAIN").addCategory("android.intent.category.APP_RADIO"),
+                new android.content.Intent("com.android.fmradio.action.FMRADIO_LAUNCH"),
+                new android.content.Intent("android.hardware.radio.action.OPEN")};
+            sb.append("Radio launch resolves:\n");
+            for (android.content.Intent it : probes) {
+                android.content.pm.ResolveInfo ri = pm.resolveActivity(it, 0);
+                if (ri != null && ri.activityInfo != null) sb.append("  ").append(it.getAction()).append(" -> ").append(ri.activityInfo.packageName).append('\n');
+            }
+            // 4) radio / system / MCU apps by name
+            sb.append("Radio / system / MCU apps:\n");
             String[] key = {"radio", ".fm", "fmradio", "mcu", "microntek", "txz", "autochips", "syu", "clw", "hct",
                 "hsae", "topway", "canbus", "tuner", "carassist", "carservice", "factory", "hardkey", "mediacenter"};
             java.util.List<String> hits = new java.util.ArrayList<String>();
@@ -133,15 +162,8 @@ final class FytRadio implements ServiceConnection {
             java.util.Collections.sort(hits);
             for (String h : hits) sb.append(h).append('\n');
             if (hits.isEmpty()) sb.append("(none matched)\n");
-            // which app opens when the factory radio is launched by the usual actions
-            for (String act : new String[]{"com.radio", "android.intent.action.MUSIC_PLAYER"}) { }
-            android.content.Intent[] probes = {
-                new android.content.Intent("android.intent.action.MAIN").addCategory("android.intent.category.APP_RADIO"),
-                new android.content.Intent("com.android.fmradio.action.FMRADIO_LAUNCH")};
-            for (android.content.Intent it : probes) {
-                android.content.pm.ResolveInfo ri = pm.resolveActivity(it, 0);
-                if (ri != null && ri.activityInfo != null) sb.append("radio intent -> ").append(ri.activityInfo.packageName).append('\n');
-            }
+            sb.append("\nProperties:\n");
+            for (String p : props) { String v = prop(p); if (v != null && v.length() > 0) sb.append(p).append(" = ").append(v).append('\n'); }
         } catch (Throwable e) { sb.append("scan error: ").append(e).append('\n'); }
         return sb.toString();
     }

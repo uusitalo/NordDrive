@@ -1,6 +1,6 @@
 {
-  "version": "1.5.1",
-  "notes": "# NordDrive 1.5.1\n\n- Radio Diagnostics now includes a platform scan (system properties + radio/MCU apps) to identify non-FYT units.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.5.1",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.5.1/NordDrive-1.5.1.apk"
+  "version": "1.5.2",
+  "notes": "# NordDrive 1.5.2\n\n- NordDrive tools open to Airsoft first; tabs reordered around your things.\n- Radio diagnostics scan now lists media sessions and media-browser services (to add radio on non-FYT units like Qualcomm MSM8953).\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.5.2",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.5.2/NordDrive-1.5.2.apk"
 }

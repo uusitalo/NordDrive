@@ -30,8 +30,10 @@ import java.util.Locale;
 /** NordDrive tools page: Road · Home Assistant · Trips · Workinfo · Parking · Airsoft. Engine: {@link Hub}. */
 public class HubActivity extends Activity implements Hub.Listener {
 
-    static final String[] TABS = {"Carretera", "Home Assistant", "Viajes", "Workinfo", "Ecofleet (ABAX)", "Estacionamiento", "Airsoft"};
-    static final String[] ICONS = {"ac_unit", "lightbulb", "speed", "fact_check", "car_repair", "location_on", "my_location"};
+    // Order: Airsoft first (Osku's main thing), then work-related, then the rest.
+    static final int T_AIRSOFT = 0, T_WORKINFO = 1, T_TRIPS = 2, T_PARKING = 3, T_ROAD = 4, T_HA = 5, T_ABAX = 6;
+    static final String[] TABS = {"Airsoft", "Workinfo", "Viajes", "Estacionamiento", "Carretera", "Home Assistant", "Ecofleet (ABAX)"};
+    static final String[] ICONS = {"my_location", "fact_check", "speed", "location_on", "ac_unit", "lightbulb", "car_repair"};
 
     private Hub hub;
     private float u = 1f;
@@ -128,12 +130,12 @@ public class HubActivity extends Activity implements Hub.Listener {
         tabs();
         body.removeAllViews();
         switch (tab) {
-            case 0: road(); break;
-            case 1: ha(); break;
-            case 2: trips(); break;
-            case 3: workinfo(); break;
-            case 4: abax(); break;
-            case 5: parking(); break;
+            case T_WORKINFO: workinfo(); break;
+            case T_TRIPS: trips(); break;
+            case T_PARKING: parking(); break;
+            case T_ROAD: road(); break;
+            case T_HA: ha(); break;
+            case T_ABAX: abax(); break;
             default: airsoft(); break;
         }
     }

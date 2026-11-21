@@ -1,4 +1,4 @@
-# StradaOS · traducción tr. Formato: español<TAB>traducción. Ver I18n.java.
+# NordDrive · traducción tr. Formato: español<TAB>traducción. Ver I18n.java.
 Radio	Radyo
 Cámara	Kamera
 Archivos	Dosyalar
@@ -33,7 +33,7 @@ Restablecer ({})	Sıfırla ({})
 Botón restablecido	Düğme sıfırlandı
 Cerrar	Kapat
 Cerrar  ✕	Kapat  ✕
-★  Funciones de StradaOS (Música, Navegación, Android Auto…)	★  StradaOS işlevleri (Müzik, Navigasyon, Android Auto…)
+★  Funciones de NordDrive (Música, Navegación, Android Auto…)	★  NordDrive işlevleri (Müzik, Navigasyon, Android Auto…)
 ¿Qué abre el botón {}?	{} düğmesi ne açıyor?
 Función del botón {}	{} düğmesinin işlevi
 Nombre del botón {} (vacío = el de la app)	{} düğmesinin adı (boş = uygulamanın adı)
@@ -49,7 +49,7 @@ Buenas tardes	İyi günler
 Buenas noches	İyi akşamlar
 Diagnóstico del reproductor	Oynatıcı teşhisi
 Accesibilidad	Erişilebilirlik
-Activa «Carátula de Android Auto» (StradaOS)	«Android Auto albüm kapağı»nı açın (StradaOS)
+Activa «Carátula de Android Auto» (NordDrive)	«Android Auto albüm kapağı»nı açın (NordDrive)
 No se pudo abrir Accesibilidad	Erişilebilirlik açılamadı
 Activa «Pista actual de AA» en Open Headunit	Open Headunit'te «AA geçerli parça»yı açın
 «Ninguna aplic. funciona con este accesorio USB»	«Bu USB aksesuarıyla hiçbir uygulama çalışmıyor»
@@ -58,7 +58,7 @@ Abrir EasyConnection	EasyConnection'ı aç
 No hay apps de espejo instaladas	Yansıtma uygulaması yüklü değil
 Exportando… puede tardar un minuto	Dışa aktarılıyor… bir dakika sürebilir
 Diagnóstico listo	Teşhis hazır
-Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub.	Şuraya kaydedildi:\n{}\n\nStradaDiag klasörünü bir USB belleğe kopyalayın ve GitHub'daki StradaOS deposunda bir «issue»ya ekleyin.
+Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de NordDrive en GitHub.	Şuraya kaydedildi:\n{}\n\nStradaDiag klasörünü bir USB belleğe kopyalayın ve GitHub'daki NordDrive deposunda bir «issue»ya ekleyin.
 12 horas	12 saat
 24 horas	24 saat
 Automático	Otomatik
@@ -66,7 +66,7 @@ Automática	Otomatik
 Auto	Oto
 12 horas (a.m./p.m.)	12 saat (öö/ös)
 Formato de hora	Saat biçimi
-Se aplicará al reiniciar StradaOS	StradaOS yeniden başlatılınca uygulanır
+Se aplicará al reiniciar NordDrive	NordDrive yeniden başlatılınca uygulanır
 Rojo	Kırmızı
 Naranja	Turuncu
 Amarillo	Sarı
@@ -76,7 +76,7 @@ Azul	Mavi
 Morado	Mor
 Rosa	Pembe
 Plata	Gümüş
-Bienvenido a StradaOS	StradaOS'a hoş geldiniz
+Bienvenido a NordDrive	NordDrive'a hoş geldiniz
 Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.	Başlatıcıyı size göre ayarlayalım: adınız, aracınız, renk ve fotoğraf. Bir dakikadan kısa sürer ve sonra dişli ⚙ simgesinden değiştirebilirsiniz.
 Empezar	Başla
 ¿Cómo te llamas?	Adınız nedir?
@@ -214,7 +214,7 @@ Audio Bluetooth	Bluetooth sesi
 Volver al Bluetooth al desconectar Android Auto	Android Auto bağlantısı kesilince Bluetooth'a dön
 Al quitar el cable, abre un instante la app de música Bluetooth para que el sonido siga por Bluetooth	Kablo çıkarıldığında sesin Bluetooth üzerinden devam etmesi için Bluetooth müzik uygulamasını bir an açar
 Escuchar el Bluetooth	Bluetooth'u dinle
-En esta pantalla, toca ▶ en el inicio: StradaOS pasa el sonido a Bluetooth (por ejemplo, si venías de la radio)	Bu ekranda ana ekrandaki ▶ simgesine dokunun: StradaOS sesi Bluetooth'a geçirir (örneğin radyodan geliyorsanız)
+En esta pantalla, toca ▶ en el inicio: NordDrive pasa el sonido a Bluetooth (por ejemplo, si venías de la radio)	Bu ekranda ana ekrandaki ▶ simgesine dokunun: NordDrive sesi Bluetooth'a geçirir (örneğin radyodan geliyorsanız)
 Pasar a Bluetooth al dar play en el celular (en prueba)	Telefonda oynat'a basınca Bluetooth'a geç (deneme)
 Abre un instante «Audio Bluetooth» y vuelve. En algunas pantallas no detecta el play del celular	«Bluetooth sesi»ni bir an açar ve geri döner. Bazı ekranlarda telefondan gelen oynat'ı algılamaz
 Probar ahora	Şimdi dene
@@ -271,7 +271,7 @@ Si la pantalla lo trae	Ekranda varsa
 no detectado	algılanmadı
 Pantalla con CarPlay o adaptador USB	CarPlay'li ekran veya USB adaptör
 Mapa con internet seguro (TLS 1.2)	Güvenli internete sahip harita (TLS 1.2)
-Android 4.1+ (StradaOS lo activa)	Android 4.1+ (StradaOS etkinleştirir)
+Android 4.1+ (NordDrive lo activa)	Android 4.1+ (NordDrive etkinleştirir)
 en Android 4.x solo algunos servidores de mapas responden	Android 4.x'te yalnızca bazı harita sunucuları yanıt verir
 Instalar actualizaciones desde la app	Güncellemeleri uygulamadan kur
 pide permiso «Instalar apps desconocidas»	«Bilinmeyen uygulamaları yükle» izni ister
@@ -283,7 +283,7 @@ Gratis y de código abierto. Una nueva vida para las pantallas Android del carro
 Versión	Sürüm
 Android de la pantalla	Ekranın Android sürümü
 Real: {} · ver qué funciona aquí	Gerçek: {} · burada nelerin çalıştığını gör
-Cierres inesperados o bloqueos de StradaOS en esta pantalla	Bu ekranda StradaOS'un beklenmedik kapanmaları veya kilitlenmeleri
+Cierres inesperados o bloqueos de NordDrive en esta pantalla	Bu ekranda NordDrive'un beklenmedik kapanmaları veya kilitlenmeleri
 Sin fallos	Çökme yok
 Ver	Gör
 Actualizaciones	Güncellemeler
@@ -292,9 +292,9 @@ Las actualizaciones llegan por esa app	Güncellemeler o uygulama üzerinden geli
 Avisar también de versiones en GitHub	GitHub'daki sürümleri de bildir
 Comprobar actualizaciones automáticamente	Güncellemeleri otomatik denetle
 Opcional: las descargas de GitHub no pasan por la revisión de la tienda	İsteğe bağlı: GitHub indirmeleri mağaza denetiminden geçmez
-Al abrir StradaOS con internet, una vez al día	StradaOS internetle açıldığında, günde bir kez
+Al abrir NordDrive con internet, una vez al día	NordDrive internetle açıldığında, günde bir kez
 Actualizaciones desde GitHub	GitHub'dan güncellemeler
-Instalaste StradaOS desde {}. Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/{} y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.	StradaOS'u {} üzerinden kurdunuz. Bunu açarsanız StradaOS günde bir kez github.com/{} adresinde yayımlanan sürümleri denetler ve oradan indirmeyi önerir.\n\nBu indirmeler mağaza denetiminden geçmez. GitHub'da bir sürüm mağazadan biraz önce olabilir.
+Instalaste NordDrive desde {}. Si activas esto, NordDrive revisará una vez al día las versiones publicadas en github.com/{} y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.	NordDrive'u {} üzerinden kurdunuz. Bunu açarsanız NordDrive günde bir kez github.com/{} adresinde yayımlanan sürümleri denetler ve oradan indirmeyi önerir.\n\nBu indirmeler mağaza denetiminden geçmez. GitHub'da bir sürüm mağazadan biraz önce olabilir.
 Activar	Aç
 Canal de actualizaciones	Güncelleme kanalı
 Buscar actualizaciones	Güncellemeleri denetle
@@ -302,13 +302,13 @@ Aún no se ha comprobado	Henüz denetlenmedi
 Última comprobación: {}	Son denetim: {}
 Comunidad	Topluluk
 Dar una estrella en GitHub	GitHub'da yıldız ver
-Ayuda a que más personas encuentren StradaOS	Daha fazla kişinin StradaOS'u bulmasına yardımcı olur
+Ayuda a que más personas encuentren NordDrive	Daha fazla kişinin NordDrive'u bulmasına yardımcı olur
 Dar una estrella ⭐	Yıldız ver ⭐
 Abre el repositorio y toca «Star». ¡Gracias!	Depoyu açın ve «Star»a dokunun. Teşekkürler!
 Donar	Bağış yap
-Si StradaOS revivió tu pantalla, invítame un café	StradaOS ekranınızı hayata döndürdüyse bana bir kahve ısmarlayın
+Si NordDrive revivió tu pantalla, invítame un café	NordDrive ekranınızı hayata döndürdüyse bana bir kahve ısmarlayın
 Apoya el proyecto ☕	Projeyi destekle ☕
-StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.	StradaOS ücretsizdir. Bağışlar onu sürdürmeye ve daha fazla ekranda test etmeye yardımcı olur.
+NordDrive es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.	NordDrive ücretsizdir. Bağışlar onu sürdürmeye ve daha fazla ekranda test etmeye yardımcı olur.
 Reportar un problema o sugerir algo	Sorun bildir veya öneri sun
 Crea un «issue» en GitHub (adjunta el diagnóstico)	GitHub'da bir «issue» oluşturun (teşhisi ekleyin)
 Reportar un problema	Sorun bildir
@@ -336,7 +336,7 @@ error de red	ağ hatası
 tu tienda de apps	uygulama mağazanız
 Tienes la {} · nueva: {}	Sizde {} var · yeni: {}
 Mejoras y correcciones.	İyileştirmeler ve düzeltmeler.
-Nueva versión de StradaOS	Yeni StradaOS sürümü
+Nueva versión de NordDrive	Yeni NordDrive sürümü
 Tienes la {} · en GitHub: {}\nActualiza desde {} cuando llegue. Descargar de GitHub omite la revisión de la tienda.	Sizde {} var · GitHub'da: {}\nGeldiğinde {} üzerinden güncelleyin. GitHub'dan indirmek mağaza denetimini atlar.
 Ver en GitHub	GitHub'da gör
 Descarga desde GitHub:	GitHub'dan indir:
@@ -344,13 +344,13 @@ Descargar e instalar	İndir ve kur
 Descarga la nueva versión desde:	Yeni sürümü şuradan indirin:
 Omitir esta versión	Bu sürümü atla
 Más tarde	Daha sonra
-Descargando StradaOS {}…	StradaOS {} indiriliyor…
+Descargando NordDrive {}…	NordDrive {} indiriliyor…
 Descárgala desde tu celular	Telefonunuzdan indirin
 Esta pantalla no pudo descargar el archivo. Escanea el código, descarga el APK y pásalo por USB.	Bu ekran dosyayı indiremedi. Kodu tarayın, APK'yı indirin ve USB ile aktarın.
-¿Disfrutando StradaOS?	StradaOS'u beğendiniz mi?
-Si te gusta usar StradaOS, dale una estrella en GitHub. Y si revivió tu pantalla, considera invitarme un café ☕	StradaOS'u kullanmayı seviyorsanız GitHub'da bir yıldız verin. Ekranınızı hayata döndürdüyse bir kahve ısmarlamayı düşünün ☕
+¿Disfrutando NordDrive?	NordDrive'u beğendiniz mi?
+Si te gusta usar NordDrive, dale una estrella en GitHub. Y si revivió tu pantalla, considera invitarme un café ☕	NordDrive'u kullanmayı seviyorsanız GitHub'da bir yıldız verin. Ekranınızı hayata döndürdüyse bir kahve ısmarlamayı düşünün ☕
 Dar una estrella	Yıldız ver
-StradaOS es gratis. Las donaciones ayudan a mantenerlo.	StradaOS ücretsizdir. Bağışlar onu sürdürmeye yardımcı olur.
+NordDrive es gratis. Las donaciones ayudan a mantenerlo.	NordDrive ücretsizdir. Bağışlar onu sürdürmeye yardımcı olur.
 Escanéalo con la cámara de tu celular o entra a:	Telefonunuzun kamerasıyla tarayın veya şuraya gidin:
 Abrir aquí	Burada aç
 No hay navegador disponible	Kullanılabilir tarayıcı yok
@@ -373,7 +373,7 @@ Conexión: {}. Cámbiala dejando presionado el botón.	Bağlantı: {}. Düğmeyi
 el navegador	tarayıcı
 «{}» necesita un Android más nuevo que el de esta pantalla. Abro el navegador de fábrica.	«{}» bu ekrandakinden daha yeni bir Android gerektiriyor. Fabrika tarayıcısını açıyorum.
 No encontré un navegador. Déjalo presionado para elegir uno.	Tarayıcı bulunamadı. Birini seçmek için basılı tutun.
-Permite «Instalar apps desconocidas» para StradaOS y vuelve a tocar.	StradaOS için «Bilinmeyen uygulamaları yükle»ye izin verin ve yeniden dokunun.
+Permite «Instalar apps desconocidas» para NordDrive y vuelve a tocar.	NordDrive için «Bilinmeyen uygulamaları yükle»ye izin verin ve yeniden dokunun.
 Activa «Orígenes desconocidos» y vuelve a tocar.	«Bilinmeyen kaynaklar»ı açın ve yeniden dokunun.
 No se pudo preparar {}	{} hazırlanamadı
 No se pudo abrir el instalador para {}	{} için yükleyici açılamadı
@@ -389,30 +389,30 @@ Tormenta	Fırtına
 Mapa en vivo apagado	Canlı harita kapalı
 Rendimiento	Performans
 Apágalo si la pantalla va lenta: queda un mapa de adorno y el velocímetro sigue funcionando	Ekran yavaşsa kapatın: süs amaçlı bir harita kalır ve hız göstergesi çalışmaya devam eder
-StradaOS aún no es tu pantalla de inicio	StradaOS henüz ana ekranınız değil
-Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige StradaOS y luego «Siempre».	Bu yüzden arabayı çalıştırınca veya Ana ekran'a dokununca fabrika menüsü görünür.\n\n«Şimdi ayarla»ya dokunun, StradaOS'u seçin ve ardından «Her zaman»ı seçin.
+NordDrive aún no es tu pantalla de inicio	NordDrive henüz ana ekranınız değil
+Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige NordDrive y luego «Siempre».	Bu yüzden arabayı çalıştırınca veya Ana ekran'a dokununca fabrika menüsü görünür.\n\n«Şimdi ayarla»ya dokunun, NordDrive'u seçin ve ardından «Her zaman»ı seçin.
 Fijar ahora	Şimdi ayarla
 Ahora no	Şimdi değil
 No volver a preguntar	Bir daha sorma
-Elige StradaOS y toca «Siempre»	StradaOS'u seçin ve «Her zaman»a dokunun
-Listo: StradaOS es tu pantalla de inicio	Tamam: StradaOS artık ana ekranınız
-Fijar StradaOS a mano	StradaOS'u elle ayarla
-Algunas pantallas no muestran la lista para elegir. Prueba así:\n\n1. Toca el botón Inicio (la casita) de la pantalla. Si pregunta qué app usar, elige StradaOS → Siempre.\n2. Si no pregunta: en los ajustes de la pantalla busca Aplicaciones → Aplicaciones predeterminadas → Pantalla de inicio (o «App de inicio») y elige StradaOS.\n3. Con Android 10 o más nuevo, no lo elijas desde el modo fábrica de la pantalla («Launcher», «Interfaz» o «UI»): en algunas marcas eso deja las demás apps sin poder abrirse. En Android 4 a 9 sí puedes usar esa opción.\n\nSi tu pantalla siempre vuelve a su menú de fábrica al encender, activa «Abrir StradaOS al encender» en Ajustes → Sistema.	Bazı ekranlar seçim listesini göstermez. Şöyle deneyin:\n\n1. Ekranın Ana ekran düğmesine (ev simgesi) dokunun. Hangi uygulamanın kullanılacağını sorarsa StradaOS → Her zaman seçin.\n2. Sormuyorsa: ekranın ayarlarında Uygulamalar → Varsayılan uygulamalar → Ana ekran (veya «Ana uygulama») bölümünü bulun ve StradaOS'u seçin.\n3. Android 10 veya daha yenide, ekranın fabrika modundan («Launcher», «Arayüz» veya «UI») seçmeyin: bazı markalarda bu, diğer uygulamaların açılamamasına yol açar. Android 4 ile 9 arasında bu seçeneği kullanabilirsiniz.\n\nEkranınız açılışta her zaman fabrika menüsüne dönüyorsa Ayarlar → Sistem bölümünde «StradaOS'u açılışta aç»ı etkinleştirin.
+Elige NordDrive y toca «Siempre»	NordDrive'u seçin ve «Her zaman»a dokunun
+Listo: NordDrive es tu pantalla de inicio	Tamam: NordDrive artık ana ekranınız
+Fijar NordDrive a mano	NordDrive'u elle ayarla
+Algunas pantallas no muestran la lista para elegir. Prueba así:\n\n1. Toca el botón Inicio (la casita) de la pantalla. Si pregunta qué app usar, elige NordDrive → Siempre.\n2. Si no pregunta: en los ajustes de la pantalla busca Aplicaciones → Aplicaciones predeterminadas → Pantalla de inicio (o «App de inicio») y elige NordDrive.\n3. Con Android 10 o más nuevo, no lo elijas desde el modo fábrica de la pantalla («Launcher», «Interfaz» o «UI»): en algunas marcas eso deja las demás apps sin poder abrirse. En Android 4 a 9 sí puedes usar esa opción.\n\nSi tu pantalla siempre vuelve a su menú de fábrica al encender, activa «Abrir NordDrive al encender» en Ajustes → Sistema.	Bazı ekranlar seçim listesini göstermez. Şöyle deneyin:\n\n1. Ekranın Ana ekran düğmesine (ev simgesi) dokunun. Hangi uygulamanın kullanılacağını sorarsa NordDrive → Her zaman seçin.\n2. Sormuyorsa: ekranın ayarlarında Uygulamalar → Varsayılan uygulamalar → Ana ekran (veya «Ana uygulama») bölümünü bulun ve NordDrive'u seçin.\n3. Android 10 veya daha yenide, ekranın fabrika modundan («Launcher», «Arayüz» veya «UI») seçmeyin: bazı markalarda bu, diğer uygulamaların açılamamasına yol açar. Android 4 ile 9 arasında bu seçeneği kullanabilirsiniz.\n\nEkranınız açılışta her zaman fabrika menüsüne dönüyorsa Ayarlar → Sistem bölümünde «NordDrive'u açılışta aç»ı etkinleştirin.
 Pantalla de inicio	Ana ekran
 La que aparece al encender y al tocar Inicio	Açılışta ve Ana ekran'a dokununca görünen ekran
-StradaOS ✓	StradaOS ✓
+NordDrive ✓	NordDrive ✓
 Otra · toca para cambiar	Başka · değiştirmek için dokunun
-Abrir StradaOS al encender	StradaOS'u açılışta aç
+Abrir NordDrive al encender	NordDrive'u açılışta aç
 Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)	Her zaman fabrika menüsünde başlayan ekranlar için (Android 4-9)
 ¿La música Bluetooth se corta o no aparece?	Bluetooth müziği kesiliyor veya görünmüyor mu?
 Qué hacer en cada caso	Her durumda ne yapmalı
-• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• Bluetooth uygulamasından çıkınca kesiliyor: Geri yerine Ana ekran düğmesiyle (ev simgesi) çıkın. Geri, fabrika uygulamasını ve onunla birlikte müziği kapatır.\n\n• Bluetooth uygulamasını açana kadar ses çıkmıyor: «Telefon bağlanınca Bluetooth müzik uygulamasını aç»ı (tam burada) etkinleştirin. Uygulamayı bir an açar ve ana ekrana döner.\n\n• Şarkı ana ekranda görünmüyor (Android 5 veya daha yeni): yukarıdaki «Herhangi bir uygulamadan müzik»i etkinleştirin ve StradaOS'a bildirim erişimi verin.\n\n• Ayarlar → Kısayollar ve uygulamalar bölümünde «Bluetooth müziği»nin ekranınızın Bluetooth uygulaması olduğunu kontrol edin.
+• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a NordDrive.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• Bluetooth uygulamasından çıkınca kesiliyor: Geri yerine Ana ekran düğmesiyle (ev simgesi) çıkın. Geri, fabrika uygulamasını ve onunla birlikte müziği kapatır.\n\n• Bluetooth uygulamasını açana kadar ses çıkmıyor: «Telefon bağlanınca Bluetooth müzik uygulamasını aç»ı (tam burada) etkinleştirin. Uygulamayı bir an açar ve ana ekrana döner.\n\n• Şarkı ana ekranda görünmüyor (Android 5 veya daha yeni): yukarıdaki «Herhangi bir uygulamadan müzik»i etkinleştirin ve NordDrive'a bildirim erişimi verin.\n\n• Ayarlar → Kısayollar ve uygulamalar bölümünde «Bluetooth müziği»nin ekranınızın Bluetooth uygulaması olduğunu kontrol edin.
 Sin permiso	İzin yok
 GPS apagado	GPS kapalı
 Unidades	Birimler
 Automático: mph en EE. UU. y Reino Unido	Otomatik: ABD ve Birleşik Krallık'ta mph
 Permisos → Ubicación → Permitir	İzinler → Konum → İzin ver
-Activa la ubicación para StradaOS en los ajustes de la pantalla	Ekranın ayarlarında StradaOS için konumu açın
+Activa la ubicación para NordDrive en los ajustes de la pantalla	Ekranın ayarlarında NordDrive için konumu açın
 Activa la ubicación (GPS)	Konumu (GPS) aç
 Activa la ubicación (GPS) en los ajustes de la pantalla	Ekranın ayarlarında konumu (GPS) açın
 Sin permiso de ubicación · toca aquí	Konum izni yok · buraya dokunun
@@ -435,7 +435,7 @@ Corregir el kilometraje actual	Geçerli kilometreyi düzelt
 Cambiar cada cuánto se hace	Ne sıklıkla yapıldığını değiştir
 Desactivar el recordatorio	Hatırlatıcıyı kapat
 Recordatorio de cambio de aceite	Yağ değişimi hatırlatıcısı
-StradaOS no puede leer el kilometraje del tablero del carro. Escríbelo una vez y StradaOS le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.	StradaOS arabanın gösterge panelindeki kilometreyi okuyamaz. Bir kez girin; StradaOS GPS ile kat ettiğiniz mesafeyi ekleyerek değişim zamanı geldiğinde sizi uyarır.\n\nAra sıra gösterge panelindeki gerçek değerle düzeltebilirsiniz.
+NordDrive no puede leer el kilometraje del tablero del carro. Escríbelo una vez y NordDrive le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.	NordDrive arabanın gösterge panelindeki kilometreyi okuyamaz. Bir kez girin; NordDrive GPS ile kat ettiğiniz mesafeyi ekleyerek değişim zamanı geldiğinde sizi uyarır.\n\nAra sıra gösterge panelindeki gerçek değerle düzeltebilirsiniz.
 ¿A cuántos {} fue el último cambio de aceite?	Son yağ değişimi kaç {}de yapıldı?
 Kilometraje actual del tablero	Gösterge panelindeki geçerli kilometre
 ¿Cada cuántos {} cambias el aceite?	Yağı kaç {}de bir değiştiriyorsunuz?
@@ -479,20 +479,20 @@ Se muestran todas las apps	Tüm uygulamalar gösteriliyor
 Apps ocultas: {}	Gizli uygulamalar: {}
 # 2.14: desinstalar desde el cajón
 Desinstalar	Kaldır
-# 2.14: salir de StradaOS (issue #9)
-Salir de StradaOS	StradaOS'tan çık
+# 2.14: salir de NordDrive (issue #9)
+Salir de NordDrive	NordDrive'tan çık
 Abrir el launcher de fábrica	Fabrika başlatıcısını aç
-Sale de StradaOS sin desinstalarlo	StradaOS'u kaldırmadan ondan çıkar
-Desactivar StradaOS	StradaOS'u devre dışı bırak
-Si la pantalla quedó atrapada en StradaOS: se apaga solo, sin ventanas de Android	Ekran StradaOS'ta kilitli kaldıysa: Android pencereleri olmadan kendini kapatır
-Desinstalar StradaOS	StradaOS'u kaldır
+Sale de NordDrive sin desinstalarlo	NordDrive'u kaldırmadan ondan çıkar
+Desactivar NordDrive	NordDrive'u devre dışı bırak
+Si la pantalla quedó atrapada en NordDrive: se apaga solo, sin ventanas de Android	Ekran NordDrive'ta kilitli kaldıysa: Android pencereleri olmadan kendini kapatır
+Desinstalar NordDrive	NordDrive'u kaldır
 Android pide confirmar	Android onay ister
 No encontré otra pantalla de inicio en este equipo	Bu cihazda başka bir ana ekran bulamadım
 ¿Cuál es el launcher de fábrica?	Hangisi fabrika başlatıcısı?
 No se pudo abrir	Açılamadı
-No encontré otra pantalla de inicio: StradaOS no se puede desactivar en este equipo	Başka bir ana ekran bulamadım: StradaOS bu cihazda devre dışı bırakılamaz
-¿Desactivar StradaOS?	StradaOS devre dışı bırakılsın mı?
-StradaOS deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.	StradaOS artık ana ekran olmaz, açılışta açılmaz ve fabrika başlatıcısı geri gelir. Android onayı istemez, bu yüzden ekran kilitli kalsa bile işe yarar.\n\nDaha sonra yeniden kullanmak için: ekranın ayarlarından kaldırın ve tekrar kurun.
+No encontré otra pantalla de inicio: NordDrive no se puede desactivar en este equipo	Başka bir ana ekran bulamadım: NordDrive bu cihazda devre dışı bırakılamaz
+¿Desactivar NordDrive?	NordDrive devre dışı bırakılsın mı?
+NordDrive deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.	NordDrive artık ana ekran olmaz, açılışta açılmaz ve fabrika başlatıcısı geri gelir. Android onayı istemez, bu yüzden ekran kilitli kalsa bile işe yarar.\n\nDaha sonra yeniden kullanmak için: ekranın ayarlarından kaldırın ve tekrar kurun.
 Desactivar	Devre dışı bırak
 # 2.15: diseño del inicio
 Diseño del inicio	Ana ekran düzeni
@@ -556,7 +556,7 @@ Pausar	Duraklat
 Continuar	Devam et
 Cancelar descarga	İndirmeyi iptal et
 Descarga cancelada	İndirme iptal edildi
-Este mapa lo descargó StradaOS. Puedes dejar de usarlo o borrarlo para liberar espacio.	Bu haritayı StradaOS indirdi. Alan açmak için kullanmayı bırakabilir veya silebilirsin.
+Este mapa lo descargó NordDrive. Puedes dejar de usarlo o borrarlo para liberar espacio.	Bu haritayı NordDrive indirdi. Alan açmak için kullanmayı bırakabilir veya silebilirsin.
 Puedes dejar de usar este mapa (el archivo no se borra).	Bu haritayı kullanmayı bırakabilirsin (dosya silinmez).
 Dejar de usarlo	Kullanmayı bırak
 Borrar el archivo	Dosyayı sil
@@ -609,7 +609,7 @@ apagado	kapalı
 encendida	açık
 apagada	kapalı
 Última señal: {}	Son sinyal: {}
-ninguna desde que abrió StradaOS	StradaOS açıldığından beri yok
+ninguna desde que abrió NordDrive	NordDrive açıldığından beri yok
 hace {} s	{} sn önce
 hace {} min	{} dk önce
 Buscando desde hace {} min	{} dk'dır arıyor
@@ -740,7 +740,7 @@ Lo que llegue primero	Önce hangisi gelirse
 ¿A cuántos {} fue la última vez?	Son sefer kaç {}de yapıldı?
 ¿Cuándo fue la última vez?	Son sefer ne zaman yapıldı?
 Kilometraje del tablero	Gösterge paneli kilometresi
-StradaOS no puede leer el kilometraje del carro. Escríbelo una vez y StradaOS le suma lo que recorras con el GPS.	StradaOS arabanın kilometresini okuyamaz. Bir kez yazın, StradaOS GPS ile gittiğiniz mesafeyi ekler.
+NordDrive no puede leer el kilometraje del carro. Escríbelo una vez y NordDrive le suma lo que recorras con el GPS.	NordDrive arabanın kilometresini okuyamaz. Bir kez yazın, NordDrive GPS ile gittiğiniz mesafeyi ekler.
 Escribirlo	Yaz
 Última vez	Son sefer
 Cambiar cada cuánto	Sıklığı değiştir
@@ -774,7 +774,7 @@ Diseño de la barra	Çubuk düzeni
 Botones (déjalos presionados en el inicio para cambiarlos)	Düğmeler (değiştirmek için ana ekranda basılı tutun)
 Texto	Metin
 Kilometraje	Kilometre
-Escríbelo una vez y StradaOS le suma lo que recorras con el GPS	Bir kez yazın, StradaOS GPS ile gittiğiniz mesafeyi ekler
+Escríbelo una vez y NordDrive le suma lo que recorras con el GPS	Bir kez yazın, NordDrive GPS ile gittiğiniz mesafeyi ekler
 Avisa cuando toca el cambio	Değişim zamanı gelince uyarır
 En el inicio	Ana ekranda
 Mantenimiento en el inicio	Ana ekranda bakım
@@ -808,7 +808,7 @@ ninguna	yok
 {} s, carátula {}, textos {}	{} sn, albüm kapağı {}, metinler {}
 Open Headunit corriendo: {} · celular por USB en modo Android Auto: {}	Open Headunit çalışıyor: {} · telefon USB ile Android Auto modunda: {}
 no se sabe	bilinmiyor
-Android Auto conectado (para StradaOS): {}	Android Auto bağlı (StradaOS için): {}
+Android Auto conectado (para NordDrive): {}	Android Auto bağlı (NordDrive için): {}
 App Bluetooth conectada: {}	Bluetooth uygulaması bağlı: {}
 Audio Bluetooth automático: {}	Otomatik Bluetooth sesi: {}
 desactivado	kapalı
@@ -830,7 +830,7 @@ activar audio falló: {}	ses etkinleştirilemedi: {}
 el celular empezó a sonar	telefon çalmaya başladı
 revisión falló: {}	kontrol başarısız: {}
 otra fuente al frente: {}	önde başka bir kaynak var: {}
-no se cambió: StradaOS acaba de arrancar	değiştirilmedi: StradaOS yeni başladı
+no se cambió: NordDrive acaba de arrancar	değiştirilmedi: NordDrive yeni başladı
 no se cambió: llamada en curso	değiştirilmedi: arama sürüyor
 no se cambió: Android Auto tiene el sonido	değiştirilmedi: ses Android Auto'da
 el sonido ya es Bluetooth	ses zaten Bluetooth'ta
@@ -864,25 +864,25 @@ Al restablecer la pantalla de fábrica también se puede borrar su memoria: guar
 No se pudo leer el archivo	Dosya okunamadı
 Buscando copias…	Yedekler aranıyor…
 No se encontró ninguna copia	Yedek bulunamadı
-No hay copias de StradaOS en la memoria de la pantalla ni en las USB conectadas. El archivo se llama «StradaOS-backup» y termina en .json.	Ekranın belleğinde veya bağlı USB belleklerde StradaOS yedeği yok. Dosyanın adı «StradaOS-backup» ile başlar ve .json ile biter.
+No hay copias de NordDrive en la memoria de la pantalla ni en las USB conectadas. El archivo se llama «StradaOS-backup» y termina en .json.	Ekranın belleğinde veya bağlı USB belleklerde NordDrive yedeği yok. Dosyanın adı «StradaOS-backup» ile başlar ve .json ile biter.
 automática	otomatik
 Buscar el archivo…	Dosyayı bul…
 Elige la copia	Yedeği seç
 No se pudo restaurar	Geri yüklenemedi
-Este archivo no es una copia de seguridad de StradaOS	Bu dosya bir StradaOS yedeği değil
+Este archivo no es una copia de seguridad de NordDrive	Bu dosya bir NordDrive yedeği değil
 Copia del	Yedek tarihi:
 Pantalla:	Ekran:
 Ajustes guardados:	Kaydedilen ayarlar:
 con la foto del vehículo	araç fotoğrafıyla birlikte
-Se reemplaza toda la configuración actual de StradaOS por la de la copia.	StradaOS'un mevcut tüm ayarları yedektekilerle değiştirilir.
+Se reemplaza toda la configuración actual de NordDrive por la de la copia.	NordDrive'un mevcut tüm ayarları yedektekilerle değiştirilir.
 ¿Restaurar esta copia?	Bu yedek geri yüklensin mi?
 Restaurar	Geri yükle
 Copia restaurada	Yedek geri yüklendi
-Esta copia se hizo con una versión más nueva de StradaOS. Actualiza StradaOS y vuelve a intentarlo	Bu yedek StradaOS'un daha yeni bir sürümüyle alınmış. StradaOS'u güncelleyip tekrar dene
+Esta copia se hizo con una versión más nueva de NordDrive. Actualiza NordDrive y vuelve a intentarlo	Bu yedek NordDrive'un daha yeni bir sürümüyle alınmış. NordDrive'u güncelleyip tekrar dene
 No se pudo guardar la configuración	Ayarlar kaydedilemedi
 La copia está dañada o incompleta	Yedek bozuk veya eksik
 Abrir una app al encender	Açılışta bir uygulama aç
-StradaOS la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio	StradaOS açılışta onu kısa süreliğine açar (örneğin radyoyu, çalmaya başlasın diye) ve ana ekrana döner
+NordDrive la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio	NordDrive açılışta onu kısa süreliğine açar (örneğin radyoyu, çalmaya başlasın diye) ve ana ekrana döner
 Copia de seguridad en un archivo (pantalla o USB)	Dosyaya yedekleme (ekran veya USB)
 en Android 10+ la carpeta se elige con el selector de archivos	Android 10+ sürümlerinde klasör dosya seçiciyle seçilir
 Diseño vertical	Dikey düzen
@@ -934,7 +934,7 @@ Gris suave	Yumuşak gri
 Ámbar	Kehribar
 Ver ahora	Şimdi göster
 Toca la pantalla para volver	Geri dönmek için ekrana dokunun
-# 2.23: navegación en el mapa de StradaOS (código base de nothanks91, PR #31/#35)
+# 2.23: navegación en el mapa de NordDrive (código base de nothanks91, PR #31/#35)
 Ir a…	Git…
 Recalculando…	Yeniden hesaplanıyor…
 Llegaste a tu destino	Hedefinize ulaştınız
@@ -961,11 +961,11 @@ Detener navegación	Navigasyonu durdur
 Navegación en el mapa	Haritada navigasyon
 Voz activada	Ses açık
 Voz silenciada	Ses kapalı
-En el mapa de StradaOS	StradaOS haritasında
+En el mapa de NordDrive	NordDrive haritasında
 Se abre con el botón del mapa (Waze, Maps, OsmAnd… o integrada en el mapa)	Harita düğmesiyle açılır (Waze, Maps, OsmAnd… veya haritada yerleşik)
 Voz de navegación	Navigasyon sesi
 Indicaciones paso a paso habladas durante el recorrido	Yolculuk sırasında adım adım sesli yönlendirme
-★  En el mapa de StradaOS (integrada)	★  StradaOS haritasında (yerleşik)
+★  En el mapa de NordDrive (integrada)	★  NordDrive haritasında (yerleşik)
 Guardado: Navegación en el mapa	Kaydedildi: Haritada navigasyon
 Coordenadas	Koordinatlar
 No se encontró ruta	Rota bulunamadı
@@ -1114,7 +1114,7 @@ Cambia el aspecto de la pantalla de inicio con un toque. Puedes seguir ajustando
 Temas gratis	Ücretsiz temalar
 Temas premium	Premium temalar
 Próximamente	Yakında
-Temas exclusivos para quienes apoyan StradaOS con una donación. Todas las funciones siguen siendo gratis.	StradaOS'u bağışla destekleyenlere özel temalar. Tüm özellikler ücretsiz kalır.
+Temas exclusivos para quienes apoyan NordDrive con una donación. Todas las funciones siguen siendo gratis.	NordDrive'u bağışla destekleyenlere özel temalar. Tüm özellikler ücretsiz kalır.
 En uso	Kullanımda
 Tema aplicado:	Tema uygulandı:
 Clásico	Klasik
@@ -1155,7 +1155,7 @@ Esta pantalla no informa su brillo	Bu ekran parlaklığını bildirmiyor
 Países del Golfo	Körfez ülkeleri
 Irlanda del Norte	Kuzey İrlanda
 Islas Canarias	Kanarya Adaları
-Tiempo en StradaOS: {}	StradaOS'taki süre: {}
+Tiempo en NordDrive: {}	NordDrive'taki süre: {}
 Último tiempo por Bluetooth: {}	Bluetooth'tan son süre: {}
 # Bloque 16 (2.25): tema premium Faro
 Fondo carbón (o perla en claro) con un haz de luz diagonal. A la izquierda, el velocímetro y un carro visto desde arriba que enciende los faros de noche; en el centro, el mapa integrado al fondo; a la derecha, el clima por horas y tus próximos mantenimientos, con el reproductor y la barra de apps debajo.	Diyagonal bir ışık huzmesiyle kömür rengi arka plan (açık modda inci). Solda hız göstergesi ve gece farlarını yakan, yukarıdan görülen bir araba; ortada arka plana kaynaşan harita; sağda saatlik hava durumu ve yaklaşan bakımların, altında da oynatıcı ve uygulama çubuğu.
@@ -1174,7 +1174,7 @@ Navegar	Yol tarifi
 Música sonando	Müzik çalıyor
 Toca para ver la canción	Şarkıyı görmek için dokun
 Ver la canción de tus apps	Uygulamalarının şarkısını gör
-Para mostrar la canción, el artista y la carátula de Spotify, YouTube Music y otras apps, StradaOS necesita «Acceso a notificaciones». Solo lo usa para leer lo que suena: no guarda ni envía nada.	Spotify, YouTube Music ve diğer uygulamaların şarkı, sanatçı ve kapağını göstermek için StradaOS'un «Bildirim erişimi»ne ihtiyacı var. Sadece çalanı okumak için kullanır: hiçbir şey kaydetmez veya göndermez.
+Para mostrar la canción, el artista y la carátula de Spotify, YouTube Music y otras apps, NordDrive necesita «Acceso a notificaciones». Solo lo usa para leer lo que suena: no guarda ni envía nada.	Spotify, YouTube Music ve diğer uygulamaların şarkı, sanatçı ve kapağını göstermek için NordDrive'un «Bildirim erişimi»ne ihtiyacı var. Sadece çalanı okumak için kullanır: hiçbir şey kaydetmez veya göndermez.
 No volver a mostrar	Bir daha gösterme
 Esta pantalla no tiene el ajuste de «Acceso a notificaciones». Se puede activar una sola vez desde una computadora con ADB:	Bu ekranda «Bildirim erişimi» ayarı yok. ADB'li bir bilgisayardan bir kez açılabilir:
 Spotify, YouTube Music y otras apps de la pantalla (acceso a notificaciones)	Ekrandaki Spotify, YouTube Music ve diğer uygulamalar (bildirim erişimi)
@@ -1228,7 +1228,7 @@ Estado	Durum
 Abrir el panel del vehículo	Araç panelini aç
 Medidores, alertas y códigos encima del tema que tengas	Temanızın üzerinde göstergeler, uyarılar ve kodlar
 Diagnóstico	Teşhis
-Qué vigila StradaOS y cuándo avisa por voz	StradaOS neyi izler ve ne zaman sesli uyarır
+Qué vigila NordDrive y cuándo avisa por voz	NordDrive neyi izler ve ne zaman sesli uyarır
 Todo normal	Her şey normal
 Qué significan y qué hacer; borrarlos con el motor apagado	Anlamları ve yapılacaklar; motor kapalıyken silin
 Cada dato que entrega tu auto, con gráficos	Aracınızın verdiği her veri, grafiklerle
@@ -1236,9 +1236,9 @@ Más	Daha fazla
 Opcional: explica los códigos para tu auto en particular	İsteğe bağlı: kodları aracınıza göre açıklar
 Motor, protocolo, panel y escaneo completo	Motor, protokol, panel ve tam tarama
 Bluetooth emparejado, Wi-Fi (IP y puerto) o un auto simulado para probar	Eşleşmiş Bluetooth, Wi-Fi (IP ve port) veya denemek için sanal araç
-Empareja el escáner sin salir de StradaOS (clave 1234 o 0000)	Tarayıcıyı StradaOS'tan çıkmadan eşleştirin (PIN 1234 veya 0000)
+Empareja el escáner sin salir de NordDrive (clave 1234 o 0000)	Tarayıcıyı NordDrive'tan çıkmadan eşleştirin (PIN 1234 veya 0000)
 Reconectar	Yeniden bağlan
-Conectar al iniciar StradaOS	StradaOS başlarken bağlan
+Conectar al iniciar NordDrive	NordDrive başlarken bağlan
 Las alertas funcionan aunque estés en otra app (con una notificación fija)	Uyarılar başka bir uygulamadayken de çalışır (kalıcı bildirimle)
 Cómo conectar el escáner	Tarayıcı nasıl bağlanır
 1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000).\n3. Elígelo arriba en «Escáner».	1. ELM327 tarayıcıyı OBD soketine (direksiyonun altında) takın ve kontağı açın.\n2. Bluetooth: 1234 veya 0000 PIN ile eşleştirin. Wi-Fi: üniteyi tarayıcının ağına bağlayın ve IP ile portu yazın (neredeyse her zaman 192.168.0.10:35000).\n3. Yukarıda «Tarayıcı» bölümünden seçin.
@@ -1672,7 +1672,7 @@ Guía del escáner	Tarayıcı rehberi
 Guía	Rehber
 Qué comprar, cómo conectarlo y qué significa cada cosa · sin internet	Ne alınmalı, nasıl bağlanır ve her şey ne anlama gelir · internetsiz
 Desbloquear	Kilidi aç
-Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Bağışla açılır. StradaOS'un tüm özellikleri ücretsiz kalır.
+Se desbloquea con una donación. Todas las funciones de NordDrive siguen siendo gratis.	Bağışla açılır. NordDrive'un tüm özellikleri ücretsiz kalır.
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	Bu ekranda açıldı. Bağışınız için teşekkürler!
 Prueba: volver a aplicar sin código	Test: yeniden kodsuz uygula
 Prueba: desbloquear como en la versión normal	Test: normal sürümdeki gibi kilidi aç
@@ -1699,6 +1699,6 @@ Copia el archivo que te enviamos (stradaos-licencia.txt) en la raíz de una USB,
 Aplicar ahora	Şimdi uygula
 1. Dona en Ko-fi 5 USD por un tema o 8 USD por dos: escanea el código con tu celular o entra a {}.	1. Ko-fi'de bir tema için 5 USD veya iki tema için 8 USD bağışlayın: kodu telefonunuzla tarayın veya {} adresine gidin.
 2. En el mensaje de la donación escribe el ID de esta pantalla y qué temas quieres:	2. Bağış mesajına bu ekranın kimliğini ve istediğiniz temaları yazın:
-Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	5 USD bağışla açılır, iki tema için 8 USD. StradaOS'un tüm özellikleri ücretsiz kalır.
+Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	5 USD bağışla açılır, iki tema için 8 USD. NordDrive'un tüm özellikleri ücretsiz kalır.
 Usar la velocidad del escáner	Tarayıcının hızını kullan
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	Tarayıcı bağlıyken ana ekran GPS hızı yerine aracın hızını gösterir: daha doğru, gecikmesiz

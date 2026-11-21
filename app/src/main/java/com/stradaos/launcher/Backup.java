@@ -341,9 +341,9 @@ public class Backup {
         try {
             root = new JSONObject(json);
             pr = root.optJSONObject("prefs");
-        } catch (Throwable e) { return "Este archivo no es una copia de seguridad de StradaOS"; }
-        if (!"StradaOS".equals(root.optString("app")) || pr == null) return "Este archivo no es una copia de seguridad de StradaOS";
-        if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de StradaOS. Actualiza StradaOS y vuelve a intentarlo";
+        } catch (Throwable e) { return "Este archivo no es una copia de seguridad de NordDrive"; }
+        if (!"StradaOS".equals(root.optString("app")) || pr == null) return "Este archivo no es una copia de seguridad de NordDrive";
+        if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de NordDrive. Actualiza NordDrive y vuelve a intentarlo";
         try {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
             SharedPreferences.Editor e = p.edit();

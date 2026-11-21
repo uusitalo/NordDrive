@@ -346,7 +346,7 @@ public class Main extends Activity {
     /** El celular empezó a sonar por Bluetooth. */
     private void onPhoneStartedBt() {
         if (!btAutoOn()) return;
-        if (SystemClock.elapsedRealtime() - startedAt < 60000) { BtBridge.log("no se cambió: StradaOS acaba de arrancar"); return; }
+        if (SystemClock.elapsedRealtime() - startedAt < 60000) { BtBridge.log("no se cambió: NordDrive acaba de arrancar"); return; }
         String top = topPackage();
         if (top != null && (top.contains("btphone") || top.contains("dialer") || top.contains("incallui"))) { BtBridge.log("no se cambió: llamada en curso"); return; }
         if ("Android Auto".equals(curSource) && aaRunning()) { BtBridge.log("no se cambió: Android Auto tiene el sonido"); return; }
@@ -601,7 +601,7 @@ public class Main extends Activity {
     private void updateIdleClock() {
         if (idleClock == null) return;
         Date now = new Date();
-        String fmt = prefs.getString("clock", "auto");
+        String fmt = prefs.getString("clock", "24");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         idleClock.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm").format(now));
         String d = I18n.sdf(I18n.datePattern()).format(now);
@@ -2051,7 +2051,7 @@ public class Main extends Activity {
     private void oilSetup() {
         new TB(this, dlg())
             .setTitle("Recordatorio de cambio de aceite")
-            .setMessage("StradaOS no puede leer el kilometraje del tablero del carro. Escríbelo una vez y StradaOS le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.")
+            .setMessage("NordDrive no puede leer el kilometraje del tablero del carro. Escríbelo una vez y NordDrive le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.")
             .setPositiveButton("Empezar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 askOilUnit(new Runnable() { public void run() {
                     askOdo(new Runnable() { public void run() {
@@ -2075,7 +2075,7 @@ public class Main extends Activity {
      * inglés de EE. UU. (= millas): por eso, antes de pedir números, se pregunta una vez y queda fija (issue #7).
      */
     private void askOilUnit(final Runnable next) {
-        if (!"auto".equals(prefs.getString("speed_unit", "auto"))) { next.run(); return; }
+        if (!"auto".equals(prefs.getString("speed_unit", "kmh"))) { next.run(); return; }
         new TB(this, dlg())
             .setTitle("¿Tu tablero marca kilómetros o millas?")
             .setItems(new String[]{"Kilómetros (km)", "Millas (mi)"}, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
@@ -2505,7 +2505,7 @@ public class Main extends Activity {
                 if (!prefs.contains("odo_base_km")) {
                     new TB(Main.this, dlg())
                         .setTitle("Kilometraje del tablero")
-                        .setMessage("StradaOS no puede leer el kilometraje del carro. Escríbelo una vez y StradaOS le suma lo que recorras con el GPS.")
+                        .setMessage("NordDrive no puede leer el kilometraje del carro. Escríbelo una vez y NordDrive le suma lo que recorras con el GPS.")
                         .setPositiveButton("Escribirlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface dd, int ww) {
                             askOilUnit(new Runnable() { public void run() { askOdo(askKm); } });
                         }})
@@ -3076,7 +3076,7 @@ public class Main extends Activity {
     private String deg(double t) { return I18n.integer(Math.round(t)) + "°"; }
 
     private String hourLabel(int hh) {
-        String fmt = prefs.getString("clock", "auto");
+        String fmt = prefs.getString("clock", "24");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         Calendar c = Calendar.getInstance();
         c.set(Calendar.HOUR_OF_DAY, hh);
@@ -3319,7 +3319,7 @@ public class Main extends Activity {
 
     /** km/h o mph: lo elegido, o mph en EE. UU., Reino Unido, Liberia y Birmania. */
     private boolean useMph() {
-        String u = prefs.getString("speed_unit", "auto");
+        String u = prefs.getString("speed_unit", "kmh");
         if ("mph".equals(u)) return true;
         if ("kmh".equals(u)) return false;
         String c = java.util.Locale.getDefault().getCountry();
@@ -3353,7 +3353,7 @@ public class Main extends Activity {
                     startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     toast("Permisos → Ubicación → Permitir");
-                } catch (Throwable e) { toast("Activa la ubicación para StradaOS en los ajustes de la pantalla"); }
+                } catch (Throwable e) { toast("Activa la ubicación para NordDrive en los ajustes de la pantalla"); }
             }
             prefs.edit().putBoolean("loc_asked", true).apply();
         } else if (st == 2) {
@@ -3378,7 +3378,7 @@ public class Main extends Activity {
         String head = "Permiso de ubicación: " + (st == 1 ? "NO (toca el letrero del mapa)" : "sí")
             + "\nGPS del equipo: " + (!hasGps ? "no encontrado" : gpsOn ? "encendido" : "apagado")
             + " · ubicación por red: " + (netOn ? "encendida" : "apagada")
-            + "\nÚltima señal: " + (ago < 0 ? "ninguna desde que abrió StradaOS" : ago < 120 ? "hace " + ago + " s" : "hace " + (ago / 60) + " min")
+            + "\nÚltima señal: " + (ago < 0 ? "ninguna desde que abrió NordDrive" : ago < 120 ? "hace " + ago + " s" : "hace " + (ago / 60) + " min")
             + (gpsStartAt > 0 ? "\nBuscando desde hace " + ((SystemClock.elapsedRealtime() - gpsStartAt) / 60000) + " min" : "");
         return I18n.lines(head + "\n\n" + (liveMap != null ? liveMap.diag() : "Mapa en vivo apagado"));
     }
@@ -5496,8 +5496,8 @@ public class Main extends Activity {
             View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { unlockDialog(id); } };
             btn.setOnClickListener(open);
             cell.setOnClickListener(open);
-            TextView soon = tv(Prem.bundle() ? "Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis."
-                : "Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.", 11, MUTED, false);
+            TextView soon = tv(Prem.bundle() ? "Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis."
+                : "Se desbloquea con una donación. Todas las funciones de NordDrive siguen siendo gratis.", 11, MUTED, false);
             multiLine(soon);
             soon.setPadding(0, (int) (8 * s), 0, 0);
             info.addView(soon);
@@ -5719,7 +5719,7 @@ public class Main extends Activity {
             dockChanged(after);
         }};
         final List<String[]> extra = new ArrayList<String[]>();
-        extra.add(new String[]{"fns", "★  Funciones de StradaOS (Música, Navegación, Android Auto…)", "apps"});
+        extra.add(new String[]{"fns", "★  Funciones de NordDrive (Música, Navegación, Android Auto…)", "apps"});
         pickApp("¿Qué abre el botón " + (i + 1) + "?", extra, null, true, new TargetCb() { public void on(String target) {
             if (!"fns".equals(target)) { save.on(target); return; }
             List<String[]> fns = new ArrayList<String[]>();
@@ -5836,7 +5836,7 @@ public class Main extends Activity {
     private void askNotifAccess() {
         new TB(this, dlg())
             .setTitle("Ver la canción de tus apps")
-            .setMessage("Para mostrar la canción, el artista y la carátula de Spotify, YouTube Music y otras apps, StradaOS necesita «Acceso a notificaciones». Solo lo usa para leer lo que suena: no guarda ni envía nada.")
+            .setMessage("Para mostrar la canción, el artista y la carátula de Spotify, YouTube Music y otras apps, NordDrive necesita «Acceso a notificaciones». Solo lo usa para leer lo que suena: no guarda ni envía nada.")
             .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (Throwable e) { notifAccessAdb(); }
@@ -6545,7 +6545,7 @@ public class Main extends Activity {
     private String autoLabel(String key, String[] pkgs, String none) {
         String c = prefs.getString(key, null);
         if ("nav_app".equals(key) && "internal".equals(c)) {
-            return I18n.t("En el mapa de StradaOS");
+            return I18n.t("En el mapa de NordDrive");
         }
         if (c != null) return labelOf(c);
         String p = firstInstalled(pkgs);
@@ -6642,7 +6642,7 @@ public class Main extends Activity {
         updateIdleClock();
         if (timeTv == null) return;
         Date now = new Date();
-        String fmt = prefs.getString("clock", "auto");
+        String fmt = prefs.getString("clock", "24");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         timeTv.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
         String d = I18n.sdf(vertical && !(premium && !mapOnly) ? "EEE d MMM" : I18n.datePattern()).format(now);
@@ -7123,7 +7123,7 @@ public class Main extends Activity {
         String msg = "Fuente: " + (curOrigin != null ? curOrigin : "—") + " / " + (curSource != null ? curSource : "—")
                 + "\nPista: " + curTitle + " — " + curArtist
                 + "\nCarátula: " + (curArt != null ? curArt.getWidth() + "x" + curArt.getHeight() : "no")
-                + "\nTiempo en StradaOS: " + (currentPos() / 1000) + "/" + (durMs / 1000) + " s · " + posSrc
+                + "\nTiempo en NordDrive: " + (currentPos() / 1000) + "/" + (durMs / 1000) + " s · " + posSrc
                 + "\nÚltimo tiempo por Bluetooth: " + (btPosMs < 0 ? "ninguno"
                     : (btPosMs / 1000) + " s, hace " + ((SystemClock.elapsedRealtime() - btPosAt) / 1000) + " s")
                 + "\n\nLector de notificaciones (accesibilidad): " + (NotifArt.running ? "ACTIVO" : "apagado")
@@ -7135,7 +7135,7 @@ public class Main extends Activity {
                     + (NotifArt.lastPlaying == null ? "estado ?" : NotifArt.lastPlaying ? "sonando" : "en pausa"))
                 + "\nOpen Headunit corriendo: " + (processRunning(PKG_HUR) ? "sí" : "no")
                 + " · celular por USB en modo Android Auto: " + (aaUsbState() == 1 ? "sí" : aaUsbState() == 0 ? "no" : "no se sabe")
-                + "\nAndroid Auto conectado (para StradaOS): " + (aaRunning() ? "sí" : "no")
+                + "\nAndroid Auto conectado (para NordDrive): " + (aaRunning() ? "sí" : "no")
                 + "\n\nMúsica de cualquier app (Android 5+): " + (SDK < 21 ? "no aplica en este Android"
                     : "acceso a notificaciones " + (Modern.notificationAccess(this) ? "SÍ" : "NO") + " · lector conectado " + (MediaListener.connected ? "sí" : "no")
                     + "\nSonido de música en el sistema: " + (((AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive() ? "sí" : "no")
@@ -7164,7 +7164,7 @@ public class Main extends Activity {
     private void openAccessibility() {
         try {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            toast("Activa «Carátula de Android Auto» (StradaOS)");
+            toast("Activa «Carátula de Android Auto» (NordDrive)");
         } catch (Throwable e) {
             toast("No se pudo abrir Accesibilidad");
         }
@@ -7263,7 +7263,7 @@ public class Main extends Activity {
                     public void run() {
                         new TB(Main.this, dlg())
                             .setTitle("Diagnóstico listo")
-                            .setMessage("Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub.")
+                            .setMessage("Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de NordDrive en GitHub.")
                             .setPositiveButton("OK", null).show();
                     }
                 });
@@ -7272,7 +7272,7 @@ public class Main extends Activity {
     }
 
     private String clockLabel() {
-        String c = prefs.getString("clock", "auto");
+        String c = prefs.getString("clock", "24");
         return "12".equals(c) ? "12 horas" : "24".equals(c) ? "24 horas" : "Automático";
     }
 
@@ -7327,7 +7327,7 @@ public class Main extends Activity {
                 public void onClick(DialogInterface d, int w) {
                     prefs.edit().putString(key, et.getText().toString().trim()).apply();
                     if ("city_manual".equals(key)) refreshWeatherNow();
-                    if ("map_url".equals(key)) toast("Se aplicará al reiniciar StradaOS");
+                    if ("map_url".equals(key)) toast("Se aplicará al reiniciar NordDrive");
                     if ("tomtom_key".equals(key) || "traffic_url".equals(key)) {
                         if ("tomtom_key".equals(key) && et.getText().toString().trim().length() > 0) {
                             prefs.edit().putBoolean("map_traffic", true).apply();
@@ -7407,7 +7407,7 @@ public class Main extends Activity {
 
     private void wizardWelcome() {
         new TB(this, dlg())
-            .setTitle("Bienvenido a StradaOS")
+            .setTitle("Bienvenido a NordDrive")
             .setMessage("Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.")
             .setPositiveButton("Empezar", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
@@ -8073,7 +8073,7 @@ public class Main extends Activity {
 
     /** Hora del día (minutos) con el formato elegido en Ajustes → Reloj. */
     private String fmtMinutes(int m) {
-        String fmt = prefs.getString("clock", "auto");
+        String fmt = prefs.getString("clock", "24");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         Calendar c = Calendar.getInstance();
         c.set(Calendar.HOUR_OF_DAY, m / 60);
@@ -8083,7 +8083,7 @@ public class Main extends Activity {
 
     private void askDarkTime(final String key, int def, String title) {
         int cur = prefs.getInt(key, def);
-        String fmt = prefs.getString("clock", "auto");
+        String fmt = prefs.getString("clock", "24");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         pickTime(title, cur, h24, new IntCb() { public void on(int minutes) {
             prefs.edit().putInt(key, minutes).apply();
@@ -8741,7 +8741,7 @@ public class Main extends Activity {
         row(f, "Foto del vehículo", "Se usa tal cual; si quieres, le puedes quitar el fondo", CarPhoto.load(this) != null ? "Configurada" : "Sin foto",
             new Runnable() { public void run() { photoMenu(); } });
         LinearLayout un = section(body, "Unidades");
-        String su = prefs.getString("speed_unit", "auto");
+        String su = prefs.getString("speed_unit", "kmh");
         segmented(un, "Velocidad", "Automático: mph en EE. UU. y Reino Unido", new String[]{"Auto", "km/h", "mph"}, "kmh".equals(su) ? 1 : "mph".equals(su) ? 2 : 0,
             new IntCb() { public void on(int i) {
                 prefs.edit().putString("speed_unit", i == 1 ? "kmh" : i == 2 ? "mph" : "auto").apply(); rebuild(); showSettings(settingsCat);
@@ -8814,7 +8814,7 @@ public class Main extends Activity {
             rowIc(k, "speed", "Kilometraje actual", "Estimado con el GPS. Corrígelo con el del tablero cuando quieras", "≈ " + fmtDist(odoKm()),
                 new Runnable() { public void run() { askOdo(null); } });
         else
-            rowIc(k, "speed", "Kilometraje del tablero", "Escríbelo una vez y StradaOS le suma lo que recorras con el GPS", I18n.t("Configurar"),
+            rowIc(k, "speed", "Kilometraje del tablero", "Escríbelo una vez y NordDrive le suma lo que recorras con el GPS", I18n.t("Configurar"),
                 new Runnable() { public void run() { askOilUnit(new Runnable() { public void run() { askOdo(null); } }); } });
         LinearLayout o = section(body, "Cambio de aceite");
         toggle(o, "Recordatorio de cambio de aceite", "Avisa cuando toca el cambio", oilOn(), new IntCb() { public void on(int i) {
@@ -9098,7 +9098,7 @@ public class Main extends Activity {
             prefs.getBoolean("status_icons", true), new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("status_icons", i == 1).apply(); rebuild();
             }});
-        String ck = prefs.getString("clock", "auto");
+        String ck = prefs.getString("clock", "24");
         segmented(top, "Formato de hora", null, new String[]{"Auto", "12 h", "24 h"}, "12".equals(ck) ? 1 : "24".equals(ck) ? 2 : 0,
             new IntCb() { public void on(int i) {
                 prefs.edit().putString("clock", i == 1 ? "12" : i == 2 ? "24" : "auto").apply(); updateClock(); showSettings(settingsCat);
@@ -9436,7 +9436,7 @@ public class Main extends Activity {
         File dir = MapDownload.folder(this);
         boolean ours = f.getParentFile() != null && f.getParentFile().equals(dir);
         android.app.AlertDialog.Builder b = new TB(this, dlg()).setTitle(f.getName())
-            .setMessage(ours ? "Este mapa lo descargó StradaOS. Puedes dejar de usarlo o borrarlo para liberar espacio." : "Puedes dejar de usar este mapa (el archivo no se borra).")
+            .setMessage(ours ? "Este mapa lo descargó NordDrive. Puedes dejar de usarlo o borrarlo para liberar espacio." : "Puedes dejar de usar este mapa (el archivo no se borra).")
             .setPositiveButton("Dejar de usarlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 prefs.edit().remove("map_file").apply();
                 LiveMapView.loadFile(Main.this);
@@ -9584,7 +9584,7 @@ public class Main extends Activity {
                 prefs.edit().putBoolean("aa_off_bt", i == 1).apply(); showSettings(settingsCat);
             }});
         if (clwBt) {
-            row(b, "Escuchar el Bluetooth", "En esta pantalla, toca ▶ en el inicio: StradaOS pasa el sonido a Bluetooth (por ejemplo, si venías de la radio)", null, null);
+            row(b, "Escuchar el Bluetooth", "En esta pantalla, toca ▶ en el inicio: NordDrive pasa el sonido a Bluetooth (por ejemplo, si venías de la radio)", null, null);
             toggle(b, "Pasar a Bluetooth al dar play en el celular (en prueba)", "Abre un instante «Audio Bluetooth» y vuelve. En algunas pantallas no detecta el play del celular",
                 prefs.getBoolean("bt_auto3", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("bt_auto3", i == 1).apply(); showSettings(settingsCat);
@@ -9642,15 +9642,15 @@ public class Main extends Activity {
         }});
         LinearLayout hm = section(body, "Al encender");
         final boolean def = isDefaultHome();
-        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
+        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "NordDrive ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
             if (isDefaultHome()) homeHelp(); else makeDefaultHome();
         }});
-        toggle(hm, "Abrir StradaOS al encender", "Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)", prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
+        toggle(hm, "Abrir NordDrive al encender", "Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)", prefs.getBoolean("boot_open", false), new IntCb() { public void on(int i) {
             prefs.edit().putBoolean("boot_open", i == 1).apply(); showSettings(settingsCat);
         }});
         // 2.21 (rvilonen-spec, #15): abrir una app al encender (la radio, para que empiece a sonar) y volver al inicio
         String bootApp = prefs.getString("boot_app", "");
-        row(hm, "Abrir una app al encender", "StradaOS la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio",
+        row(hm, "Abrir una app al encender", "NordDrive la abre un momento al arrancar (por ejemplo la radio, para que empiece a sonar) y vuelve al inicio",
             bootApp.length() > 0 ? labelOf(bootApp) : I18n.t("Ninguna"), new Runnable() { public void run() {
                 List<String[]> extra = new ArrayList<String[]>();
                 extra.add(new String[]{"none", "Ninguna", null});
@@ -9662,10 +9662,10 @@ public class Main extends Activity {
             }});
         // Salidas (issue #9): una pantalla Android 11 quedó atrapada en StradaOS tras elegirlo como launcher desde su
         // modo fábrica (toda app, incluso la ventana de desinstalar, se abría y volvía a StradaOS).
-        LinearLayout out = section(body, "Salir de StradaOS");
-        row(out, "Abrir el launcher de fábrica", "Sale de StradaOS sin desinstalarlo", null, new Runnable() { public void run() { openFactoryLauncher(); } });
-        row(out, "Desactivar StradaOS", "Si la pantalla quedó atrapada en StradaOS: se apaga solo, sin ventanas de Android", null, new Runnable() { public void run() { confirmDisableSelf(); } });
-        row(out, "Desinstalar StradaOS", "Android pide confirmar", null, new Runnable() { public void run() { uninstallSelf(); } });
+        LinearLayout out = section(body, "Salir de NordDrive");
+        row(out, "Abrir el launcher de fábrica", "Sale de NordDrive sin desinstalarlo", null, new Runnable() { public void run() { openFactoryLauncher(); } });
+        row(out, "Desactivar NordDrive", "Si la pantalla quedó atrapada en NordDrive: se apaga solo, sin ventanas de Android", null, new Runnable() { public void run() { confirmDisableSelf(); } });
+        row(out, "Desinstalar NordDrive", "Android pide confirmar", null, new Runnable() { public void run() { uninstallSelf(); } });
         if (getPackageName().endsWith(".debug")) {
             LinearLayout sm = section(body, "Versión de prueba");
             choice(sm, "Simular pantalla", "Para probar otros tamaños en una tablet o celular", new String[]{"Real", "1024×600", "1280×720", "1920×720", "2000×1200", "1280×480", "768×1024", "1080×1920"},
@@ -9811,14 +9811,14 @@ public class Main extends Activity {
         if (found.isEmpty() && doc == null) {
             new TB(this, dlg())
                 .setTitle("No se encontró ninguna copia")
-                .setMessage("No hay copias de StradaOS en la memoria de la pantalla ni en las USB conectadas. El archivo se llama «StradaOS-backup» y termina en .json.")
+                .setMessage("No hay copias de NordDrive en la memoria de la pantalla ni en las USB conectadas. El archivo se llama «StradaOS-backup» y termina en .json.")
                 .setPositiveButton("OK", null).show();
             return;
         }
         List<String> items = new ArrayList<String>();
         java.text.DateFormat df = I18n.sdf("d MMM yyyy, HH:mm");
         for (Backup.Info i : found) {
-            items.add(df.format(new Date(i.created)) + "  ·  StradaOS " + i.version
+            items.add(df.format(new Date(i.created)) + "  ·  NordDrive " + i.version
                 + (Backup.AUTO.equals(i.file.getName()) ? "  ·  " + I18n.t("automática") : "") + "\n" + i.file.getParent());
         }
         if (doc != null) items.add(I18n.t("Buscar el archivo…"));
@@ -9840,14 +9840,14 @@ public class Main extends Activity {
         Backup.Info i = json == null ? null : Backup.peek(json);
         if (i == null) {
             new TB(this, dlg()).setTitle("No se pudo restaurar")
-                .setMessage("Este archivo no es una copia de seguridad de StradaOS").setPositiveButton("OK", null).show();
+                .setMessage("Este archivo no es una copia de seguridad de NordDrive").setPositiveButton("OK", null).show();
             return;
         }
         String when = i.created > 0 ? I18n.sdf("d MMM yyyy, HH:mm").format(new Date(i.created)) : "—";
-        String msg = I18n.t("Copia del") + " " + when + "  ·  StradaOS " + i.version
+        String msg = I18n.t("Copia del") + " " + when + "  ·  NordDrive " + i.version
             + (i.device.length() > 0 ? "\n" + I18n.t("Pantalla:") + " " + i.device : "")
             + "\n" + I18n.t("Ajustes guardados:") + " " + i.settings + (i.photo ? "  ·  " + I18n.t("con la foto del vehículo") : "")
-            + "\n\n" + I18n.t("Se reemplaza toda la configuración actual de StradaOS por la de la copia.");
+            + "\n\n" + I18n.t("Se reemplaza toda la configuración actual de NordDrive por la de la copia.");
         new TB(this, dlg()).raw()
             .setTitle(I18n.t("¿Restaurar esta copia?"))
             .setMessage(msg)
@@ -9967,7 +9967,7 @@ public class Main extends Activity {
         compatLine(b, "Android Auto con Open Headunit", "Android 4.1+ · cable USB", true, installed(PKG_HUR) ? "Open Headunit instalado" : "falta instalar Open Headunit");
         compatLine(b, "Android Auto / CarPlay de la pantalla", "Si la pantalla lo trae", nativeProjectionApp() != null, nativeProjectionApp() != null ? labelOf(nativeProjectionApp()) : "no detectado");
         compatLine(b, "CarPlay", "Pantalla con CarPlay o adaptador USB", carPlayApp() != null, carPlayApp() != null ? labelOf(carPlayApp()) : "no detectado");
-        compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (StradaOS lo activa)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
+        compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (NordDrive lo activa)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
         compatLine(b, "Instalar actualizaciones desde la app", "Android 4.1+", true, SDK >= 26 ? "pide permiso «Instalar apps desconocidas»" : null);
         compatLine(b, "Íconos de Wi-Fi y Bluetooth arriba", "Android 4.1+", true, clwBt ? "Bluetooth: estado del celular desde la app de fábrica; toca para abrirla" : null);
         compatLine(b, "Tema según el modo oscuro del sistema", "Pantallas que lo cambian (p. ej. con las luces)", true,
@@ -9994,7 +9994,7 @@ public class Main extends Activity {
     private void btHelp() {
         new TB(this, dlg())
             .setTitle("Música Bluetooth")
-            .setMessage("• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.")
+            .setMessage("• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a NordDrive.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.")
             .setPositiveButton("Entendido", null)
             .show();
     }
@@ -10021,25 +10021,25 @@ public class Main extends Activity {
 
     private void catAbout(LinearLayout body) {
         LinearLayout c = section(body, "StradaOS");
-        LinearLayout r = rowBase(c, "StradaOS · Auto Head Unit UI", "Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.");
+        LinearLayout r = rowBase(c, "NordDrive · Auto Head Unit UI", "Gratis y de código abierto. Una nueva vida para las pantallas Android del carro.");
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
         ((LinearLayout.LayoutParams) r.getChildAt(1).getLayoutParams()).leftMargin = (int) (14 * s);
         row(c, "Versión", null, Updates.currentVersion(this), null);
         row(c, "Android de la pantalla", "Real: " + androidName(SDK) + " · ver qué funciona aquí", android.os.Build.VERSION.RELEASE + " (API " + SDK + ")", new Runnable() { public void run() { showCompat(); } });
-        row(c, "Registro de fallos", "Cierres inesperados o bloqueos de StradaOS en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
+        row(c, "Registro de fallos", "Cierres inesperados o bloqueos de NordDrive en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
             new Runnable() { public void run() { showGuardLog(); } });
 
         LinearLayout u = section(body, "Actualizaciones");
         final boolean fd = Updates.fromFdroid(this);
         if (fd) row(u, "Instalado desde " + Updates.storeName(this), "Las actualizaciones llegan por esa app", null, null);
         toggle(u, fd ? "Avisar también de versiones en GitHub" : "Comprobar actualizaciones automáticamente",
-            fd ? "Opcional: las descargas de GitHub no pasan por la revisión de la tienda" : "Al abrir StradaOS con internet, una vez al día",
+            fd ? "Opcional: las descargas de GitHub no pasan por la revisión de la tienda" : "Al abrir NordDrive con internet, una vez al día",
             prefs.getBoolean("auto_update", !fd), new IntCb() { public void on(final int i) {
                 if (i == 1 && fd) {
                     new TB(Main.this, dlg()).setTitle("Actualizaciones desde GitHub")
-                        .setMessage("Instalaste StradaOS desde " + Updates.storeName(Main.this) + ". Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/" + Updates.OWNER + "/" + Updates.REPO + " y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.")
+                        .setMessage("Instalaste NordDrive desde " + Updates.storeName(Main.this) + ". Si activas esto, StradaOS revisará una vez al día las versiones publicadas en github.com/" + Updates.OWNER + "/" + Updates.REPO + " y te ofrecerá descargarlas desde ahí.\n\nEsas descargas no pasan por la revisión de la tienda. Puede que GitHub tenga una versión un poco antes que la tienda.")
                         .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                             prefs.edit().putBoolean("auto_update", true).apply(); showSettings(settingsCat); } })
                         .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { showSettings(settingsCat); } })
@@ -10055,10 +10055,10 @@ public class Main extends Activity {
             new Runnable() { public void run() { checkUpdates(true); } });
 
         LinearLayout k = section(body, "Comunidad");
-        row(k, "Dar una estrella en GitHub", "Ayuda a que más personas encuentren StradaOS", "★",
+        row(k, "Dar una estrella en GitHub", "Ayuda a que más personas encuentren NordDrive", "★",
             new Runnable() { public void run() { linkDialog("Dar una estrella ⭐", "Abre el repositorio y toca «Star». ¡Gracias!", Updates.REPO_URL); } });
-        row(k, "Donar", "Si StradaOS revivió tu pantalla, invítame un café", "☕",
-            new Runnable() { public void run() { linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.", Updates.donateUrl(Main.this)); } });
+        row(k, "Donar", "Si NordDrive revivió tu pantalla, invítame un café", "☕",
+            new Runnable() { public void run() { linkDialog("Apoya el proyecto ☕", "NordDrive es gratis. Las donaciones ayudan a mantenerlo y a probarlo en más pantallas.", Updates.donateUrl(Main.this)); } });
         row(k, "Reportar un problema o sugerir algo", "Crea un «issue» en GitHub (adjunta el diagnóstico)", null,
             new Runnable() { public void run() { linkDialog("Reportar un problema", "Cuenta tu modelo de pantalla y su versión de Android. Puedes adjuntar la carpeta StradaDiag (Sistema → Exportar diagnóstico).", Updates.ISSUES_URL); } });
         row(k, "Código fuente", Updates.REPO_URL.replace("https://", ""), null,
@@ -10143,7 +10143,7 @@ public class Main extends Activity {
         sc.addView(notes);
         box.addView(sc, new LinearLayout.LayoutParams(-1, (int) (200 * s)));
         AlertDialog.Builder b = new TB(this, dlg())
-            .setTitle("Nueva versión de StradaOS")
+            .setTitle("Nueva versión de NordDrive")
             .setView(box);
         if (Updates.fromFdroid(this) && !prefs.getBoolean("auto_update", false)) {
             // instalada desde una tienda: se actualiza por ahí; GitHub queda como opción explícita
@@ -10151,14 +10151,14 @@ public class Main extends Activity {
                 + "\nActualiza desde " + Updates.storeName(this) + " cuando llegue. Descargar de GitHub omite la revisión de la tienda."));
             b.setPositiveButton("Entendido", null)
              .setNeutralButton("Ver en GitHub", new DialogInterface.OnClickListener() {
-                 public void onClick(DialogInterface d, int w) { linkDialog("StradaOS " + r.version, "Descarga desde GitHub:", r.pageUrl); } })
+                 public void onClick(DialogInterface d, int w) { linkDialog("NordDrive " + r.version, "Descarga desde GitHub:", r.pageUrl); } })
              .show();
             return;
         }
         b
             .setPositiveButton(r.apkUrl != null ? "Descargar e instalar" : "Ver en GitHub", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
-                    if (r.apkUrl != null) downloadUpdate(r); else linkDialog("StradaOS " + r.version, "Descarga la nueva versión desde:", r.pageUrl);
+                    if (r.apkUrl != null) downloadUpdate(r); else linkDialog("NordDrive " + r.version, "Descarga la nueva versión desde:", r.pageUrl);
                 }
             })
             .setNeutralButton("Omitir esta versión", new DialogInterface.OnClickListener() {
@@ -10171,7 +10171,7 @@ public class Main extends Activity {
     /** Descarga el APK y abre el instalador; si esta pantalla no puede conectarse, muestra el código QR. */
     private void downloadUpdate(final Updates.Release r) {
         if (!unknownSourcesOk()) return;
-        final ProgressDialogLite pd = new ProgressDialogLite("Descargando StradaOS " + r.version + "…");
+        final ProgressDialogLite pd = new ProgressDialogLite("Descargando NordDrive " + r.version + "…");
         new Thread(new Runnable() { public void run() {
             File out = null;
             try {
@@ -10186,7 +10186,7 @@ public class Main extends Activity {
                 os.close();
                 out.setReadable(true, false);
                 if (!verifyApk(out)) {
-                    Guard.log("Actualización rechazada: el APK descargado no es StradaOS firmado con la misma llave.");
+                    Guard.log("Actualización rechazada: el APK descargado no es NordDrive firmado con la misma llave.");
                     out.delete();
                     out = null;
                 }
@@ -10194,7 +10194,7 @@ public class Main extends Activity {
             final File f = out;
             runOnUiThread(new Runnable() { public void run() {
                 pd.dismiss();
-                if (f != null) installFile(f, "StradaOS " + r.version);
+                if (f != null) installFile(f, "NordDrive " + r.version);
                 else linkDialog("Descárgala desde tu celular", "Esta pantalla no pudo descargar el archivo. Escanea el código, descarga el APK y pásalo por USB.", r.pageUrl);
             }});
         }}).start();
@@ -10209,11 +10209,11 @@ public class Main extends Activity {
         ImageView logo = new ImageView(this);
         logo.setImageBitmap(asset("logo.png"));
         box.addView(logo, new LinearLayout.LayoutParams((int) (64 * s), (int) (64 * s)));
-        TextView t = tv("¿Disfrutando StradaOS?", 20, TEXT, true);
+        TextView t = tv("¿Disfrutando NordDrive?", 20, TEXT, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, (int) (14 * s), 0, (int) (8 * s));
         box.addView(t);
-        TextView m = tv("Si te gusta usar StradaOS, dale una estrella en GitHub. Y si revivió tu pantalla, considera invitarme un café ☕", 14, SOFT, false);
+        TextView m = tv("Si te gusta usar NordDrive, dale una estrella en GitHub. Y si revivió tu pantalla, considera invitarme un café ☕", 14, SOFT, false);
         m.setSingleLine(false);
         m.setGravity(Gravity.CENTER);
         box.addView(m);
@@ -10228,7 +10228,7 @@ public class Main extends Activity {
             .setNeutralButton("Donar", new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
                     prefs.edit().putBoolean("enjoy_done", true).apply();
-                    linkDialog("Apoya el proyecto ☕", "StradaOS es gratis. Las donaciones ayudan a mantenerlo.", Updates.donateUrl(Main.this));
+                    linkDialog("Apoya el proyecto ☕", "NordDrive es gratis. Las donaciones ayudan a mantenerlo.", Updates.donateUrl(Main.this));
                 }
             })
             .setNegativeButton("Más tarde", new DialogInterface.OnClickListener() {
@@ -10562,12 +10562,12 @@ public class Main extends Activity {
         final List<ResolveInfo> homes = otherHomes();
         if (homes.isEmpty()) {
             // sin otra pantalla de inicio, desactivar dejaría el equipo sin inicio
-            toast("No encontré otra pantalla de inicio: StradaOS no se puede desactivar en este equipo");
+            toast("No encontré otra pantalla de inicio: NordDrive no se puede desactivar en este equipo");
             return;
         }
         new TB(this, dlg())
-            .setTitle("¿Desactivar StradaOS?")
-            .setMessage("StradaOS deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.")
+            .setTitle("¿Desactivar NordDrive?")
+            .setMessage("NordDrive deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.")
             .setPositiveButton("Desactivar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { disableSelf(homes.get(0)); } })
             .setNegativeButton("Cancelar", null)
             .show();
@@ -10611,8 +10611,8 @@ public class Main extends Activity {
         if (isDefaultHome()) return false;
         homeAsked = true;
         new TB(this, dlg())
-            .setTitle("StradaOS aún no es tu pantalla de inicio")
-            .setMessage("Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige StradaOS y luego «Siempre».")
+            .setTitle("NordDrive aún no es tu pantalla de inicio")
+            .setMessage("Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige NordDrive y luego «Siempre».")
             .setPositiveButton("Fijar ahora", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { makeDefaultHome(); if (after != null) after.run(); } })
             .setNegativeButton("Ahora no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { if (after != null) after.run(); } })
             .setNeutralButton("No volver a preguntar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
@@ -10627,7 +10627,7 @@ public class Main extends Activity {
         if (SDK >= 29) {
             try { if (Modern.requestHomeRole(this, REQ_HOME)) return; } catch (Throwable ignored) { }
         }
-        toast("Elige StradaOS y toca «Siempre»");
+        toast("Elige NordDrive y toca «Siempre»");
         PackageManager pm = getPackageManager();
         ComponentName fake = new ComponentName(this, FakeHome.class);
         try {
@@ -10645,14 +10645,14 @@ public class Main extends Activity {
     private void homeResult() {
         if (!homeFixing) return;
         homeFixing = false;
-        if (isDefaultHome()) toast("Listo: StradaOS es tu pantalla de inicio");
+        if (isDefaultHome()) toast("Listo: NordDrive es tu pantalla de inicio");
         else homeHelp();
     }
 
     private void homeHelp() {
         new TB(this, dlg())
-            .setTitle("Fijar StradaOS a mano")
-            .setMessage("Algunas pantallas no muestran la lista para elegir. Prueba así:\n\n1. Toca el botón Inicio (la casita) de la pantalla. Si pregunta qué app usar, elige StradaOS → Siempre.\n2. Si no pregunta: en los ajustes de la pantalla busca Aplicaciones → Aplicaciones predeterminadas → Pantalla de inicio (o «App de inicio») y elige StradaOS.\n3. Con Android 10 o más nuevo, no lo elijas desde el modo fábrica de la pantalla («Launcher», «Interfaz» o «UI»): en algunas marcas eso deja las demás apps sin poder abrirse. En Android 4 a 9 sí puedes usar esa opción.\n\nSi tu pantalla siempre vuelve a su menú de fábrica al encender, activa «Abrir StradaOS al encender» en Ajustes → Sistema.")
+            .setTitle("Fijar NordDrive a mano")
+            .setMessage("Algunas pantallas no muestran la lista para elegir. Prueba así:\n\n1. Toca el botón Inicio (la casita) de la pantalla. Si pregunta qué app usar, elige NordDrive → Siempre.\n2. Si no pregunta: en los ajustes de la pantalla busca Aplicaciones → Aplicaciones predeterminadas → Pantalla de inicio (o «App de inicio») y elige NordDrive.\n3. Con Android 10 o más nuevo, no lo elijas desde el modo fábrica de la pantalla («Launcher», «Interfaz» o «UI»): en algunas marcas eso deja las demás apps sin poder abrirse. En Android 4 a 9 sí puedes usar esa opción.\n\nSi tu pantalla siempre vuelve a su menú de fábrica al encender, activa «Abrir NordDrive al encender» en Ajustes → Sistema.")
             .setPositiveButton("Entendido", null)
             .show();
     }
@@ -10678,7 +10678,7 @@ public class Main extends Activity {
     private void pickFor(final String key, String name, final Runnable after) {
         List<String[]> extra = new ArrayList<String[]>();
         extra.add(new String[]{"auto", "↺  Automático (por defecto)", "restart_alt"});
-        if ("nav_app".equals(key)) extra.add(new String[]{"internal", "★  En el mapa de StradaOS (integrada)", "navigation"});
+        if ("nav_app".equals(key)) extra.add(new String[]{"internal", "★  En el mapa de NordDrive (integrada)", "navigation"});
         String[] pin = "nav_app".equals(key) ? NAV_PKGS : "music_app".equals(key) ? MUSIC_PKGS : null;
         pickApp("¿Qué app abre «" + name + "»?", extra, pin, true, new TargetCb() { public void on(String target) {
             if ("auto".equals(target)) {
@@ -10809,7 +10809,7 @@ public class Main extends Activity {
         if (SDK >= 26) {
             try {
                 if (Modern.canInstall(this)) return true;
-                toast("Permite «Instalar apps desconocidas» para StradaOS y vuelve a tocar.");
+                toast("Permite «Instalar apps desconocidas» para NordDrive y vuelve a tocar.");
                 return false;
             } catch (Throwable e) { return true; }
         }
@@ -11448,7 +11448,7 @@ public class Main extends Activity {
             int nc = Obd.dtcs.size();
             for (String x : Obd.pending) if (!Obd.dtcs.contains(x)) nc++;
             LinearLayout dg = section(body, "Diagnóstico");
-            row(dg, "Alertas", "Qué vigila StradaOS y cuándo avisa por voz",
+            row(dg, "Alertas", "Qué vigila NordDrive y cuándo avisa por voz",
                 al.isEmpty() ? I18n.t("Todo normal") : I18n.t(al.size() == 1 ? "1 activa" : al.size() + " activas"), obdGo("obd_alerts"));
             row(dg, "Códigos de falla", "Qué significan y qué hacer; borrarlos con el motor apagado",
                 nc == 0 ? I18n.t(Obd.lastDtcCheck > 0 ? "Ninguno" : "—") : String.valueOf(nc), obdGo("obd_codes"));
@@ -11461,12 +11461,12 @@ public class Main extends Activity {
             LinearLayout c = section(body, "Escáner");
             row(c, "Escáner", "Bluetooth emparejado, Wi-Fi (IP y puerto) o un auto simulado para probar", ObdDialogs.deviceName(this),
                 new Runnable() { public void run() { d.pickAdapter(); } });
-            row(c, "Buscar escáneres Bluetooth cercanos", "Empareja el escáner sin salir de StradaOS (clave 1234 o 0000)", null,
+            row(c, "Buscar escáneres Bluetooth cercanos", "Empareja el escáner sin salir de NordDrive (clave 1234 o 0000)", null,
                 new Runnable() { public void run() { d.discover(); } });
             liveRow(c, "Conexión", null, "status", new Runnable() { public void run() { d.reconnect(); } });
             row(c, "Reconectar", null, null, new Runnable() { public void run() { d.reconnect(); } });
             LinearLayout o = section(body, "Al encender");
-            toggle(o, "Conectar al iniciar StradaOS", "Las alertas funcionan aunque estés en otra app (con una notificación fija)",
+            toggle(o, "Conectar al iniciar NordDrive", "Las alertas funcionan aunque estés en otra app (con una notificación fija)",
                 prefs.getBoolean("obd_autostart", true), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("obd_autostart", i == 1).apply(); showSettings(C_VEHICLE); }});
             LinearLayout h2 = section(body, "Ayuda");
@@ -11565,7 +11565,7 @@ public class Main extends Activity {
                     prefs.edit().putBoolean("obd_speed", i == 1).apply(); showSpeed(); showSettings(C_VEHICLE); }});
             // Solo en StradaOS Prueba: ver el velocímetro con el auto simulado, para probar sin escáner
             if (getPackageName().endsWith(".debug"))
-                toggle(ve, "Prueba: usar también el auto simulado", "Solo en StradaOS Prueba. Elige «Auto simulado» en Conexión y mira el inicio",
+                toggle(ve, "Prueba: usar también el auto simulado", "Solo en NordDrive Prueba. Elige «Auto simulado» en Conexión y mira el inicio",
                     prefs.getBoolean("obd_speed_demo", false), new IntCb() { public void on(int i) {
                         prefs.edit().putBoolean("obd_speed_demo", i == 1).apply(); showSpeed(); showSettings(C_VEHICLE); }});
             LinearLayout pn = section(body, "Panel del vehículo");

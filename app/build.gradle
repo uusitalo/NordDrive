@@ -11,14 +11,14 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.stradaos.launcher'
+        applicationId 'com.osku.norddrive'
         // Android 4.1+: el objetivo del proyecto es revivir pantallas de carro antiguas.
         minSdk 16
         // 28 a propósito: mantiene el comportamiento probado en pantallas viejas y nuevas.
         targetSdk 28
-        versionCode 66
-        versionName '2.29.0'
-        manifestPlaceholders = [appLabel: 'StradaOS']
+        versionCode 1
+        versionName '1.0.0'
+        manifestPlaceholders = [appLabel: 'NordDrive']
     }
 
     signingConfigs {
@@ -43,8 +43,8 @@ android {
         // con la misma llave que la normal para que cada prueba nueva se instale encima de la anterior.
         debug {
             applicationIdSuffix '.debug'
-            versionNameSuffix '-prueba'
-            manifestPlaceholders = [appLabel: 'StradaOS Prueba']
+            versionNameSuffix '-test'
+            manifestPlaceholders = [appLabel: 'NordDrive Test']
             if (ksPath) signingConfig signingConfigs.release
         }
     }
@@ -67,7 +67,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            outputFileName = "StradaOS-${variant.versionName}.apk"
+            outputFileName = "NordDrive-${variant.versionName}.apk"
         }
     }
 }

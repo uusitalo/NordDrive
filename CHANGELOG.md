@@ -1,3 +1,16 @@
+# NordDrive changelog
+
+## 1.0.0 — 2026-11-21
+- First NordDrive release: a personal fork of StradaOS 2.29.0 (GPL-3.0) for Osku's Android 9 head unit (1280×720).
+- New app name, package (`com.osku.norddrive`) and icon, so it installs next to StradaOS instead of replacing it.
+- Defaults for Finland: km/h and 24-hour clock out of the box (°C was already the default). Both can still be changed in Settings.
+- Update check now looks at github.com/uusitalo/NordDrive instead of StradaOS releases.
+- The donation-unlocked Faro theme and its license system are unchanged and still credit the StradaOS author.
+
+---
+
+Original StradaOS history below.
+
 # Historial de cambios
 
 Las notas detalladas de cada versión están en [`changelogs/`](changelogs) y en [Releases](../../releases).

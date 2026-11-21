@@ -1936,3 +1936,18 @@ Home Assistant	Home Assistant
 Workinfo	Workinfo
 Airsoft · kuulaportti.fi	Airsoft · kuulaportti.fi
 Airsoft	Airsoft
+Turno de hoy:	Today's shift:
+Conexión con la API de Workinfo	Workinfo API connection
+Clave:	Key:
+Persona:	Person:
+Clave API	API key
+Clave API de Workinfo (Ajustes → Claves API)	Workinfo API key (Settings → API keys)
+Elegir persona	Choose person
+Quitar	Remove
+Solo lectura: NordDrive lee tus turnos, órdenes de trabajo, horas y kilómetros, nunca cambia nada en Workinfo. La API de Workinfo no permite marcar la entrada ni guardar kilómetros desde otra app.	Read-only: NordDrive reads your shifts, work orders, hours and kilometres and never changes anything in Workinfo. The Workinfo API doesn't let other apps clock in or save kilometres.
+Sin turnos ni órdenes de trabajo hoy.	No shifts or work orders today.
+Horas registradas hoy:	Hours logged today:
+Kilómetros de trabajo: NordDrive / Workinfo	Work kilometres: NordDrive / Workinfo
+falta en Workinfo	missing in Workinfo
+clave no válida	invalid key
+¿Quién eres?	Who are you?

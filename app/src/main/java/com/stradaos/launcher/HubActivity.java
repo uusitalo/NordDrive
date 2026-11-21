@@ -51,7 +51,7 @@ public class HubActivity extends Activity implements Hub.Listener {
     @Override protected void onResume() { super.onResume(); hub.addListener(this); show(); }
     @Override protected void onPause() { hub.removeListener(this); super.onPause(); }
     @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); build(); }
-    @Override public void onHub() { if (tab != 3 && tab != 1) show(); }   // don't rebuild while typing in forms
+    @Override public void onHub() { if (tab != 1) show(); }   // don't rebuild while typing in forms
 
     private int px(float v) { return Math.round(v * u); }
 
@@ -375,6 +375,7 @@ public class HubActivity extends Activity implements Hub.Listener {
 
     private void workinfo() {
         title("Workinfo");
+        wiApi();
         LinearLayout c = card();
         line(c, I18n.t("NordDrive marca como «Trabajo» los viajes que empiezan o terminan en el trabajo, y te recuerda marcar la entrada y la salida en Workinfo.app."), 15, Main.MUTED, false);
         final boolean rem = hub.prefs.getBoolean("wi_remind", true);
@@ -429,6 +430,64 @@ public class HubActivity extends Activity implements Hub.Listener {
             }});
         }
         line(d, I18n.t("Escanea el QR con la cámara del iPhone, copia el texto y pégalo en el diario de manejo / kilómetros de Workinfo. La sincronización directa necesita la API de Workinfo (se pide a Silmu Software)."), 12, Main.MUTED, false);
+    }
+
+    private void wiApi() {
+        LinearLayout c = card();
+        boolean hasKey = hub.prefs.getString("wi_key", "").length() > 0;
+        String who = hub.prefs.getString("wi_user_name", "");
+        line(c, I18n.t("Conexión con la API de Workinfo"), 18, Main.TEXT, true);
+        line(c, I18n.t("Clave:") + " " + (hasKey ? "••••••" : "—") + "    " + I18n.t("Persona:") + " " + (who.length() > 0 ? who : "—"), 15, Main.TEXT, false);
+        line(c, hub.wiStatus, 13, Main.MUTED, false);
+        LinearLayout r = row(c);
+        button(r, "Clave API", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+            ask("Clave API de Workinfo (Ajustes → Claves API)", "", "", true, new Text() { public void got(String k) {
+                if (k.length() == 0) return;
+                hub.prefs.edit().putString("wi_key", k).apply();
+                chooseUser();
+            }});
+        }});
+        if (hasKey) button(r, "Elegir persona", Main.BTN, new View.OnClickListener() { public void onClick(View v) { chooseUser(); } });
+        if (hub.wiReady()) button(r, "Actualizar", Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.refreshNow(); toast("Buscando…"); } });
+        if (hasKey) button(r, "Quitar", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+            hub.prefs.edit().remove("wi_key").remove("wi_user").remove("wi_user_name").apply(); show();
+        }});
+        line(c, I18n.t("Solo lectura: NordDrive lee tus turnos, órdenes de trabajo, horas y kilómetros, nunca cambia nada en Workinfo. La API de Workinfo no permite marcar la entrada ni guardar kilómetros desde otra app."), 12, Main.MUTED, false);
+        if (!hub.wiReady()) return;
+
+        LinearLayout t = card();
+        line(t, I18n.t("Hoy"), 18, Main.TEXT, true);
+        if (hub.wiShifts.isEmpty()) line(t, I18n.t("Sin turnos ni órdenes de trabajo hoy."), 15, Main.MUTED, false);
+        for (final Hub.WiShift w : hub.wiShifts) {
+            line(t, (w.order ? "📋 " : "💼 ") + w.line(), 17, Main.TEXT, true);
+            if (w.address.length() > 0) line(t, w.address, 14, Main.MUTED, false);
+            if (!Double.isNaN(w.lat)) { LinearLayout br = row(t); button(br, "Navegar", Main.RED, new View.OnClickListener() { public void onClick(View v) { navTo(w.site, w.lat, w.lon); } }); }
+        }
+        line(t, I18n.t("Horas registradas hoy:") + " " + (hub.wiHoursToday < 0 ? "—" : String.format(Locale.US, "%.2f h", hub.wiHoursToday)), 15,
+            hub.wiHoursToday > 0 ? 0xFF3DDC84 : Main.MUTED, true);
+
+        java.util.List<String[]> km = hub.kmCompare();
+        if (!km.isEmpty()) {
+            LinearLayout k = card();
+            line(k, I18n.t("Kilómetros de trabajo: NordDrive / Workinfo"), 18, Main.TEXT, true);
+            for (String[] x : km) line(k, x[0] + "    " + x[1] + " km  /  " + x[2] + " km" + ("!".equals(x[3]) ? "    ⚠ " + I18n.t("falta en Workinfo") : ""), 16,
+                "!".equals(x[3]) ? 0xFFF5A524 : Main.TEXT, "!".equals(x[3]));
+        }
+    }
+
+    private void chooseUser() {
+        toast("Buscando…");
+        hub.wiUsers(new Hub.Users() { public void got(final java.util.List<String[]> users, String error) {
+            if (error != null) { toast(I18n.t("Error") + ": " + error + (error.contains("401") ? " — " + I18n.t("clave no válida") : "")); show(); return; }
+            String[] names = new String[users.size()];
+            for (int i = 0; i < names.length; i++) names[i] = users.get(i)[1];
+            new AlertDialog.Builder(HubActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(I18n.t("¿Quién eres?"))
+                .setItems(names, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                    hub.prefs.edit().putInt("wi_user", Integer.parseInt(users.get(w)[0])).putString("wi_user_name", users.get(w)[1]).apply();
+                    hub.refreshNow();
+                    show();
+                }}).show();
+        }});
     }
 
     private ResolveInfo workinfoApp() {

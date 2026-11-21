@@ -1,5 +1,14 @@
 # NordDrive changelog
 
+## 1.3.1 — 2026-11-21
+- **Workinfo API (read-only)** in NordDrive tools → Workinfo: enter the company API key (workinfo.app → Settings → API keys) and pick yourself from the user list (only names and ids are kept).
+  - Today's shifts and work orders addressed to you, with the site address and a Navigate button (address looked up once via OpenStreetMap).
+  - Sites from your shifts and today's reports become work sites automatically, so the arrive/leave reminders work at every job site; the arrival reminder shows today's shift.
+  - Hours logged today; the leaving-work reminder is skipped when hours are already logged.
+  - Work kilometres per day for the last week: NordDrive trips vs. Workinfo kilometre reports, with days missing from Workinfo highlighted.
+  - Home screen chip shows a shift starting within 2 hours.
+  - Uses only GET requests to https://app.pomolle.fi/api/companies/v1 (the API has no calls for clocking in or saving kilometres).
+
 ## 1.3.0 — 2026-11-21
 - **NordDrive tools** (dock button "NordDrive", Settings → Connection → NordDrive tools, or tap the chip at the top of the home screen):
   - **Road** — Fintraffic Digitraffic open data: nearest road weather station (road surface + air temperature, road condition), the forecast for the road section you're on (normal / poor / very poor, ice, slush, snow, frost) and traffic announcements (accidents etc.) within 20 km. Refreshes every 10 min or after 5 km.

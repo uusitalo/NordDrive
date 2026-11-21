@@ -81,7 +81,7 @@ final class Hub {
 
     // ───────────────────────── ticking ─────────────────────────
 
-    private long roadAt, kpAt, haAt;
+    private long roadAt, kpAt, haAt, wiAt;
     private double roadLat = Double.NaN, roadLon = Double.NaN;
 
     private final Runnable tick = new Runnable() { public void run() {
@@ -95,9 +95,10 @@ final class Hub {
         }
         if (prefs.getBoolean("kp_on", true) && (kpAt == 0 || now - kpAt > 2 * 3600000L)) { kpAt = now; refreshGames(); }
         if (haReady() && prefs.getBoolean("ha_publish", true) && now - haAt > 60000) { haAt = now; haPublish(); }
+        if (wiReady() && (wiAt == 0 || now - wiAt > 30 * 60000L)) { wiAt = now; wiRefresh(); }
     }};
 
-    void refreshNow() { roadAt = 0; kpAt = 0; ui.removeCallbacks(tick); ui.post(tick); }
+    void refreshNow() { roadAt = 0; kpAt = 0; wiAt = 0; ui.removeCallbacks(tick); ui.post(tick); }
 
     void onLocation(Location l) {
         if (l == null) return;
@@ -113,7 +114,7 @@ final class Hub {
         c.setRequestProperty("User-Agent", UA);
         c.setRequestProperty("Accept-Encoding", "gzip");
         if (url.contains("digitraffic.fi")) c.setRequestProperty("Digitraffic-User", "NordDrive/HeadUnit");
-        if (auth != null) c.setRequestProperty("Authorization", "Bearer " + auth);
+        if (auth != null) c.setRequestProperty("Authorization", auth.startsWith("raw:") ? auth.substring(4) : "Bearer " + auth);
         c.setRequestMethod(method);
         if (body != null) {
             c.setDoOutput(true);
@@ -314,6 +315,15 @@ final class Hub {
         if (roadLevel >= 2) return "⚠ " + I18n.t("Resbaladizo") + (rt.length() > 0 ? " · " + rt : "");
         if (!warnings.isEmpty() && warnings.get(0).km < 5) return "⚠ " + shortKind(warnings.get(0)) + " · " + Math.round(warnings.get(0).km) + " km";
         if (roadLevel == 1) return "❄ " + rt;
+        if (!wiShifts.isEmpty() && wiShifts.get(0).from.length() > 0) {
+            String f = wiShifts.get(0).from;
+            try {
+                java.util.Calendar c = java.util.Calendar.getInstance();
+                int mins = Integer.parseInt(f.substring(0, 2)) * 60 + Integer.parseInt(f.substring(3, 5));
+                int nowM = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+                if (mins - nowM <= 120 && mins - nowM > -30) return "💼 " + wiShifts.get(0).line();
+            } catch (Throwable ignored) { }
+        }
         Game g = nextGame();
         if (g != null && g.start - System.currentTimeMillis() < 18 * 3600000L && g.start > System.currentTimeMillis() - 3600000L)
             return "🎯 " + hm(g.start) + " " + g.location;
@@ -588,6 +598,7 @@ final class Hub {
     boolean nearWork(double la, double lo) {
         Nav.Place w = Nav.savedPlace(ctx, "nav_work");
         if (w != null && dist(la, lo, w.lat, w.lon) < prefs.getInt("work_radius", 300)) return true;
+        for (WiSite x : wiSites) if (!Double.isNaN(x.lat) && dist(la, lo, x.lat, x.lon) < prefs.getInt("work_radius", 300)) return true;
         try {
             JSONArray a = new JSONArray(prefs.getString("work_sites", "[]"));
             for (int i = 0; i < a.length(); i++) {
@@ -627,10 +638,14 @@ final class Hub {
     }
 
     private void remind(boolean in) {
+        if (!in && wiReady() && wiHoursToday > 0 && prefs.getBoolean("wi_skip_logged", true)) return;   // already logged in Workinfo
         pendingReminderIn = in;
-        pendingReminder = in
+        String m = in
             ? I18n.t("Llegaste al trabajo: recuerda empezar tu jornada en Workinfo.")
             : I18n.t("Saliendo del trabajo: recuerda terminar tu jornada en Workinfo.");
+        if (in && !wiShifts.isEmpty()) m += "\n\n" + I18n.t("Turno de hoy:") + " " + wiShifts.get(0).line();
+        pendingReminder = m;
+        if (wiReady()) { wiAt = 0; }   // refresh logged hours soon
         post();
     }
 
@@ -768,6 +783,190 @@ final class Hub {
     }
 
     Game nextGame() { List<Game> l = myGames(); return l.isEmpty() ? null : l.get(0); }
+
+    // ───────────────────────── Workinfo.app / Pomolle API (read-only) ─────────────────────────
+    // Company API (https://app.pomolle.fi/api/companies/v1, key from workinfo.app → Settings → API keys, sent as the
+    // Authorization header). It can read shifts, work orders, work reports and kilometre reports but has no call to
+    // create them, so NordDrive only READS: it never sends PUT/POST to Workinfo.
+
+    static final class WiShift {
+        String site = "", address = "", what = "", from = "", to = ""; double lat = Double.NaN, lon = Double.NaN; boolean order;
+        String line() { return (from.length() > 0 ? from + (to.length() > 0 ? "–" + to : "") + "  " : "") + site + (what.length() > 0 ? " · " + what : ""); }
+    }
+    static final class WiSite { String name, address; double lat = Double.NaN, lon = Double.NaN; }
+
+    volatile List<WiShift> wiShifts = new ArrayList<WiShift>();
+    volatile List<WiSite> wiSites = new ArrayList<WiSite>();
+    volatile double wiHoursToday = -1;
+    /** date (yyyy-MM-dd) → km in Workinfo for the last 7 days. */
+    volatile java.util.Map<String, Double> wiKm = new java.util.HashMap<String, Double>();
+    volatile String wiStatus = "—";
+
+    String wiBase() { String b = prefs.getString("wi_base", "https://app.pomolle.fi/api/companies/v1").trim(); while (b.endsWith("/")) b = b.substring(0, b.length() - 1); return b; }
+    boolean wiReady() { return prefs.getString("wi_key", "").length() > 0 && prefs.getInt("wi_user", 0) > 0; }
+
+    private String wiGet(String path) throws Exception {
+        return http("GET", wiBase() + path, null, "raw:" + prefs.getString("wi_key", ""), 15000);
+    }
+
+    /** Responses are arrays, sometimes wrapped in an object: take the first array. */
+    private static JSONArray arr(String js) throws Exception {
+        js = js.trim();
+        if (js.startsWith("[")) return new JSONArray(js);
+        JSONObject o = new JSONObject(js);
+        java.util.Iterator<String> it = o.keys();
+        while (it.hasNext()) { Object v = o.get(it.next()); if (v instanceof JSONArray) return (JSONArray) v; }
+        return new JSONArray();
+    }
+
+    interface Users { void got(List<String[]> users, String error); }
+
+    /** Names and ids only (the users endpoint also returns bank details: those are never kept). */
+    void wiUsers(final Users cb) {
+        bg(new Runnable() { public void run() {
+            final List<String[]> l = new ArrayList<String[]>();
+            String err = null;
+            try {
+                JSONArray a = arr(wiGet("/users"));
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject u = a.getJSONObject(i);
+                    l.add(new String[]{String.valueOf(u.optInt("id")), (u.optString("firstname") + " " + u.optString("lastname")).trim()});
+                }
+            } catch (Throwable e) { err = String.valueOf(e.getMessage()); }
+            final String fe = err;
+            ui.post(new Runnable() { public void run() { cb.got(l, fe); } });
+        }});
+    }
+
+    void wiRefresh() {
+        bg(new Runnable() { public void run() {
+            int me = prefs.getInt("wi_user", 0);
+            SimpleDateFormat d = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            long now = System.currentTimeMillis();
+            String today = d.format(new Date(now)), tomorrow = d.format(new Date(now + 86400000L)), weekAgo = d.format(new Date(now - 7 * 86400000L));
+            try {
+                List<WiShift> sh = new ArrayList<WiShift>();
+                // shifts today
+                JSONArray a = arr(wiGet("/work_shifts?start_time=" + today + "&end_time=" + tomorrow + "&user_ids[]=" + me));
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    JSONObject u = o.optJSONObject("user");
+                    if (u != null && u.optInt("id") != me) continue;
+                    String st = o.optString("start_time", "");
+                    if (st.length() >= 10 && !st.startsWith(today)) continue;
+                    WiShift w = new WiShift();
+                    w.from = clock(st); w.to = clock(o.optString("end_time", "")); w.what = o.optString("details", "");
+                    JSONObject site = o.optJSONObject("site");
+                    if (site != null) { w.site = site.optString("name"); w.address = site.optString("address"); }
+                    sh.add(w);
+                }
+                // work orders today addressed to me
+                try {
+                    JSONArray wo = arr(wiGet("/work_orders?start_time=" + today + "&end_time=" + today));
+                    for (int i = 0; i < wo.length(); i++) {
+                        JSONObject o = wo.getJSONObject(i);
+                        JSONArray uw = o.optJSONArray("user_work_orders");
+                        boolean mine = uw == null || uw.length() == 0;
+                        if (uw != null) for (int k = 0; k < uw.length(); k++) { JSONObject u = uw.getJSONObject(k).optJSONObject("user"); if (u != null && u.optInt("id") == me) mine = true; }
+                        if (!mine) continue;
+                        WiShift w = new WiShift();
+                        w.order = true;
+                        w.what = o.optString("subject", "") + ("urgent".equals(o.optString("priority")) ? " ⚠" : "");
+                        JSONObject site = o.optJSONObject("site");
+                        if (site != null) { w.site = site.optString("name"); w.address = site.optString("address"); }
+                        sh.add(w);
+                    }
+                } catch (Throwable ignored) { }
+                for (WiShift w : sh) { double[] g = geo(w.address); if (g != null) { w.lat = g[0]; w.lon = g[1]; } }
+                Collections.sort(sh, new java.util.Comparator<WiShift>() { public int compare(WiShift x, WiShift y) { return x.from.compareTo(y.from); } });
+                wiShifts = sh;
+                // sites used this week become work sites (for the arrive/leave reminders)
+                List<WiSite> sites = new ArrayList<WiSite>();
+                for (WiShift w : sh) if (!Double.isNaN(w.lat)) { WiSite x = new WiSite(); x.name = w.site; x.address = w.address; x.lat = w.lat; x.lon = w.lon; sites.add(x); }
+                // hours logged today + kilometres this week
+                double hours = 0;
+                try {
+                    JSONArray wr = arr(wiGet("/work_reports?start_time=" + today + "&end_time=" + today));
+                    for (int i = 0; i < wr.length(); i++) {
+                        JSONObject o = wr.getJSONObject(i);
+                        JSONObject u = o.optJSONObject("user");
+                        if (u != null && u.optInt("id") == me && o.optString("date", today).startsWith(today)) hours += o.optDouble("hours", 0);
+                        JSONObject site = o.optJSONObject("site");
+                        if (u != null && u.optInt("id") == me && site != null && site.optString("address").length() > 0) {
+                            double[] g = geo(site.optString("address"));
+                            if (g != null) { WiSite x = new WiSite(); x.name = site.optString("name"); x.address = site.optString("address"); x.lat = g[0]; x.lon = g[1]; sites.add(x); }
+                        }
+                    }
+                } catch (Throwable ignored) { }
+                wiHoursToday = hours;
+                java.util.Map<String, Double> km = new java.util.HashMap<String, Double>();
+                try {
+                    JSONArray ka = arr(wiGet("/kilometer_allowances?start_time=" + weekAgo + "&end_time=" + today));
+                    for (int i = 0; i < ka.length(); i++) {
+                        JSONObject o = ka.getJSONObject(i);
+                        JSONObject u = o.optJSONObject("user");
+                        if (u == null || u.optInt("id") != me) continue;
+                        String day = o.optString("date", o.optString("starting_time", ""));
+                        if (day.length() < 10) continue;
+                        day = day.substring(0, 10);
+                        Double prev = km.get(day);
+                        km.put(day, (prev != null ? prev : 0) + o.optDouble("ride", 0));
+                    }
+                } catch (Throwable ignored) { }
+                wiKm = km;
+                wiSites = sites;
+                wiStatus = I18n.t("Actualizado") + " " + hm(System.currentTimeMillis());
+            } catch (Throwable e) { wiStatus = I18n.t("Error") + ": " + e.getMessage(); }
+            post();
+        }});
+    }
+
+    /** "2023-03-01T07:00:00.000+02:00" → "07:00" (in local time when there's an offset). */
+    private static String clock(String iso) {
+        if (iso == null || iso.length() < 16) return "";
+        try {
+            String x = iso.replace("Z", "+00:00");
+            if (x.length() > 19 && (x.charAt(x.length() - 6) == '+' || x.charAt(x.length() - 6) == '-')) {
+                x = x.substring(0, x.length() - 3) + x.substring(x.length() - 2);   // +02:00 → +0200
+                String pat = x.contains(".") ? "yyyy-MM-dd'T'HH:mm:ss.SSSZ" : "yyyy-MM-dd'T'HH:mm:ssZ";
+                return hm(new SimpleDateFormat(pat, Locale.US).parse(x).getTime());
+            }
+        } catch (Throwable ignored) { }
+        return iso.substring(11, 16);
+    }
+
+    /** Address → coordinates (OpenStreetMap Nominatim), remembered so each address is looked up once. */
+    private double[] geo(String address) {
+        if (address == null || address.trim().length() < 4) return null;
+        String key = "geo:" + address.trim().toLowerCase(Locale.ROOT);
+        String c = prefs.getString(key, null);
+        if (c != null) { if (c.length() == 0) return null; String[] p = c.split(","); return new double[]{Double.parseDouble(p[0]), Double.parseDouble(p[1])}; }
+        try {
+            Thread.sleep(1100);
+            JSONArray a = new JSONArray(http("GET", "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=fi&q=" + URLEncoder.encode(address, "UTF-8"), null, null, 8000));
+            if (a.length() == 0) { prefs.edit().putString(key, "").apply(); return null; }
+            double la = a.getJSONObject(0).getDouble("lat"), lo = a.getJSONObject(0).getDouble("lon");
+            prefs.edit().putString(key, la + "," + lo).apply();
+            return new double[]{la, lo};
+        } catch (Throwable e) { return null; }
+    }
+
+    /** NordDrive work km per day for the last 7 days, next to Workinfo's km. */
+    List<String[]> kmCompare() {
+        SimpleDateFormat d = new SimpleDateFormat("yyyy-MM-dd", Locale.US), show = new SimpleDateFormat("EEE d.M.", Locale.getDefault());
+        java.util.Map<String, Double> mine = new java.util.HashMap<String, Double>();
+        for (Trip t : trips()) if (t.work) { String k = d.format(new Date(t.start)); Double p = mine.get(k); mine.put(k, (p != null ? p : 0) + t.dist / 1000); }
+        List<String[]> out = new ArrayList<String[]>();
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 7; i++) {
+            String k = d.format(new Date(now - i * 86400000L));
+            Double a = mine.get(k), b = wiKm.get(k);
+            if (a == null && b == null) continue;
+            out.add(new String[]{show.format(new Date(now - i * 86400000L)), a != null ? String.format(Locale.US, "%.1f", a) : "—", b != null ? String.format(Locale.US, "%.1f", b) : "—",
+                a != null && a > 1 && (b == null || b < a * 0.8) ? "!" : ""});
+        }
+        return out;
+    }
 
     // ───────────────────────── small helpers ─────────────────────────
 

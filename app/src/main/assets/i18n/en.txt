@@ -1821,3 +1821,17 @@ Radio AM	AM radio
 Cielo nocturno con auroras boreales verdes y violetas. Mapa panorámico a la izquierda, clima y mantenimiento debajo, y el velocímetro con tu carro a la derecha.	Night sky with green and violet northern lights. Panoramic map on the left, weather and maintenance under it, and the speedometer with your car on the right.
 Noche polar: casi negro con un brillo azul frío en el horizonte. El velocímetro y el carro van al centro como un tablero; el mapa a la izquierda y el clima a la derecha.	Polar night: almost black with a cold blue glow on the horizon. The speedometer and car sit in the middle like an instrument cluster; map on the left, weather on the right.
 Colores de otoño: hojas naranjas, rojas y doradas difuminadas sobre un fondo cálido. El reproductor arriba a lo ancho; debajo el carro, el clima y un mapa alto a la derecha.	Autumn colours: blurred orange, red and gold leaves on a warm background. The player runs across the top; below it the car, the weather and a tall map on the right.
+Conectado:	Connected:
+Se ve pero no está guardado: conéctate una vez en los ajustes de Wi-Fi	Visible but not saved: connect once in the Wi-Fi settings
+Encontrado, conectando:	Found, connecting:
+No encontrado	Not found
+No hay internet: activa «Compartir Internet» en el iPhone (Ajustes → Compartir Internet → Permitir a otros conectarse)	No internet: turn on Personal Hotspot on the iPhone (Settings → Personal Hotspot → Allow Others to Join)
+Automático (redes con «iPhone» en el nombre)	Automatic (networks with “iPhone” in the name)
+Red del hotspot	Hotspot network
+Internet del celular	Phone internet
+Conectar al hotspot del celular	Connect to the phone's hotspot
+Sin Wi-Fi, lo busca cada 40 s y se conecta en cuanto aparece	Without Wi-Fi, looks for it every 40 s and connects as soon as it appears
+Guárdala una vez en los ajustes de Wi-Fi de la pantalla	Save it once in the screen's Wi-Fi settings
+Automático (iPhone)	Automatic (iPhone)
+Avisar si el hotspot está apagado	Remind me if the hotspot is off
+Si el celular está conectado por Bluetooth pero no hay hotspot después de 2 min	If the phone is connected by Bluetooth but there's no hotspot after 2 min

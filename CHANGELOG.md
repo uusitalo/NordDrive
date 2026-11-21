@@ -1,5 +1,9 @@
 # NordDrive changelog
 
+## 1.2.1 — 2026-11-21
+- Phone hotspot watcher (Settings → Connection → Phone internet): while the screen has no Wi-Fi it scans every 40 s and connects to the phone's hotspot as soon as it shows up; also checks right when the phone connects by Bluetooth. Default network: any saved network with "iPhone" in its name, or pick one.
+- Reminder: if the phone is connected by Bluetooth but its hotspot is still missing after ~2.5 min, a message asks you to turn on Personal Hotspot (at most every 30 min; can be turned off). The Status row shows what it last saw.
+
 ## 1.2.0 — 2026-11-21
 - Three new home screen themes, each with its own layout, background, glass colours, map tint and speedometer colour (Settings → Appearance → Themes, next to Aurora, Cobalto and Faro):
   - **Revontuli**: night sky with green/violet northern lights and stars; wide panoramic map on the left, weather + maintenance side by side under it, speedometer + car on the right. Green accent.

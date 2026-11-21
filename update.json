@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "notes": "# NordDrive 1.2.0\n\n- New themes: Revontuli, Kaamos and Ruska.\n- Online updates now download NordDrive's own APK.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.2.0",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.2.0/NordDrive-1.2.0.apk"
+  "version": "1.2.1",
+  "notes": "# NordDrive 1.2.1\n\n- Phone hotspot watcher: connects to the iPhone's hotspot as soon as it appears, and reminds you if it's off.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.2.1",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.2.1/NordDrive-1.2.1.apk"
 }

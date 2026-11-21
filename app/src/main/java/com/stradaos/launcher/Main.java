@@ -311,6 +311,10 @@ public class Main extends Activity {
         } catch (Throwable ignored) { }
         // NordDrive: auto-play once per start of the app (not on every screen rebuild)
         if (nordRadio()) FytRadio.get(this).addListener(radioListener);
+        try {
+            registerReceiver(hsScanReceiver, new IntentFilter(android.net.wifi.WifiManager.SCAN_RESULTS_AVAILABLE_ACTION));
+        } catch (Throwable ignored) { }
+        h.postDelayed(hsTick, 15000);
         if (!bootAutoPlayDone) { bootAutoPlayDone = true; scheduleAutoPlay(9000, "start"); }
     }
 
@@ -359,6 +363,112 @@ public class Main extends Activity {
         trackSource();
         if (btRouted) { BtBridge.log("el sonido ya es Bluetooth"); return; }
         openBtAudioApp(false);
+    }
+
+    // ───────────────────────── NordDrive: phone hotspot ─────────────────────────
+    // While the screen has no Wi-Fi, scan every 40 s (Android 9 allows 4 scans per 2 min) and connect as soon as the
+    // phone's hotspot shows up. If the phone is connected by Bluetooth but its hotspot stays missing, remind once.
+
+    private long hsMissingSince, hsHintAt;
+    private String hsStatus = "—";
+
+    private final Runnable hsTick = new Runnable() { public void run() {
+        h.removeCallbacks(this);
+        h.postDelayed(this, 40000);
+        if (!prefs.getBoolean("hs_on", true)) { hsStatus = I18n.t("Apagado"); return; }
+        android.net.wifi.WifiManager wm = wifiMgr();
+        if (wm == null || !wm.isWifiEnabled()) { hsStatus = I18n.t("Wi-Fi apagado"); return; }
+        if (wifiState() == 2) {
+            String cur = hsCurrentSsid(wm);
+            hsStatus = I18n.t("Conectado:") + " " + (cur != null ? cur : "Wi-Fi");
+            hsMissingSince = 0;
+            return;
+        }
+        try { wm.startScan(); } catch (Throwable ignored) { }
+        h.postDelayed(new Runnable() { public void run() { hsCheck(); } }, 6000);   // in case the scan broadcast never comes
+    }};
+
+    private final BroadcastReceiver hsScanReceiver = new BroadcastReceiver() {
+        public void onReceive(Context c, Intent i) { if (wifiState() == 1) hsCheck(); }
+    };
+
+    private static String unq(String ssid) {
+        if (ssid == null) return null;
+        if (ssid.length() >= 2 && ssid.startsWith("\"") && ssid.endsWith("\"")) ssid = ssid.substring(1, ssid.length() - 1);
+        return "<unknown ssid>".equals(ssid) ? null : ssid;
+    }
+
+    private String hsCurrentSsid(android.net.wifi.WifiManager wm) {
+        try { return unq(wm.getConnectionInfo().getSSID()); } catch (Throwable e) { return null; }
+    }
+
+    /** The chosen hotspot, or "auto": any saved network with "iPhone" in its name (the iPhone's default). */
+    private boolean hsMatches(String ssid) {
+        if (ssid == null) return false;
+        String want = prefs.getString("hs_ssid", "");
+        return want.length() > 0 ? want.equals(ssid) : ssid.toLowerCase(java.util.Locale.ROOT).contains("iphone");
+    }
+
+    private long hsLastCheck;
+    private void hsCheck() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - hsLastCheck < 3000) return;
+        hsLastCheck = now;
+        if (!prefs.getBoolean("hs_on", true) || wifiState() != 1) return;
+        android.net.wifi.WifiManager wm = wifiMgr();
+        if (wm == null) return;
+        java.util.List<android.net.wifi.ScanResult> res = null;
+        java.util.List<android.net.wifi.WifiConfiguration> saved = null;
+        try { res = wm.getScanResults(); } catch (Throwable ignored) { }
+        try { saved = wm.getConfiguredNetworks(); } catch (Throwable ignored) { }
+        String seen = null;
+        if (res != null) for (android.net.wifi.ScanResult r : res) if (hsMatches(r.SSID)) { seen = r.SSID; break; }
+        if (seen != null) {
+            hsMissingSince = 0;
+            int id = -1;
+            if (saved != null) for (android.net.wifi.WifiConfiguration wc : saved) if (seen.equals(unq(wc.SSID))) { id = wc.networkId; break; }
+            if (id < 0) { hsStatus = I18n.t("Se ve pero no está guardado: conéctate una vez en los ajustes de Wi-Fi") + " (" + seen + ")"; return; }
+            try { wm.enableNetwork(id, true); wm.reconnect(); } catch (Throwable ignored) { }
+            hsStatus = I18n.t("Encontrado, conectando:") + " " + seen;
+            BtBridge.log("hotspot " + seen + " found, connecting");
+            return;
+        }
+        hsStatus = I18n.t("No encontrado");
+        // the phone is here (Bluetooth) but its hotspot isn't: remind once per 30 min after 2.5 min
+        if (btState() == 2) {
+            if (hsMissingSince == 0) hsMissingSince = now;
+            else if (now - hsMissingSince > 150000 && (hsHintAt == 0 || now - hsHintAt > 1800000)
+                    && prefs.getBoolean("hs_hint", true)) {
+                hsHintAt = now;
+                toast("No hay internet: activa «Compartir Internet» en el iPhone (Ajustes → Compartir Internet → Permitir a otros conectarse)");
+            }
+        } else hsMissingSince = 0;
+    }
+
+    private void chooseHotspot() {
+        android.net.wifi.WifiManager wm = wifiMgr();
+        final java.util.List<String> names = new java.util.ArrayList<String>();
+        try {
+            for (android.net.wifi.WifiConfiguration wc : wm.getConfiguredNetworks()) {
+                String n = unq(wc.SSID);
+                if (n != null && !names.contains(n)) names.add(n);
+            }
+        } catch (Throwable ignored) { }
+        java.util.Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
+        final String[] items = new String[names.size() + 1];
+        items[0] = I18n.t("Automático (redes con «iPhone» en el nombre)");
+        for (int i = 0; i < names.size(); i++) items[i + 1] = names.get(i);
+        String cur = prefs.getString("hs_ssid", "");
+        int sel = cur.length() == 0 ? 0 : names.indexOf(cur) + 1;
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Red del hotspot"))
+            .setSingleChoiceItems(items, Math.max(0, sel), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                d.dismiss();
+                prefs.edit().putString("hs_ssid", w == 0 ? "" : names.get(w - 1)).apply();
+                h.removeCallbacks(hsTick); h.postDelayed(hsTick, 500);
+                showSettings(settingsCat);
+            }})
+            .show();
     }
 
     // ───────────────────────── NordDrive: radio (FYT MCU tuner) ─────────────────────────
@@ -474,6 +584,8 @@ public class Main extends Activity {
             }
             BtBridge.log("celular conectado por Bluetooth");
             scheduleAutoPlay(6000, "phone connected");
+            hsMissingSince = 0;
+            h.removeCallbacks(hsTick); h.postDelayed(hsTick, 3000);   // phone is in the car: look for its hotspot now
             if (clwBt) { if (bt != null && btAutoOn()) bt.connect(); return; }
             if (!prefs.getBoolean("bt_open_connect", false)) return;
             long now = SystemClock.elapsedRealtime();
@@ -9334,6 +9446,19 @@ public class Main extends Activity {
             new Runnable() { public void run() { pickFor("aa", "Android Auto"); } });
         row(c, "App de CarPlay", "Requiere pantalla con CarPlay o un adaptador", appLabel("carplay", carPlayApp() != null ? labelOf(carPlayApp()) : "Ninguna"),
             new Runnable() { public void run() { pickFor("carplay", "CarPlay"); } });
+        LinearLayout hs = section(body, "Internet del celular");
+        toggle(hs, "Conectar al hotspot del celular", "Sin Wi-Fi, lo busca cada 40 s y se conecta en cuanto aparece",
+            prefs.getBoolean("hs_on", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("hs_on", i == 1).apply(); h.removeCallbacks(hsTick); h.postDelayed(hsTick, 500); showSettings(settingsCat);
+            }});
+        String hss = prefs.getString("hs_ssid", "");
+        row(hs, "Red del hotspot", "Guárdala una vez en los ajustes de Wi-Fi de la pantalla", hss.length() > 0 ? hss : I18n.t("Automático (iPhone)"),
+            new Runnable() { public void run() { chooseHotspot(); } });
+        toggle(hs, "Avisar si el hotspot está apagado", "Si el celular está conectado por Bluetooth pero no hay hotspot después de 2 min",
+            prefs.getBoolean("hs_hint", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("hs_hint", i == 1).apply(); showSettings(settingsCat);
+            }});
+        row(hs, "Estado", null, hsStatus, new Runnable() { public void run() { h.removeCallbacks(hsTick); h.post(hsTick); h.postDelayed(new Runnable() { public void run() { showSettings(settingsCat); } }, 7000); toast("Buscando…"); } });
         LinearLayout hl = section(body, "Ayuda");
         row(hl, "El celular dice «Ninguna aplic. funciona…»", "Cómo evitar que EasyConnection tome el USB", null,
             new Runnable() { public void run() { usbHelp(); } });

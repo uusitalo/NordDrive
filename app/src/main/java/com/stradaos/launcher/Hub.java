@@ -915,6 +915,12 @@ final class Hub {
                 } catch (Throwable ignored) { }
                 wiKm = km;
                 wiSites = sites;
+                try {
+                    JSONArray ta = arr(wiGet("/tasks"));
+                    JSONArray names = new JSONArray();
+                    for (int i = 0; i < ta.length(); i++) { String n = ta.getJSONObject(i).optString("name", ""); if (n.length() > 0) names.put(n); }
+                    if (names.length() > 0) prefs.edit().putString("wl_wi_tasks", names.toString()).apply();
+                } catch (Throwable ignored) { }
                 wiStatus = I18n.t("Actualizado") + " " + hm(System.currentTimeMillis());
             } catch (Throwable e) { wiStatus = I18n.t("Error") + ": " + e.getMessage(); }
             post();
@@ -966,6 +972,135 @@ final class Hub {
                 a != null && a > 1 && (b == null || b < a * 0.8) ? "!" : ""});
         }
         return out;
+    }
+
+    // ───────────────────────── Work panel: own task timer ─────────────────────────
+    // The Workinfo API can't switch tasks, so NordDrive times them itself; the day's log goes to Workinfo by hand
+    // (text / QR). Entries per day in prefs "wl_yyyy-MM-dd": [{task, site, start, end}].
+
+    String curTask() { return prefs.getString("wl_cur", ""); }
+    long curTaskStart() { return prefs.getLong("wl_cur_start", 0); }
+
+    /** Workinfo's tasks (when the API is connected), else your own list. */
+    List<String> taskNames() {
+        List<String> l = new ArrayList<String>();
+        try {
+            JSONArray a = new JSONArray(prefs.getString(wiReady() ? "wl_wi_tasks" : "wl_tasks", "[]"));
+            for (int i = 0; i < a.length(); i++) l.add(a.getString(i));
+            if (l.isEmpty() && wiReady()) { a = new JSONArray(prefs.getString("wl_tasks", "[]")); for (int i = 0; i < a.length(); i++) l.add(a.getString(i)); }
+        } catch (Throwable ignored) { }
+        if (l.isEmpty()) { l.add(I18n.t("Trabajo")); l.add(I18n.t("Viaje")); l.add(I18n.t("Pausa")); }
+        return l;
+    }
+
+    void addOwnTask(String n) {
+        try { JSONArray a = new JSONArray(prefs.getString("wl_tasks", "[]")); a.put(n); prefs.edit().putString("wl_tasks", a.toString()).apply(); } catch (Throwable ignored) { }
+        post();
+    }
+
+    void removeOwnTask(String n) {
+        try {
+            JSONArray a = new JSONArray(prefs.getString("wl_tasks", "[]")), b = new JSONArray();
+            for (int i = 0; i < a.length(); i++) if (!n.equals(a.getString(i))) b.put(a.getString(i));
+            prefs.edit().putString("wl_tasks", b.toString()).apply();
+        } catch (Throwable ignored) { }
+        post();
+    }
+
+    private String siteNow() {
+        if (!wiShifts.isEmpty()) return wiShifts.get(0).site;
+        Nav.Place w = Nav.savedPlace(ctx, "nav_work");
+        return w != null && w.name != null ? w.name : "";
+    }
+
+    /** Switch to task (stops the running one first). Same task again = stop. */
+    void startTask(String name) {
+        String cur = curTask();
+        stopTask();
+        if (name.equals(cur)) return;
+        prefs.edit().putString("wl_cur", name).putLong("wl_cur_start", System.currentTimeMillis()).putString("wl_cur_site", siteNow()).apply();
+        post();
+    }
+
+    void stopTask() {
+        String cur = curTask();
+        long st = curTaskStart();
+        if (cur.length() == 0 || st == 0) return;
+        long end = System.currentTimeMillis();
+        if (end - st >= 60000) {
+            String key = "wl_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(st));
+            try {
+                JSONArray a = new JSONArray(prefs.getString(key, "[]"));
+                a.put(new JSONObject().put("task", cur).put("site", prefs.getString("wl_cur_site", "")).put("start", st).put("end", end));
+                prefs.edit().putString(key, a.toString()).apply();
+            } catch (Throwable ignored) { }
+        }
+        prefs.edit().remove("wl_cur").remove("wl_cur_start").remove("wl_cur_site").apply();
+        post();
+    }
+
+    /** Log entries of a day (running task included up to now): {task, site, startMs, endMs}. */
+    List<Object[]> taskLog(long dayStart) {
+        List<Object[]> l = new ArrayList<Object[]>();
+        try {
+            JSONArray a = new JSONArray(prefs.getString("wl_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(dayStart)), "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                l.add(new Object[]{o.optString("task"), o.optString("site"), o.optLong("start"), o.optLong("end")});
+            }
+        } catch (Throwable ignored) { }
+        long st = curTaskStart();
+        if (curTask().length() > 0 && st >= dayStart && st < dayStart + 86400000L)
+            l.add(new Object[]{curTask(), prefs.getString("wl_cur_site", ""), st, System.currentTimeMillis()});
+        return l;
+    }
+
+    void deleteLogEntry(long dayStart, int idx) {
+        String key = "wl_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(dayStart));
+        try {
+            JSONArray a = new JSONArray(prefs.getString(key, "[]")), b = new JSONArray();
+            for (int i = 0; i < a.length(); i++) if (i != idx) b.put(a.get(i));
+            prefs.edit().putString(key, b.toString()).apply();
+        } catch (Throwable ignored) { }
+        post();
+    }
+
+    /** Text to type into Workinfo: entries with times, and hours per task. */
+    String taskSummary(long dayStart) {
+        List<Object[]> l = taskLog(dayStart);
+        if (l.isEmpty()) return null;
+        StringBuilder sb = new StringBuilder(I18n.t("Tareas") + " " + new SimpleDateFormat("d.M.yyyy", Locale.US).format(new Date(dayStart)) + "\n");
+        java.util.LinkedHashMap<String, Double> per = new java.util.LinkedHashMap<String, Double>();
+        double tot = 0;
+        for (Object[] e : l) {
+            double h = ((Long) e[3] - (Long) e[2]) / 3600000.0;
+            tot += h;
+            Double p = per.get((String) e[0]);
+            per.put((String) e[0], (p != null ? p : 0) + h);
+            sb.append(hm((Long) e[2])).append('–').append(hm((Long) e[3])).append("  ").append(e[0])
+              .append(((String) e[1]).length() > 0 ? " @ " + e[1] : "").append(String.format(Locale.US, "  %.2f h", h)).append('\n');
+        }
+        sb.append('\n');
+        for (java.util.Map.Entry<String, Double> x : per.entrySet()) sb.append(x.getKey()).append(String.format(Locale.US, ": %.2f h", x.getValue())).append('\n');
+        sb.append(I18n.t("Total")).append(String.format(Locale.US, ": %.2f h", tot));
+        return sb.toString();
+    }
+
+    /** Show the work panel: a task is running, a Workinfo shift is on now, or parked at a work site. */
+    boolean atWork() {
+        if (!prefs.getBoolean("wp_on", true)) return false;
+        if (curTask().length() > 0) return true;
+        if (!wiShifts.isEmpty()) {
+            WiShift w = wiShifts.get(0);
+            try {
+                java.util.Calendar c = java.util.Calendar.getInstance();
+                int nowM = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+                int f = Integer.parseInt(w.from.substring(0, 2)) * 60 + Integer.parseInt(w.from.substring(3, 5));
+                int t = w.to.length() >= 5 ? Integer.parseInt(w.to.substring(0, 2)) * 60 + Integer.parseInt(w.to.substring(3, 5)) : f + 480;
+                if (nowM >= f - 15 && nowM <= t + 15) return true;
+            } catch (Throwable ignored) { }
+        }
+        return !tripActive && !Double.isNaN(lat) && kmh < 5 && nearWork(lat, lon);
     }
 
     // ───────────────────────── small helpers ─────────────────────────

@@ -408,8 +408,130 @@ public class Main extends Activity {
 
     private final Hub.Listener hubListener = new Hub.Listener() { public void onHub() {
         updateHubChip();
+        updateWorkPanel();
         if (hasWindowFocus()) showHubReminder();
     }};
+
+    // ───── work panel (right side, while at work) ─────
+
+    private FrameLayout workPanel;
+    private LinearLayout wpTasks;
+    private TextView wpShift, wpCur, wpTime, wpTab;
+    private String wpSig = "";
+    private boolean wpHidden;   // closed by hand: stays closed until you're at work again
+    private boolean wpWasAtWork;
+
+    private final Runnable wpTick = new Runnable() { public void run() {
+        h.removeCallbacks(this);
+        updateWorkPanel();
+        h.postDelayed(this, 30000);
+    }};
+
+    private void addWorkPanel() {
+        if (workPanel != null && workPanel.getParent() instanceof ViewGroup) ((ViewGroup) workPanel.getParent()).removeView(workPanel);
+        if (wpTab != null && wpTab.getParent() instanceof ViewGroup) ((ViewGroup) wpTab.getParent()).removeView(wpTab);
+        workPanel = null; wpTab = null; wpSig = "";
+        if (root == null) return;
+        int pw = (int) (270 * s);
+        workPanel = new FrameLayout(this);
+        workPanel.setBackground(round((CARD & 0x00FFFFFF) | 0xF2000000, 18));
+        workPanel.setClickable(true);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding((int) (14 * s), (int) (12 * s), (int) (14 * s), (int) (12 * s));
+        workPanel.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView ttl = tv(I18n.t("Trabajo"), 18, TEXT, true);
+        head.addView(ttl, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView close = tv("›", 26, MUTED, true);
+        close.setPadding((int) (10 * s), 0, (int) (4 * s), 0);
+        close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wpHidden = true; updateWorkPanel(); } });
+        head.addView(close);
+        col.addView(head);
+        wpShift = tv("", 12, MUTED, false);
+        wpShift.setMaxLines(3);
+        col.addView(wpShift);
+        wpCur = tv("", 16, TEXT, true);
+        wpCur.setPadding(0, (int) (10 * s), 0, 0);
+        col.addView(wpCur);
+        wpTime = tv("", 30, RED, true);
+        col.addView(wpTime);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        wpTasks = new LinearLayout(this);
+        wpTasks.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(wpTasks);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        slp.topMargin = (int) (8 * s);
+        col.addView(sv, slp);
+        LinearLayout bot = new LinearLayout(this);
+        TextView stop = tv(I18n.t("Detener"), 14, TEXT, true);
+        stop.setGravity(Gravity.CENTER);
+        stop.setBackground(round(BTN, 14));
+        stop.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { Hub.get(Main.this).stopTask(); } });
+        bot.addView(stop, new LinearLayout.LayoutParams(0, (int) (40 * s), 1f));
+        TextView sum = tv(I18n.t("Resumen"), 14, TEXT, true);
+        sum.setGravity(Gravity.CENTER);
+        sum.setBackground(round(BTN, 14));
+        sum.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openHub(3); } });
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, (int) (40 * s), 1f);
+        blp.leftMargin = (int) (8 * s);
+        bot.addView(sum, blp);
+        LinearLayout.LayoutParams botLp = new LinearLayout.LayoutParams(-1, -2);
+        botLp.topMargin = (int) (8 * s);
+        col.addView(bot, botLp);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(pw, -1);
+        lp.gravity = Gravity.RIGHT | Gravity.TOP;
+        lp.topMargin = (int) (44 * s); lp.bottomMargin = (int) (76 * s); lp.rightMargin = (int) (8 * s);
+        root.addView(workPanel, lp);
+        // small tab to bring it back while hidden
+        wpTab = tv("💼", 20, TEXT, true);
+        wpTab.setGravity(Gravity.CENTER);
+        wpTab.setBackground(round((CARD & 0x00FFFFFF) | 0xE6000000, 14));
+        wpTab.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wpHidden = false; updateWorkPanel(); } });
+        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams((int) (44 * s), (int) (56 * s));
+        tlp.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+        root.addView(wpTab, tlp);
+        h.removeCallbacks(wpTick);
+        h.post(wpTick);
+    }
+
+    private void updateWorkPanel() {
+        if (workPanel == null) return;
+        final Hub hb = Hub.get(this);
+        boolean at = hb.atWork();
+        if (at && !wpWasAtWork) wpHidden = false;   // arrived again: show it
+        wpWasAtWork = at;
+        workPanel.setVisibility(at && !wpHidden ? View.VISIBLE : View.GONE);
+        wpTab.setVisibility(at && wpHidden ? View.VISIBLE : View.GONE);
+        if (!at) return;
+        StringBuilder sh = new StringBuilder();
+        for (int i = 0; i < hb.wiShifts.size() && i < 2; i++) sh.append(i > 0 ? "\n" : "").append(hb.wiShifts.get(i).order ? "📋 " : "💼 ").append(hb.wiShifts.get(i).line());
+        if (hb.wiHoursToday > 0) sh.append(sh.length() > 0 ? "\n" : "").append(I18n.t("Horas registradas hoy:")).append(String.format(java.util.Locale.US, " %.2f h", hb.wiHoursToday));
+        wpShift.setText(sh);
+        wpShift.setVisibility(sh.length() > 0 ? View.VISIBLE : View.GONE);
+        String cur = hb.curTask();
+        wpCur.setText(cur.length() > 0 ? cur : I18n.t("Ninguna tarea en curso"));
+        long el = cur.length() > 0 ? System.currentTimeMillis() - hb.curTaskStart() : 0;
+        wpTime.setText(cur.length() > 0 ? String.format(java.util.Locale.US, "%d:%02d", el / 3600000, (el / 60000) % 60) : "");
+        wpTime.setVisibility(cur.length() > 0 ? View.VISIBLE : View.GONE);
+        List<String> names = hb.taskNames();
+        String sig = cur + "|" + names;
+        if (sig.equals(wpSig)) return;
+        wpSig = sig;
+        wpTasks.removeAllViews();
+        for (final String n : names) {
+            TextView b = tv(n, 15, TEXT, true);
+            b.setGravity(Gravity.CENTER_VERTICAL);
+            b.setPadding((int) (14 * s), 0, (int) (10 * s), 0);
+            b.setSingleLine(true);
+            b.setBackground(round(n.equals(cur) ? RED : BTN, 14));
+            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { hb.startTask(n); } });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, (int) (46 * s));
+            lp.bottomMargin = (int) (6 * s);
+            wpTasks.addView(b, lp);
+        }
+    }
 
     /** Workinfo: arrived at / leaving work. Shown once; offers the Workinfo app and the clock-in QR code. */
     private void showHubReminder() {
@@ -1511,6 +1633,7 @@ public class Main extends Activity {
         build0(W, H);
         attachVehicle();
         addHubChip();
+        addWorkPanel();
     }
 
     private void build0(int W, int H) {

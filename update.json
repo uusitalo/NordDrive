@@ -1,6 +1,6 @@
 {
-  "version": "1.3.1",
-  "notes": "# NordDrive 1.3.1\n\n- Workinfo API (read-only): today's shifts and work orders with navigation, hours logged today, work km compared with Workinfo.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.3.1",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.3.1/NordDrive-1.3.1.apk"
+  "version": "1.4.0",
+  "notes": "# NordDrive 1.4.0\n\n- Work panel on the home screen while you're at work: shift, work orders and one-tap task switching with a timer; daily task summary for Workinfo.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.4.0",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.4.0/NordDrive-1.4.0.apk"
 }

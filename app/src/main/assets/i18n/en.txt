@@ -1951,3 +1951,21 @@ Kilómetros de trabajo: NordDrive / Workinfo	Work kilometres: NordDrive / Workin
 falta en Workinfo	missing in Workinfo
 clave no válida	invalid key
 ¿Quién eres?	Who are you?
+Viaje	Travel
+Pausa	Break
+Tareas	Tasks
+Resumen	Summary
+Ninguna tarea en curso	No task running
+Registro de tareas (panel de trabajo)	Task log (work panel)
+Hoy no hay tareas. Toca una tarea en el panel de trabajo del inicio para empezar a medirla.	No tasks today. Tap a task in the work panel on the home screen to start timing it.
+¿Borrar esta entrada?	Delete this entry?
+Resumen de hoy	Today's summary
+Resumen de ayer	Yesterday's summary
+No hay tareas ese día	No tasks that day
+Tareas: lista de Workinfo	Tasks: Workinfo's list
+Tus tareas	Your tasks
++ Tarea	+ Task
+Nombre de la tarea	Task name
+Panel de trabajo: sí	Work panel: on
+Panel de trabajo: no	Work panel: off
+El panel aparece a la derecha del inicio cuando estás estacionado en el trabajo, durante tu turno de Workinfo o mientras mides una tarea.	The panel appears on the right of the home screen when you're parked at work, during your Workinfo shift or while timing a task.

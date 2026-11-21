@@ -376,6 +376,7 @@ public class HubActivity extends Activity implements Hub.Listener {
     private void workinfo() {
         title("Workinfo");
         wiApi();
+        taskLogCard();
         LinearLayout c = card();
         line(c, I18n.t("NordDrive marca como «Trabajo» los viajes que empiezan o terminan en el trabajo, y te recuerda marcar la entrada y la salida en Workinfo.app."), 15, Main.MUTED, false);
         final boolean rem = hub.prefs.getBoolean("wi_remind", true);
@@ -473,6 +474,53 @@ public class HubActivity extends Activity implements Hub.Listener {
             for (String[] x : km) line(k, x[0] + "    " + x[1] + " km  /  " + x[2] + " km" + ("!".equals(x[3]) ? "    ⚠ " + I18n.t("falta en Workinfo") : ""), 16,
                 "!".equals(x[3]) ? 0xFFF5A524 : Main.TEXT, "!".equals(x[3]));
         }
+    }
+
+    private void taskLogCard() {
+        LinearLayout c = card();
+        line(c, I18n.t("Registro de tareas (panel de trabajo)"), 18, Main.TEXT, true);
+        final long today = Hub.dayStart(System.currentTimeMillis());
+        java.util.List<Object[]> l = hub.taskLog(today);
+        if (l.isEmpty()) line(c, I18n.t("Hoy no hay tareas. Toca una tarea en el panel de trabajo del inicio para empezar a medirla."), 14, Main.MUTED, false);
+        for (int i = 0; i < l.size(); i++) {
+            final int idx = i;
+            Object[] e = l.get(i);
+            boolean running = i == l.size() - 1 && hub.curTask().length() > 0;
+            TextView t = line(c, Hub.hm((Long) e[2]) + "–" + (running ? "…" : Hub.hm((Long) e[3])) + "   " + e[0] + (((String) e[1]).length() > 0 ? " @ " + e[1] : "")
+                + String.format(Locale.US, "   %.2f h", ((Long) e[3] - (Long) e[2]) / 3600000.0) + (running ? "" : "   ✕"), 15, running ? Main.RED : Main.TEXT, running);
+            if (!running) t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                new AlertDialog.Builder(HubActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(I18n.t("¿Borrar esta entrada?"))
+                    .setPositiveButton(I18n.t("Borrar"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { hub.deleteLogEntry(today, idx); show(); } })
+                    .setNegativeButton(I18n.t("Cancelar"), null).show();
+            }});
+        }
+        LinearLayout r = row(c);
+        for (int k = 0; k < 2; k++) {
+            final long ds = today - k * 86400000L;
+            final String txt = hub.taskSummary(ds);
+            button(r, k == 0 ? "Resumen de hoy" : "Resumen de ayer", txt != null ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+                if (txt == null) { toast("No hay tareas ese día"); return; }
+                new AlertDialog.Builder(HubActivity.this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Workinfo").setMessage(txt)
+                    .setPositiveButton(I18n.t("QR al celular"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { qr(I18n.t("Escanéalo y pégalo en Workinfo"), txt); } })
+                    .setNegativeButton("OK", null).show();
+            }});
+        }
+        LinearLayout tl = card();
+        line(tl, hub.wiReady() ? I18n.t("Tareas: lista de Workinfo") : I18n.t("Tus tareas"), 16, Main.TEXT, true);
+        for (final String n : hub.taskNames()) {
+            TextView t = line(tl, "• " + n + (hub.wiReady() ? "" : "   ✕"), 15, Main.TEXT, false);
+            if (!hub.wiReady()) t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { hub.removeOwnTask(n); show(); } });
+        }
+        if (!hub.wiReady()) {
+            LinearLayout r2 = row(tl);
+            button(r2, "+ Tarea", Main.BTN, new View.OnClickListener() { public void onClick(View v) {
+                ask("Nombre de la tarea", "Asennus", "", false, new Text() { public void got(String n) { if (n.length() > 0) hub.addOwnTask(n); show(); } });
+            }});
+        }
+        final boolean wp = hub.prefs.getBoolean("wp_on", true);
+        LinearLayout r3 = row(tl);
+        button(r3, wp ? "Panel de trabajo: sí" : "Panel de trabajo: no", wp ? Main.RED : Main.BTN, new View.OnClickListener() { public void onClick(View v) { hub.prefs.edit().putBoolean("wp_on", !wp).apply(); show(); } });
+        line(tl, I18n.t("El panel aparece a la derecha del inicio cuando estás estacionado en el trabajo, durante tu turno de Workinfo o mientras mides una tarea."), 12, Main.MUTED, false);
     }
 
     private void chooseUser() {

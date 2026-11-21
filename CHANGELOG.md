@@ -1,5 +1,13 @@
 # NordDrive changelog
 
+## 1.4.0 — 2026-11-21
+- **Work panel** on the right of the home screen, shown automatically while you're parked at a work site, during a Workinfo shift (from 15 min before to 15 min after), or while a task is being timed:
+  - today's shift / work orders and hours already logged in Workinfo;
+  - the running task with its time (h:mm), and Workinfo's task list (or your own list without the API) as buttons — tap to switch task, tap the running one to stop;
+  - "›" hides it (a 💼 tab on the right edge brings it back; it reappears the next time you arrive at work), "Summary" opens the task log.
+- **Task log** (NordDrive tools → Workinfo): today's entries with times, site and hours (tap ✕ to delete one), summaries for today/yesterday with hours per task and total, as text and QR to type into Workinfo. Own task list when the API isn't connected. Work panel on/off.
+- The Workinfo API still can't switch tasks itself, so the timing lives in NordDrive and goes to Workinfo by hand.
+
 ## 1.3.1 — 2026-11-21
 - **Workinfo API (read-only)** in NordDrive tools → Workinfo: enter the company API key (workinfo.app → Settings → API keys) and pick yourself from the user list (only names and ids are kept).
   - Today's shifts and work orders addressed to you, with the site address and a Navigate button (address looked up once via OpenStreetMap).

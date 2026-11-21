@@ -82,7 +82,7 @@ public class FaroGauge extends View {
         postInvalidateOnAnimation();
     }
 
-    private int progColor() { return light ? text : Faro.COPPER_LIGHT; }
+    private int progColor() { return light ? text : Faro.copperLight(); }
 
     @Override
     protected void onDraw(Canvas c) {
@@ -117,11 +117,11 @@ public class FaroGauge extends View {
             if (!light) {
                 // brillo: el mismo arco ancho y casi transparente
                 pGlow.setShader(null);
-                pGlow.setColor(Aurora.a(Faro.COPPER, 0.16f));
+                pGlow.setColor(Aurora.a(Faro.copper(), 0.16f));
                 pGlow.setStrokeWidth(r * 0.17f);
                 c.drawArc(rect, START, sweep, false, pGlow);
                 float f = Math.max(0.02f, sweep / 360f);
-                SweepGradient sg = new SweepGradient(cx, cy, new int[]{Faro.COPPER_DEEP, Faro.COPPER, Faro.COPPER_LIGHT, Faro.COPPER_LIGHT},
+                SweepGradient sg = new SweepGradient(cx, cy, new int[]{Faro.copperDeep(), Faro.copper(), Faro.copperLight(), Faro.copperLight()},
                     new float[]{0f, f * 0.5f, f, 1f});
                 rot.setRotate(START, cx, cy);
                 sg.setLocalMatrix(rot);
@@ -189,7 +189,7 @@ public class FaroGauge extends View {
         c.drawLine(x0, y, x1, y, pTrack);
         if (frac > 0.005f) {
             pProg.setShader(null);
-            pProg.setColor(light ? text : Faro.COPPER);
+            pProg.setColor(light ? text : Faro.copper());
             pProg.setStrokeWidth(Math.max(2f, d * 0.024f));
             c.drawLine(x0, y, x0 + lw * frac, y, pProg);
         }

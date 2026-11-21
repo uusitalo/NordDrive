@@ -40,16 +40,16 @@ final class Faro {
     static final String ID = "faro";
 
     // ── colores (oscuro / claro) ──
-    static int base(boolean l) { return l ? 0xFFECEEF1 : 0xFF0B0C0F; }
-    static int glass(boolean l) { return l ? 0xCCFFFFFF : 0x9E1A1C21; }
-    static int glassEdge(boolean l) { return l ? 0xE6FFFFFF : 0x17FFFFFF; }
-    static int pill(boolean l) { return l ? 0xD9FFFFFF : 0xE6141519; }
-    static int pillEdge(boolean l) { return l ? 0xF2FFFFFF : 0x1AFFFFFF; }
-    static int pillIcon(boolean l) { return l ? 0xFF1C1E23 : 0xFFEDEEF1; }
-    static int soft(boolean l) { return l ? 0x0F000000 : 0x14FFFFFF; }
+    static int base(boolean l) { return Nord.v() > 0 ? Nord.base(Nord.v(), l) : l ? 0xFFECEEF1 : 0xFF0B0C0F; }
+    static int glass(boolean l) { return Nord.v() > 0 ? Nord.glass(Nord.v(), l) : l ? 0xCCFFFFFF : 0x9E1A1C21; }
+    static int glassEdge(boolean l) { return Nord.v() > 0 ? Nord.glassEdge(Nord.v(), l) : l ? 0xE6FFFFFF : 0x17FFFFFF; }
+    static int pill(boolean l) { return Nord.v() > 0 ? Nord.pill(Nord.v(), l) : l ? 0xD9FFFFFF : 0xE6141519; }
+    static int pillEdge(boolean l) { return Nord.v() > 0 ? Nord.pillEdge(Nord.v(), l) : l ? 0xF2FFFFFF : 0x1AFFFFFF; }
+    static int pillIcon(boolean l) { return Nord.v() > 0 ? Nord.pillIcon(Nord.v(), l) : l ? 0xFF1C1E23 : 0xFFEDEEF1; }
+    static int soft(boolean l) { return Nord.v() > 0 ? Nord.soft(Nord.v(), l) : l ? 0x0F000000 : 0x14FFFFFF; }
     /** Recuadro de los botones de la barra y de los controles del mapa. */
-    static int tile(boolean l) { return l ? 0xFFFFFFFF : 0xFF202328; }
-    static int track(boolean l) { return l ? 0xFFD8DBE0 : 0xFF2A2D33; }
+    static int tile(boolean l) { return Nord.v() > 0 ? Nord.tile(Nord.v(), l) : l ? 0xFFFFFFFF : 0xFF202328; }
+    static int track(boolean l) { return Nord.v() > 0 ? Nord.track(Nord.v(), l) : l ? 0xFFD8DBE0 : 0xFF2A2D33; }
     /**
      * Mapa como en Cobalto: las teselas de siempre, translúcidas sobre el fondo y en el tono del tema. Nivel ya resuelto
      * (0 baja, 1 media, 2 alta; «Auto» se resuelve en Main según la pantalla). Baja es el aspecto suave que se ve bien
@@ -77,9 +77,15 @@ final class Faro {
         ColorMatrix t = new ColorMatrix();
         t.setScale(tint[0], tint[1], tint[2], 1f);
         m.postConcat(t);
+        if (Nord.v() > 0) m.postConcat(Nord.tintMatrix(Nord.v(), l));
         return new android.graphics.ColorMatrixColorFilter(m);
     }
     static final int COPPER = 0xFFE7B08A, COPPER_LIGHT = 0xFFF6E7DA, COPPER_DEEP = 0xFFC98B5E;
+    /** NordDrive: the theme's accent (Faro = copper). */
+    static int copper() { return Nord.v() > 0 ? Nord.accent(Nord.v()) : COPPER; }
+    static int copperLight() { return Nord.v() > 0 ? Nord.accentLight(Nord.v()) : COPPER_LIGHT; }
+    static int copperDeep() { return Nord.v() > 0 ? Nord.accentDeep(Nord.v()) : COPPER_DEEP; }
+    static int warm() { return Nord.v() > 0 ? Nord.beam(Nord.v()) : WARM; }
     static final int WARM = 0xFFFFF4E0, LAVENDER = 0xFFC9C4FF;
 
     /** Barra de color de un mantenimiento según lo que falta (fracción del intervalo). */
@@ -105,6 +111,7 @@ final class Faro {
      * hacia abajo a la izquierda, un reflejo de borde nítido (como un vidrio) y un brillo suave detrás del velocímetro.
      */
     static void paint(Canvas c, float w, float h, boolean light, int accent) {
+        if (Nord.v() > 0) { Nord.paint(Nord.v(), c, w, h, light); return; }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
         boolean tall = h > w * 1.05f;
         int base = base(light);
@@ -588,14 +595,14 @@ final class Faro {
                     cone.lineTo(left ? lx + in : lx + out, topY);
                     cone.lineTo(lx + half, ly);
                     cone.close();
-                    p.setShader(new LinearGradient(0, ly, 0, topY, new int[]{Aurora.a(WARM, 0.55f), Aurora.a(WARM, 0.17f), 0},
+                    p.setShader(new LinearGradient(0, ly, 0, topY, new int[]{Aurora.a(warm(), 0.55f), Aurora.a(warm(), 0.17f), 0},
                         new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP));
                     p.setMaskFilter(new BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL));
                     c.drawPath(cone, p);
                     // destello del faro
                     p.setShader(null);
                     p.setMaskFilter(new BlurMaskFilter(Math.max(1, 6 * k), BlurMaskFilter.Blur.NORMAL));
-                    p.setColor(Aurora.a(WARM, 0.85f));
+                    p.setColor(Aurora.a(warm(), 0.85f));
                     c.drawOval(new RectF(lx - 8 * k, ly - 3.5f * k, lx + 8 * k, ly + 3.5f * k), p);
                     p.setMaskFilter(null);
                     p.setColor(0xFFFFFFFF);
@@ -660,6 +667,9 @@ final class Faro {
         private final RectF r = new RectF();
         private Bitmap bg, car;
 
+        /** 0 = Faro, 1–3 = NordDrive themes (see {@link Nord}). */
+        int variant;
+
         Thumb(Context c, float s, boolean portrait, boolean light) {
             super(c);
             this.s = s;
@@ -691,6 +701,12 @@ final class Faro {
         }
 
         @Override protected void onDraw(Canvas c) {
+            int prev = Nord.override;
+            Nord.override = variant;
+            try { draw2(c); } finally { Nord.override = prev; }
+        }
+
+        private void draw2(Canvas c) {
             int w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) return;
             float u = portrait ? w : h, rad = u * 0.06f, crad = u * 0.035f;
@@ -713,7 +729,36 @@ final class Faro {
             float pillH = u * (portrait ? 0.075f : 0.10f), pillY = h - pad * 0.8f - pillH;
             float playH = u * (portrait ? 0.085f : 0.12f), playY = pillY - gap - playH;
             float dockX = pad, dockW = w - 2 * pad;
-            if (!portrait) {
+            if (!portrait && variant == 1) {
+                // Revontuli: panoramic map left, weather + maintenance under it, column right
+                float colW = w * 0.26f, cx0 = w - pad - colW, lw = cx0 - gap - pad, top = pad + u * 0.06f;
+                column(c, cx0, pad, colW, h - pad, text, muted);
+                dockX = pad; dockW = lw;
+                float stripH = (playY - gap - top) * 0.42f, stripY = playY - gap - stripH;
+                map(c, pad, top, pad + lw, stripY - gap, crad, u);
+                weather(c, pad, stripY, lw * 0.55f - gap / 2, stripH, crad, text, muted);
+                maint(c, pad + lw * 0.55f + gap / 2, stripY, lw * 0.45f - gap / 2, stripH, crad, text);
+                player(c, pad, playY, lw, playH, crad, text, muted);
+            } else if (!portrait && variant == 2) {
+                // Kaamos: cluster in the middle, map left, weather/maintenance right, player across
+                float colW = w * 0.28f, cx0 = (w - colW) / 2, top = pad + u * 0.06f, sideW = cx0 - gap - pad;
+                column(c, cx0, pad, colW, playY - gap - pad, text, muted);
+                map(c, pad, top, pad + sideW, playY - gap, crad, u);
+                float rx = cx0 + colW + gap, wh = (playY - gap - top) * 0.55f;
+                weather(c, rx, top, w - pad - rx, wh, crad, text, muted);
+                maint(c, rx, top + wh + gap, w - pad - rx, playY - gap - (top + wh + gap), crad, text);
+                player(c, pad, playY, w - 2 * pad, playH, crad, text, muted);
+            } else if (!portrait && variant == 3) {
+                // Ruska: player banner on top, then car · weather/maintenance · tall map
+                float top = pad + u * 0.06f;
+                player(c, pad, top, w - 2 * pad, playH, crad, text, muted);
+                float rowY = top + playH + gap, rowB = pillY - gap, colW = w * 0.24f, mw = w * 0.28f;
+                column(c, pad, rowY, colW, rowB - rowY, text, muted);
+                float mx = pad + colW + gap, wh = (rowB - rowY) * 0.55f;
+                weather(c, mx, rowY, mw, wh, crad, text, muted);
+                maint(c, mx, rowY + wh + gap, mw, rowB - rowY - wh - gap, crad, text);
+                map(c, mx + mw + gap, rowY, w - pad, rowB, crad, u);
+            } else if (!portrait) {
                 float colW = w * 0.29f, rx = pad + colW + gap, rw = w - pad - rx, mw = (rw - gap) * 0.52f, top = pad + u * 0.06f;
                 column(c, pad, pad, colW, h - pad, text, muted);
                 dockX = rx; dockW = w - pad - rx;
@@ -759,14 +804,14 @@ final class Faro {
             r.set(cx - gr, gy - gr, cx + gr, gy + gr);
             c.drawArc(r, 135, 270, false, p);
             p.setStrokeWidth(Math.max(1.5f, gr * 0.13f));
-            p.setColor(light ? text : COPPER);
+            p.setColor(light ? text : copper());
             c.drawArc(r, 135, 70, false, p);
             p.setStrokeCap(Paint.Cap.BUTT);
             rr(c, cx - gr * 0.35f, gy - gr * 0.22f, cx + gr * 0.35f, gy + gr * 0.18f, gr * 0.08f, Aurora.a(text, 0.9f));
             float ct = gy + gr * 1.25f, ch = y + hh - ct;
             if (!light) {
                 p.setStyle(Paint.Style.FILL);
-                p.setShader(new LinearGradient(0, ct + ch * 0.1f, 0, gy, Aurora.a(WARM, 0.35f), 0, Shader.TileMode.CLAMP));
+                p.setShader(new LinearGradient(0, ct + ch * 0.1f, 0, gy, Aurora.a(warm(), 0.35f), 0, Shader.TileMode.CLAMP));
                 Path cone = new Path();
                 cone.moveTo(cx - w * 0.10f, ct + ch * 0.1f);
                 cone.lineTo(cx - w * 0.38f, gy);

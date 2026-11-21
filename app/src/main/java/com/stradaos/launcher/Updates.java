@@ -152,7 +152,7 @@ public class Updates {
     /** Página y APK de la versión, siempre en github.com/lordnordic-debug/StradaOS. */
     static void links(Release r) {
         r.pageUrl = REPO_URL + "/releases/tag/v" + r.version;
-        r.apkUrl = APK_PREFIX + r.version + "/StradaOS-" + r.version + ".apk";
+        r.apkUrl = APK_PREFIX + r.version + "/NordDrive-" + r.version + ".apk";
     }
 
     static boolean trustedDonate(String u) {

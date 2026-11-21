@@ -4485,6 +4485,8 @@ public class Main extends Activity {
 
     private float faroColX, faroColY, faroColW, faroColH, faroRX, faroRW, faroWxY, faroWxH, faroMtY, faroMtH,
         faroPlX, faroPlY, faroPlW, faroPlH, faroTopX;
+    /** NordDrive layouts: maintenance card, top bar and dock can sit apart from Faro's places (-1 = Faro's). */
+    private float faroMtX, faroMtW, faroTopW = -1, faroDkX, faroDkW;
     private FaroGauge faroGauge;
     private Faro.Timeline faroBar;
     private Faro.Icon faroWxIc;
@@ -4531,6 +4533,8 @@ public class Main extends Activity {
         }
         faroMtY = wx ? faroWxY + faroWxH + 10 : faroWxY;
         faroMtH = (vertical ? faroColY + faroColH : mapY + mapH) - faroMtY;
+        faroMtX = faroRX; faroMtW = faroRW; faroTopW = -1; faroDkX = faroPlX; faroDkW = faroPlW;
+        if (!vertical && Nord.v() > 0) nordMetrics(W0, top, topH, bottom, wx);
         cardH = mapH; rowY = mapY; insL = insR = 0;
         carX = audX = 16; audW = 248;
     }
@@ -4549,7 +4553,7 @@ public class Main extends Activity {
         buildFaroColumn();
         if (faroWxH > 0) buildFaroWeather(faroRX, faroWxY, faroRW, faroWxH);
         else { faroWxIc = null; panelWx = null; }
-        buildFaroMaint(faroRX, faroMtY, faroRW, faroMtH);
+        buildFaroMaint(faroMtX, faroMtY, faroMtW, faroMtH);
         if (showPlayer) buildFaroPlayer(faroPlX, faroPlY, faroPlW, faroPlH);
         else { trackTv = null; artistTv = null; sourceTv = null; timePosTv = null; playerArt = null; playIc = null; }
         if (!noDock) buildFaroDock();
@@ -4585,7 +4589,7 @@ public class Main extends Activity {
 
     /** Barra de estado: hora y fecha a la izquierda; Wi-Fi, Bluetooth (y Apps sin barra) y Ajustes a la derecha. */
     private void buildFaroTop() {
-        float W0 = premW(), x = faroTopX, w = W0 - 12 - x;
+        float W0 = premW(), x = faroTopX, w = faroTopW > 0 ? faroTopW : W0 - 12 - x;
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         greetTv = tv("", 13, MUTED, false);   // no se muestra (el reloj lo actualiza)
@@ -4635,6 +4639,48 @@ public class Main extends Activity {
     }
 
     /** Columna izquierda: velocímetro arriba, nombre del vehículo con el GPS y el carro visto desde arriba. */
+    /** NordDrive themes (landscape): their own arrangement of Faro's cards. See {@link Nord}. */
+    private void nordMetrics(float W0, float top, float topH, float bottom, boolean wx) {
+        int v = Nord.v();
+        float plH = showPlayer ? 74 : 0;
+        if (v == 1) {
+            // Revontuli: panoramic map left, weather + maintenance side by side under it, column right
+            faroColW = 270 + Math.min(48, ex / 8f); faroColX = W0 - 12 - faroColW; faroColY = top; faroColH = boardH - top;
+            float lx = 12, lw = faroColX - 12 - lx;
+            faroTopX = lx; faroTopW = lw;
+            faroPlX = lx; faroPlW = lw; faroPlH = plH; faroPlY = bottom - plH;
+            faroDkX = lx; faroDkW = lw;
+            float above = faroPlY - (showPlayer ? 10 : 0), stripH = 164, stripY = above - stripH;
+            mapX = lx; mapY = top + topH + 4; mapW = lw; mapH = Math.max(120, stripY - 10 - mapY);
+            float ww = wx ? lw * 0.55f - 5 : 0;
+            faroRX = lx; faroRW = ww; faroWxY = stripY; faroWxH = wx ? stripH : 0;
+            faroMtX = wx ? lx + ww + 10 : lx; faroMtW = wx ? lw - ww - 10 : lw; faroMtY = stripY; faroMtH = stripH;
+        } else if (v == 2) {
+            // Kaamos: instrument cluster in the middle, map left, weather + maintenance right, player across
+            faroPlX = 12; faroPlW = W0 - 24; faroPlH = plH; faroPlY = bottom - plH;
+            faroDkX = faroPlX; faroDkW = faroPlW;
+            float above = faroPlY - (showPlayer ? 10 : 0);
+            faroColW = 300 + Math.min(60, ex / 6f); faroColX = (W0 - faroColW) / 2; faroColY = top; faroColH = above - top;
+            float sideW = faroColX - 12 - 12;
+            faroTopX = 12; faroTopW = sideW;
+            mapX = 12; mapY = top + topH + 4; mapW = sideW; mapH = Math.max(120, above - mapY);
+            faroRX = faroColX + faroColW + 12; faroRW = W0 - 12 - faroRX;
+            faroWxY = mapY; faroWxH = wx ? Math.round(mapH * 0.54f) : 0;
+            faroMtX = faroRX; faroMtW = faroRW; faroMtY = wx ? faroWxY + faroWxH + 10 : faroWxY; faroMtH = mapY + mapH - faroMtY;
+        } else {
+            // Ruska: player banner on top; below it the car column, weather + maintenance, and a tall map on the right
+            faroTopX = 12; faroTopW = W0 - 24;
+            faroPlX = 12; faroPlW = W0 - 24; faroPlH = plH; faroPlY = top + topH + 4;
+            faroDkX = 12; faroDkW = W0 - 24;
+            float rowY = showPlayer ? faroPlY + plH + 10 : top + topH + 4;
+            faroColX = 12; faroColW = 250 + Math.min(40, ex / 8f); faroColY = rowY; faroColH = bottom - rowY;
+            faroRX = faroColX + faroColW + 12; faroRW = 300 + Math.min(40, ex / 8f);
+            faroWxY = rowY; faroWxH = wx ? Math.round((bottom - rowY) * 0.55f) : 0;
+            faroMtX = faroRX; faroMtW = faroRW; faroMtY = wx ? faroWxY + faroWxH + 10 : faroWxY; faroMtH = bottom - faroMtY;
+            mapX = faroRX + faroRW + 12; mapY = rowY; mapW = W0 - 12 - mapX; mapH = Math.max(120, bottom - rowY);
+        }
+    }
+
     private void buildFaroColumn() {
         float x = faroColX, y = faroColY, w = faroColW, hh = faroColH;
         float D = carSpeed ? Math.min(w - 36, vertical ? hh * 0.36f : (boardH - 16) * 0.33f) : 0;
@@ -4963,7 +5009,7 @@ public class Main extends Activity {
         float ik = isz == 0 ? 0.86f : isz == 2 ? 1.12f : 1f;
         float pillH = premPillH;
         // centrada en el reproductor y sin pasarse de sus bordes: crece desde el centro hacia los lados
-        float areaX = faroPlX, areaW = faroPlW;
+        float areaX = faroDkX, areaW = faroDkW;
         float itemW = Math.min(vertical ? 66 : 62, (areaW - 16) / n), pillW = itemW * n + 16;
         float px = areaX + (areaW - pillW) / 2, py = dockTop;
         View bg = new View(this);
@@ -5533,7 +5579,7 @@ public class Main extends Activity {
             View th;
             boolean sel = inUse && (i == 1) == LIGHT;
             if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
-            else if (Faro.ID.equals(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
+            else if (Faro.ID.equals(id) || Nord.is(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, i == 1); t.variant = Nord.of(id); t.selected = sel; th = t; }
             else { Aurora.Thumb t = new Aurora.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
             col.addView(th, new LinearLayout.LayoutParams(-1, -2));
             TextView cap = tv(i == 0 ? "Oscuro" : "Claro", 11, MUTED, false);

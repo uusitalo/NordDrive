@@ -1,5 +1,13 @@
 # NordDrive changelog
 
+## 1.2.0 — 2026-11-21
+- Three new home screen themes, each with its own layout, background, glass colours, map tint and speedometer colour (Settings → Appearance → Themes, next to Aurora, Cobalto and Faro):
+  - **Revontuli**: night sky with green/violet northern lights and stars; wide panoramic map on the left, weather + maintenance side by side under it, speedometer + car on the right. Green accent.
+  - **Kaamos**: polar night, near-black with a cold blue horizon; speedometer + car in the middle like an instrument cluster, map left, weather + maintenance right, player across the bottom. Ice-blue accent, almost monochrome map.
+  - **Ruska**: autumn leaves in orange, red and gold on warm dark brown; player as a banner across the top, then car, weather + maintenance and a tall map on the right. Orange accent, warm map.
+  - In portrait they use Faro's portrait layout with their own colours.
+- Online updates: the updater now downloads `NordDrive-x.y.z.apk` from the uusitalo/NordDrive releases (it was still looking for a StradaOS file name). `update.json` points at NordDrive.
+
 ## 1.1.0 — 2026-11-21
 - NordDrive radio for FYT head units (MCU tuner, e.g. Ainavi H6 / ST TDA7708): full-screen page with big station name + frequency, RDS radio text, stereo/TP/TA flags, a drag-to-tune dial (tap a side = one step), seek and step, FM/AM, Stereo/Local/AF/TA switches, 12 named favourites (tap = tune, hold = save/delete), and the head unit's station list filled by "Search stations".
 - Talks to the tuner through FYT's com.syu.ms service (radio module 1). Learns on first tune whether this unit wants direct-MCU or band-limit frequency commands and remembers it. Protocol credit: FYT launcher's FinalRadio constants and github.com/nikhil914/CarRadio's protocol notes.

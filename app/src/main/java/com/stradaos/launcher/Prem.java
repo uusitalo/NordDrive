@@ -10,10 +10,10 @@ import android.graphics.Canvas;
 final class Prem {
     private Prem() { }
 
-    static final String[] IDS = {Aurora.ID, Cobalto.ID, Faro.ID};
+    static final String[] IDS = {Aurora.ID, Cobalto.ID, Faro.ID, Nord.REV, Nord.KAAMOS, Nord.RUSKA};
     static String style = Aurora.ID;
 
-    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id); }
+    static boolean known(String id) { return Aurora.ID.equals(id) || Cobalto.ID.equals(id) || Faro.ID.equals(id) || Nord.is(id); }
 
     /** Temas premium que se regalan a todos (lanzamiento de la 2.24). Los que vengan después se desbloquean con una donación (Fase 3). */
     static boolean free(String id) { return known(id); }   // NordDrive: all themes unlocked
@@ -27,12 +27,13 @@ final class Prem {
     static boolean forceBundle;
     static boolean bundle() { return forceBundle || paidCount() >= 2; }
     static boolean cob() { return Cobalto.ID.equals(style); }
-    static boolean faro() { return Faro.ID.equals(style); }
+    static boolean faro() { return Faro.ID.equals(style) || Nord.is(style); }   // NordDrive themes are Faro-family
     /** Solo Aurora tiene «Solo mapa» (Cobalto y Faro son fijos). */
     static boolean mapOnlyOk() { return Aurora.ID.equals(style); }
 
-    static String name(String id) { return Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : "Aurora"; }
+    static String name(String id) { if (Nord.is(id)) return Nord.name(id); return Cobalto.ID.equals(id) ? "Cobalto" : Faro.ID.equals(id) ? "Faro" : "Aurora"; }
     static String desc(String id) {
+        if (Nord.is(id)) return Nord.desc(id);
         if (Faro.ID.equals(id))
             return "Fondo carbón (o perla en claro) con un haz de luz diagonal. A la izquierda, el velocímetro y un carro visto desde arriba que enciende los faros de noche; en el centro, el mapa integrado al fondo; a la derecha, el clima por horas y tus próximos mantenimientos, con el reproductor y la barra de apps debajo.";
         return Cobalto.ID.equals(id)

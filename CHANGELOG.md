@@ -1,5 +1,8 @@
 # NordDrive changelog
 
+## 1.5.3 — 2026-11-21
+- **Radio on non-FYT units** (Qualcomm MSM8953 / com.spd.radio and similar): since these stacks have no tuner API, NordDrive now controls the factory radio through its Android **media session** instead. The radio screen shows the current station, with Open factory radio, play/pause and next/previous (seek). Direct frequency tuning and presets stay in the factory app (not exposed by these units). FYT units keep the full NordDrive radio. Needs "Music from any app" (notification access) enabled.
+
 ## 1.5.2 — 2026-11-21
 - **Airsoft is now the main tab** in NordDrive tools, and the tools open to it by default. Tab order is now Airsoft, Workinfo, Trips, Parking, Road, Home Assistant, Ecofleet — your things first. The home-screen chip opens Airsoft when there's a game and no road warning.
 - **Radio diagnostics platform scan** now also lists active **media sessions** (package + current title), **media-browser services**, and radio launch intents, and puts them above the properties. On non-FYT units (like this Qualcomm MSM8953 Ainavi) the tuner is driven through the media system, so this identifies the exact app and interface to control.

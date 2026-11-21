@@ -42,6 +42,11 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
     private LinearLayout favRow, listRow;
     private TextView[] toggles = new TextView[4];
     private String lastFavSig = "", lastListSig = "";
+    // Stock (non-FYT) mode: control the factory radio app through its media session
+    private boolean stockMode;
+    private android.media.session.MediaController stockCtl;
+    private TextView stockStation, stockState;
+    private final android.os.Handler sh = new android.os.Handler();
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -52,8 +57,18 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
         if (getIntent().getBooleanExtra("play", true) && !r.playing()) r.on();
     }
 
-    @Override protected void onResume() { super.onResume(); r.addListener(this); onRadio(); }
-    @Override protected void onPause() { r.removeListener(this); super.onPause(); }
+    @Override protected void onResume() {
+        super.onResume();
+        r.addListener(this);
+        if (stockMode) { sh.post(stockTick); } else onRadio();
+    }
+    @Override protected void onPause() { r.removeListener(this); sh.removeCallbacks(stockTick); super.onPause(); }
+
+    private final Runnable stockTick = new Runnable() { public void run() {
+        sh.removeCallbacks(this);
+        refreshStock();
+        sh.postDelayed(this, 1500);
+    }};
     @Override public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); build(); onRadio(); }
 
     private int px(float v) { return Math.round(v * u); }
@@ -109,6 +124,8 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
         frame.removeAllViews();
         frame.setBackgroundColor(Main.BG);
         lastFavSig = lastListSig = "";
+        stockMode = !FytRadio.available(this) && StockRadio.available(this);
+        if (stockMode) { buildStock(); return; }
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -236,6 +253,7 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
     }
 
     @Override public void onRadio() {
+        if (stockMode) return;
         if (freqTv == null) return;
         r.learnName();
         boolean on = r.playing();
@@ -342,6 +360,81 @@ public class RadioActivity extends Activity implements FytRadio.Listener {
             lp.rightMargin = px(8);
             listRow.addView(c, lp);
         }
+    }
+
+    private void buildStock() {
+        String pkg = StockRadio.installedPackage(this);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(px(24), px(16), px(24), px(16));
+        frame.addView(col, new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        col.addView(top, new LinearLayout.LayoutParams(-1, px(56)));
+        top.addView(iconBtn("arrow_back", 48, Main.BTN, new View.OnClickListener() { public void onClick(View v) { finish(); } }),
+            new LinearLayout.LayoutParams(px(48), px(48)));
+        TextView title = tv(I18n.t("Radio"), 24, Main.TEXT, true);
+        title.setPadding(px(14), 0, 0, 0);
+        top.addView(title);
+
+        LinearLayout mid = new LinearLayout(this);
+        mid.setOrientation(LinearLayout.VERTICAL);
+        mid.setGravity(Gravity.CENTER);
+        col.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1f));
+        stockStation = tv(I18n.t("Radio de fábrica"), 40, Main.TEXT, true);
+        stockStation.setGravity(Gravity.CENTER);
+        mid.addView(stockStation);
+        stockState = tv("", 18, Main.MUTED, false);
+        stockState.setGravity(Gravity.CENTER);
+        stockState.setPadding(0, px(8), 0, 0);
+        mid.addView(stockState);
+
+        LinearLayout tr = new LinearLayout(this);
+        tr.setGravity(Gravity.CENTER);
+        tr.setPadding(0, px(10), 0, px(10));
+        col.addView(tr);
+        addT(tr, iconBtn("skip_previous", 66, Main.BTN, new View.OnClickListener() { public void onClick(View v) { withCtl(true, 0); } }), 66);
+        ImageView pp = iconBtn("pause", 76, Main.RED, new View.OnClickListener() { public void onClick(View v) { withCtl(false, 1); } });
+        addT(tr, pp, 76);
+        addT(tr, iconBtn("skip_next", 66, Main.BTN, new View.OnClickListener() { public void onClick(View v) { withCtl(true, 2); } }), 66);
+
+        TextView open = tv(I18n.t("Abrir la radio de fábrica"), 18, Main.TEXT, true);
+        open.setGravity(Gravity.CENTER);
+        open.setBackground(round(Main.BTN, 22));
+        open.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { StockRadio.openApp(RadioActivity.this); sh.postDelayed(stockTick, 1500); } });
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-1, px(54));
+        olp.topMargin = px(6);
+        col.addView(open, olp);
+
+        TextView note = tv(I18n.t("Esta pantalla no permite sintonizar desde otra app. NordDrive puede encender la radio, pasar de emisora y mostrar la actual; la sintonía fina y las memorias se hacen en la app de fábrica.") + "  (" + (pkg != null ? pkg : "stock") + ")", 13, Main.MUTED, false);
+        note.setPadding(px(2), px(10), px(2), 0);
+        col.addView(note);
+        refreshStock();
+    }
+
+    /** which: 0 prev, 1 play/pause, 2 next. open the app first if there's no session yet. */
+    private void withCtl(boolean seek, int which) {
+        android.media.session.MediaController m = stockCtl != null ? stockCtl : StockRadio.controller(this);
+        if (m == null) { StockRadio.openApp(this); sh.postDelayed(stockTick, 1500); return; }
+        stockCtl = m;
+        if (which == 0) StockRadio.prev(m);
+        else if (which == 2) StockRadio.next(m);
+        else if (StockRadio.playing(m)) StockRadio.pause(m); else StockRadio.play(m);
+        sh.postDelayed(stockTick, 400);
+    }
+
+    private void refreshStock() {
+        if (stockStation == null) return;
+        stockCtl = StockRadio.controller(this);
+        if (stockCtl == null) {
+            stockStation.setText(I18n.t("Radio de fábrica"));
+            stockState.setText(I18n.t("Toca «Abrir la radio de fábrica» para empezar"));
+            return;
+        }
+        String st = StockRadio.station(stockCtl);
+        stockStation.setText(st.length() > 0 ? st : I18n.t("Radio de fábrica"));
+        stockState.setText(I18n.t(StockRadio.playing(stockCtl) ? "Sonando" : "En pausa"));
     }
 
     private void showDiag() {

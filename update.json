@@ -1,6 +1,6 @@
 {
-  "version": "1.5.2",
-  "notes": "# NordDrive 1.5.2\n\n- NordDrive tools open to Airsoft first; tabs reordered around your things.\n- Radio diagnostics scan now lists media sessions and media-browser services (to add radio on non-FYT units like Qualcomm MSM8953).\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.5.2",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.5.2/NordDrive-1.5.2.apk"
+  "version": "1.5.3",
+  "notes": "# NordDrive 1.5.3\n\n- Radio on non-FYT units (Qualcomm com.spd.radio etc.): controls the factory radio through its media session — on/off, next/previous station, and current station display.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.5.3",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.5.3/NordDrive-1.5.3.apk"
 }

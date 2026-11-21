@@ -1988,3 +1988,9 @@ Sin marcar	Unmarked
 Trabajo-matka	Commute
 marcados	marked
 (sincroniza para ver un viaje)	(sync to see a trip)
+Radio de fábrica	Factory radio
+Abrir la radio de fábrica	Open the factory radio
+Toca «Abrir la radio de fábrica» para empezar	Tap “Open the factory radio” to start
+Sonando	Playing
+En pausa	Paused
+Esta pantalla no permite sintonizar desde otra app. NordDrive puede encender la radio, pasar de emisora y mostrar la actual; la sintonía fina y las memorias se hacen en la app de fábrica.	This screen can't tune from another app. NordDrive can turn the radio on, change station and show the current one; fine tuning and presets are done in the factory app.

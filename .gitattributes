@@ -1,0 +1,2 @@
+# NordDrive sync: translation files are line lists, so both sides' new lines are kept.
+app/src/main/assets/i18n/*.txt merge=union

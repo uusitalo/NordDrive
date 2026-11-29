@@ -12,6 +12,13 @@ on:
   push:
     tags: [ 'v*' ]
   workflow_dispatch:
+  # Also called by norddrive-upstream-sync.yml right after an automatic StradaOS merge.
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -21,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

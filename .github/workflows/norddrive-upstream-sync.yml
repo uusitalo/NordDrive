@@ -1,0 +1,91 @@
+name: NordDrive ← StradaOS sync
+
+# Every Monday (or by hand): if StradaOS has a new release, merge it into NordDrive, check that it
+# builds, bump the NordDrive version and publish a signed release, which the stereo's online
+# update check then offers. If the merge touches something NordDrive changed itself, nothing is
+# pushed and an issue "StradaOS x.y.z needs a manual merge" is opened instead.
+on:
+  schedule:
+    - cron: '23 3 * * 1'   # Mondays 03:23 UTC (05:23 in Finland)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: norddrive-upstream-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.sync.outputs.status }}
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge newest StradaOS release
+        id: sync
+        run: |
+          git config user.name "NordDrive sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/norddrive-sync.sh
+      - uses: actions/setup-java@v4
+        if: steps.sync.outputs.status == 'merged'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.sync.outputs.status == 'merged'
+      - name: Check that it builds
+        if: steps.sync.outputs.status == 'merged'
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Push to main
+        id: push
+        if: steps.sync.outputs.status == 'merged'
+        run: |
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### StradaOS ${{ steps.sync.outputs.upstream }} → ${{ steps.sync.outputs.status }}"
+            [ -n "${{ steps.sync.outputs.version }}" ] && echo "NordDrive ${{ steps.sync.outputs.version }}"
+            if [ -s brand-check.txt ]; then
+              echo; echo "New English texts that still say StradaOS:"; echo '```'; cat brand-check.txt; echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ask for a manual merge
+        if: steps.sync.outputs.status == 'conflict' || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          UPV="${{ steps.sync.outputs.upstream }}"
+          if [ "${{ steps.sync.outputs.status }}" = "conflict" ]; then
+            TITLE="StradaOS $UPV needs a manual merge"
+            BODY="The automatic sync stopped because StradaOS $UPV changes files NordDrive also changed. Nothing was pushed; NordDrive stays on its current version.
+
+          Files to merge by hand:
+          $(sed 's/^/- /' conflicts.txt)
+
+          Upstream release: https://github.com/lordnordic-debug/StradaOS/releases/tag/v$UPV"
+          else
+            TITLE="NordDrive sync with StradaOS $UPV failed"
+            BODY="The automatic sync failed (most likely the merged code did not build). Nothing was pushed. Run log: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
+          if gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "Issue already open: $TITLE"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.status == 'merged'
+    uses: ./.github/workflows/norddrive-release.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}
+    secrets: inherit

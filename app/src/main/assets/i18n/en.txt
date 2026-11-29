@@ -1794,11 +1794,185 @@ Aplicar ahora	Apply now
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	Unlocks with a 5 USD donation, or 8 USD for two themes. Every NordDrive feature stays free.
 Usar la velocidad del escáner	Use the scanner's speed
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	With the scanner connected, the home screen shows the car's speed instead of GPS speed: more accurate, no lag
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000). Cable USB: conéctalo a la pantalla y acepta el permiso que pide Android.\n3. Elígelo arriba en «Escáner».	1. Plug the ELM327 scanner into the OBD port (under the steering wheel) and turn the ignition on.\n2. Bluetooth: pair it with PIN 1234 or 0000. Wi-Fi: connect the head unit to the scanner's network and enter its IP and port (almost always 192.168.0.10:35000). USB cable: plug it into the screen and accept the permission Android asks for.\n3. Choose it above in “Scanner”.
+Escáner por cable USB	USB cable scanner
+Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)	ELM327 USB cable (CH340, FTDI, PL2303 or CP2102 chips)
+Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar	Paired Bluetooth, Wi-Fi (IP and port), USB cable or a simulated car for testing
+No veo ningún escáner USB conectado. Conecta el cable ELM327 USB a la pantalla (si hace falta, con un adaptador OTG), enchúfalo en el conector OBD con el contacto puesto y vuelve a intentar. Sirven los cables con chip CH340, FTDI, PL2303 o CP2102.	I can't see any USB scanner connected. Plug the ELM327 USB cable into the screen (with an OTG adapter if needed), plug it into the OBD port with the ignition on and try again. Cables with a CH340, FTDI, PL2303 or CP2102 chip work.
+No veo el cable USB del escáner: revisa que esté conectado	I can't see the scanner's USB cable: check that it's plugged in
+Falta el permiso para usar el cable USB: acéptalo en la pantalla	Permission to use the USB cable is missing: accept it on the screen
+El cable USB no responde como un escáner ELM327	The USB cable doesn't respond like an ELM327 scanner
+Este cable USB no parece un escáner	This USB cable doesn't look like a scanner
+Android no dejó abrir el cable USB	Android didn't allow opening the USB cable
+Este equipo no tiene USB para accesorios	This device has no USB for accessories
+No se pudo preparar el cable USB	Couldn't set up the USB cable
+El cable USB no tiene canal de datos	The USB cable has no data channel
+Otra app está usando el cable USB	Another app is using the USB cable
+El cable USB no aceptó la velocidad	The USB cable didn't accept the speed
+Se desconectó el cable USB	The USB cable was disconnected
+Apps de Android Auto / CarPlay con notificación: {} · multimedia: {}	Android Auto / CarPlay apps with a notification: {} · media: {}
+▶ sin nada sonando abre tu app de música: {}	▶ with nothing playing opens your music app: {}
+no (Android Auto / CarPlay conectado)	no (Android Auto / CarPlay connected)
+Música de cualquier app (Android 5+): {}	Music from any app (Android 5+): {}
+no aplica en este Android	not available on this Android
+acceso a notificaciones {} · lector conectado {}	notification access {} · reader connected {}
+SÍ	YES
+NO	NO
+Sonido de música en el sistema: {}	Music audio in the system: {}
+Sesiones multimedia: {}	Media sessions: {}
+ninguna (ninguna app publica lo que suena)	none (no app publishes what's playing)
+el lector no arrancó	the reader didn't start
+sin acceso ({})	no access ({})
+Pantalla HCN (servicio sourceinfo): {}	HCN screen (sourceinfo service): {}
+no aplica (esta pantalla no es HCN)	not applicable (this screen isn't HCN)
+no se probó	not tested
+conectado, se consulta cada 2 s (sin avisos)	connected, polled every 2 s (no events)
+conectado, con avisos del servicio	connected, with service events
+Bluetooth del sistema (AVRCP): {}	System Bluetooth (AVRCP): {}
+ningún aviso	no events
+{} avisos, el último hace {} s: {}	{} events, the last one {} s ago: {}
+Tráfico en vivo: {}	Live traffic: {}
+activo	active
+inactivo	inactive
+fuente del equipo: {}	unit source: {}
+última lectura: {}	last reading: {}
+avisos recibidos: {}	events received: {}
+etiquetas del archivo: {}	file tags: {}
+{} s, hace {} s	{} s, {} s ago
+simulado (gancho de prueba)	simulated (test hook)
+leída: «{}» — {} · {}/{} s · {}	read: «{}» — {} · {}/{} s · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} s
+sonando	playing
+en pausa	paused
+estado ?	state ?
+Gris magnético	Magnetic gray
+Blanco perla	Pearl white
+Negro profundo	Deep black
+Gris platino	Platinum gray
+Grafito	Graphite
+Rojo carrera	Racing red
+Azul ártico	Arctic blue
+Beige moderno	Modern beige
+Próximo mantenimiento	Next service
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Carbono theme car, seen from above. You can also change it with a long press on the car.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Clean cards on a textured carbon background with a soft light from below (or pearl gray in light mode). Your vehicle up large with the speedometer and the two nearest services, the map with the player and weather floating on top, and a pill-shaped app bar.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	RPM next to the speedometer
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	A small tachometer beside it, with the RPM from the OBD scanner (only while it's connected)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Odometer
+Kilometraje del auto (escáner OBD)	Car mileage (OBD scanner)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	The car's odometer is {} and the oil change is due (every {}).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	In the center card
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Map and video: swipe the card to go from the map to the videos on the memory and USB drives
+Mapa y video	Map and video
+Carpeta de videos	Video folder
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Tap to choose. If you don't choose one, it searches the whole memory and the USB drives
+Todas	All
+Video en movimiento	Video while moving
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Above 5 km/h. The law forbids watching video while driving
+Tapar siempre	Always cover
+Sin permiso de almacenamiento no se pueden buscar videos	Without storage permission videos can't be searched
+Buscando videos…	Searching for videos…
+videos	videos
+No se puede reproducir aquí	Can't play here
+ábrelo en pantalla completa	open it in full screen
+Buscando videos en la memoria y las USB…	Searching for videos in the memory and USB drives…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	No videos. Copy videos (MP4 or MKV) to the memory or a USB drive, or choose the folder in Settings → Map & weather.
+Ver en pantalla completa	Watch in full screen
+No hay una app de video para la pantalla completa	No video app for full screen
+¿Quieres seguir viendo el video?	Do you want to keep watching the video?
+Imagen en pausa mientras manejas · el audio sigue	Picture paused while driving · audio keeps playing
+Solo se muestra con el carro detenido	Only shown when the car is stopped
+Sin GPS ni escáner no se sabe si el carro va andando	Without GPS or scanner, it's unknown whether the car is moving
+Elegir video	Choose video
+Cuidado al manejar	Careful while driving
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Keep your eyes on the road. Watching video while driving is dangerous and illegal in many countries. If you continue, you do so at your own risk.
+Seguir viendo	Keep watching
+Almacenamientos	Storage
+No hay videos en esta carpeta	No videos in this folder
+Sin videos	No videos
+Reproduciendo	Playing
+Miniatura en curso: se abre igual	Thumbnail in progress: opening anyway
+Abrir	Open
+reintento	retry
+Preparado	Ready
+Primer cuadro	First frame
+sin imagen	no picture
+La pantalla no puede mostrar la imagen de este video	The screen can't show the picture of this video
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Press and hold the full-screen button to open it in VLC or another app
+Ningún video de la lista se pudo abrir	None of the videos in the list could be opened
+sin video	no video
+Diagnóstico del video	Video diagnostics
+Formato de cada video y lo que decodifica la pantalla	Format of each video and what the screen can decode
+Decodificadores de video	Video decoders
+Últimos videos	Latest videos
+Todavía no se ha abierto ningún video	No video has been opened yet
+Se guarda en StradaDiag/video.txt	Saved to StradaDiag/video.txt
+se leen con el video detenido	read with the video stopped
+la pantalla no tiene decodificador	the screen has no decoder for
+pide más de lo que decodifica la pantalla	asks for more than the screen can decode
+No compatible con esta pantalla	Not compatible with this screen
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Convert it to H.264 at 720p or 1080p landscape, 30 frames per second
+Sin miniatura	No thumbnail
+Leer varios datos por consulta	Read several values per request
+Tu escáner no lo entiende: NordDrive lee de a un dato. Actívalo para volver a probar	Your scanner doesn't support it: NordDrive reads one value at a time. Turn it on to try again
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Faster. Turn it off if your scanner keeps disconnecting
+Miniatura tomada del video	Thumbnail taken from the video
+Enorme	Huge
+«Muy grande» y «Enorme» también agrandan los nombres	«Extra large» and «Huge» also make the names bigger
 Buscar carátulas en internet	Find album art online
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	If a song arrives without album art (e.g. over Bluetooth), it is looked up on MusicBrainz and Cover Art Archive and, if not found, on iTunes or Deezer. Only the title and artist are sent
+Borrar carátulas guardadas	Delete saved album art
+Las que se bajaron de internet y se guardaron en el equipo	Covers downloaded from the internet and saved on this unit
+Carátulas borradas	Album art deleted
+Probando…	Testing…
+Probar la búsqueda de carátulas	Test the album art search
+Prueba cada servidor con la canción que suena y muestra el error exacto	Tests each server with the song that's playing and shows the exact error
+Prueba de carátulas	Album art test
+Se guarda en StradaDiag/caratulas.txt	Saved to StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Navigate here
+Posición del carro	Car position
+Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	Bottom: while navigating, see more of the road ahead (with the map in direction of travel)
+Centro	Center
+Abajo	Bottom
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Welcome at startup
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	A light glides behind the logo and the name, everything lights up and it greets you (about 7 seconds). Tap it to skip
+Saludo por voz	Voice greeting
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Uses the screen's voice, no internet needed. If there's no voice for your language, only the text appears
+Ver la bienvenida	Watch the welcome
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	To be greeted by name, enter it in Your vehicle → Your name
+No se encontró una voz en esta pantalla	No voice was found on this screen
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	There's no voice for this language on this screen: only the text is shown
+Exportar la app de Bluetooth de fábrica	Export the factory Bluetooth app
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que NordDrive aprenda a leerla. Sin ADB	If Bluetooth music doesn't show on the home screen: save that app to a .zip file (on the screen or a USB drive) so you can send it and NordDrive can learn to read it. No ADB needed
+Exportar app Bluetooth	Export Bluetooth app
+No se encontraron apps de Bluetooth de fábrica	No factory Bluetooth apps were found
+Todas las de Bluetooth y música de fábrica (recomendado)	All factory Bluetooth and music apps (recommended)
+detectada	detected
+¿Qué app exportar?	Which app should be exported?
+¿Dónde guardar el archivo?	Where should the file be saved?
+No se pudo exportar	Couldn't export
+No se pudo guardar el archivo	Couldn't save the file
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Attach that .zip file to your GitHub report (or to the message where you were asked for it). If it's larger than 25 MB, upload it to Google Drive and share the link.
+Exportación lista	Export ready
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Clean cards in three columns with your accent color: a tall player with big cover art (it slides away to one side and the map grows), the map with your city, a large clock, the weather for the coming days and your next maintenance with three app shortcuts. The app bar goes at the bottom or on one side.
+Acceso directo	Shortcut
+Cambiar la app	Change app
+Quitar el acceso	Remove shortcut
+No se pudo abrir la app. Déjala presionada para elegir otra.	Couldn't open the app. Long-press it to choose another one.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	It's hidden in App bar → Bar layout. On the sides, the cards reach all the way down.
+A los costados, las tarjetas llegan hasta abajo.	On the sides, the cards reach all the way down.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	A pill-shaped dashboard with your accent color: the sporty speedometer and the map in circles with the logo in the middle, plus the time, weather and date on its tab. Swipe the pill to enlarge the map or watch a video. Below, the player with round cover art and your upcoming maintenance (swap their sides). The app bar goes on one side or at the bottom.
+Próximos mantenimientos	Upcoming maintenance
+Los mantenimientos van del otro lado.	Maintenance goes on the other side.
+A un costado o abajo de todo.	On one side or along the bottom.
+Está oculta en Barra de apps → Diseño de la barra.	It's hidden in App bar → Bar layout.
 Para canciones sin carátula (Bluetooth del iPhone y otros): la busca por artista y título y la guarda en la pantalla	For songs without a cover (iPhone over Bluetooth and others): looks it up by artist and title and keeps it on the screen
-Borrar carátulas guardadas	Delete saved covers
 Vuelve a buscarlas la próxima vez que suene cada canción	They're looked up again the next time each song plays
-Carátulas borradas	Covers deleted
 Reproducir al arrancar y al conectar el celular	Play at startup and when the phone connects
 Empieza a sonar solo: la música del celular por Bluetooth o la app de música preferida	Starts playing by itself: the phone's music over Bluetooth, or the preferred music app
 App preferida	Preferred app
@@ -1994,3 +2168,5 @@ Toca «Abrir la radio de fábrica» para empezar	Tap “Open the factory radio�
 Sonando	Playing
 En pausa	Paused
 Esta pantalla no permite sintonizar desde otra app. NordDrive puede encender la radio, pasar de emisora y mostrar la actual; la sintonía fina y las memorias se hacen en la app de fábrica.	This screen can't tune from another app. NordDrive can turn the radio on, change station and show the current one; fine tuning and presets are done in the factory app.
+Apoya al autor de StradaOS, la base de NordDrive	Support the author of StradaOS, which NordDrive is built on
+NordDrive se basa en StradaOS de lordnordic-debug. Las donaciones van al autor de StradaOS.	NordDrive is based on StradaOS by lordnordic-debug. Donations go to the StradaOS author.

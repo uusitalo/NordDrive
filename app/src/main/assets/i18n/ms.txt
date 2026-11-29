@@ -1702,3 +1702,268 @@ Aplicar ahora	Guna sekarang
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	Dibuka dengan derma 5 USD, atau 8 USD untuk dua tema. Semua fungsi NordDrive kekal percuma.
 Usar la velocidad del escáner	Guna kelajuan pengimbas
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	Dengan pengimbas disambung, skrin utama menunjukkan kelajuan kereta dan bukan kelajuan GPS: lebih tepat, tanpa lengah
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000). Cable USB: conéctalo a la pantalla y acepta el permiso que pide Android.\n3. Elígelo arriba en «Escáner».	1. Pasang pengimbas ELM327 pada soket OBD (di bawah stereng) dan hidupkan suis.\n2. Bluetooth: pasangkan dengan PIN 1234 atau 0000. Wi-Fi: sambungkan unit utama ke rangkaian pengimbas dan tulis IP dan port (hampir selalu 192.168.0.10:35000). Kabel USB: sambungkan ke skrin dan terima kebenaran yang diminta Android.\n3. Pilih di atas dalam «Pengimbas».
+Escáner por cable USB	Pengimbas kabel USB
+Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)	Kabel ELM327 USB (cip CH340, FTDI, PL2303 atau CP2102)
+Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar	Bluetooth berpasangan, Wi-Fi (IP dan port), kabel USB atau kereta simulasi untuk mencuba
+No veo ningún escáner USB conectado. Conecta el cable ELM327 USB a la pantalla (si hace falta, con un adaptador OTG), enchúfalo en el conector OBD con el contacto puesto y vuelve a intentar. Sirven los cables con chip CH340, FTDI, PL2303 o CP2102.	Saya tidak nampak sebarang pengimbas USB disambung. Sambungkan kabel ELM327 USB ke skrin (dengan penyesuai OTG jika perlu), pasangkan pada penyambung OBD dengan suis kunci dihidupkan dan cuba lagi. Kabel dengan cip CH340, FTDI, PL2303 atau CP2102 boleh digunakan.
+No veo el cable USB del escáner: revisa que esté conectado	Saya tidak nampak kabel USB pengimbas: pastikan ia disambung
+Falta el permiso para usar el cable USB: acéptalo en la pantalla	Kebenaran untuk menggunakan kabel USB belum diberi: terima pada skrin
+El cable USB no responde como un escáner ELM327	Kabel USB tidak membalas seperti pengimbas ELM327
+Este cable USB no parece un escáner	Kabel USB ini tidak kelihatan seperti pengimbas
+Android no dejó abrir el cable USB	Android tidak membenarkan kabel USB dibuka
+Este equipo no tiene USB para accesorios	Peranti ini tiada USB untuk aksesori
+No se pudo preparar el cable USB	Tidak dapat menyediakan kabel USB
+El cable USB no tiene canal de datos	Kabel USB tiada saluran data
+Otra app está usando el cable USB	Aplikasi lain sedang menggunakan kabel USB
+El cable USB no aceptó la velocidad	Kabel USB tidak menerima kelajuan itu
+Se desconectó el cable USB	Kabel USB telah terputus
+Panel de datos	Panel data
+Datos del panel	Data panel
+Máximo 6 datos	Maksimum 6 data
+Hasta 6 datos del escáner, por ejemplo RPM, velocidad, refrigerante y consumo	Sehingga 6 data pengimbas, contohnya RPM, kelajuan, penyejuk dan penggunaan bahan api
+Conecta tu escáner OBD-II	Sambungkan pengimbas OBD-II anda
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Si es Bluetooth, emparéjalo primero en los ajustes de Bluetooth del equipo (clave 1234 o 0000).\n3. Toca ⚙ para elegirlo y luego Conectar.\n\nStradaOS vigila la temperatura, el voltaje, la mezcla y los códigos de falla, y te avisa por voz aunque estés en otra app.	1. Pasang pengimbas ELM327 pada soket OBD (di bawah stereng) dan hidupkan suis kunci.\n2. Jika Bluetooth, pasangkannya dahulu dalam tetapan Bluetooth peranti (PIN 1234 atau 0000).\n3. Ketik ⚙ untuk memilihnya, kemudian Sambung.\n\nStradaOS memantau suhu, voltan, campuran bahan api dan kod kerosakan, dan memberi amaran suara walaupun anda dalam aplikasi lain.
+Elegir escáner	Pilih pengimbas
+Probar con un auto simulado	Cuba dengan kereta simulasi
+Todo normal por ahora.	Semua normal setakat ini.
+Sin monitor activo.	Tiada monitor aktif.
+El auto no tiene códigos guardados.	Kereta tiada kod yang disimpan.
+Se revisan al conectar y cada 30 segundos.	Disemak semasa menyambung dan setiap 30 saat.
+Toca para ver qué hacer	Ketik untuk lihat apa perlu dibuat
+Hace {} min	{} min lalu
+Para que una IA explique los códigos, pon tu API key (Claude, Groq, Gemini u otra) en ⚙ → Inteligencia artificial. Las explicaciones se guardan en el equipo y después funcionan sin internet.	Untuk AI menerangkan kod, masukkan kunci API anda (Claude, Groq, Gemini atau lain) di ⚙ → Kecerdasan buatan. Penerangan disimpan dalam peranti dan selepas itu berfungsi tanpa internet.
+Se apaga la luz del motor y se borran los datos que usa el taller para diagnosticar. Si la falla sigue, el código volverá a aparecer. Anota los códigos antes.	Lampu enjin padam dan data yang digunakan bengkel untuk diagnosis dipadam. Jika kerosakan berterusan, kod akan muncul semula. Catat kod-kod itu dahulu.
+Mi vehículo (para la IA)	Kenderaan saya (untuk AI)
+Encender el monitor al iniciar NordDrive	Hidupkan monitor apabila NordDrive bermula
+Ej.: Kia Sorento 2010 2.4 bencina 4x4 automático	Cth.: Kia Sorento 2010 2.4 petrol 4x4 automatik
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. Cada consulta la cobra tu proveedor con tu API key.	AI hanya menerima kod, kenderaan yang anda tulis dan data enjin; tidak sekali-kali lokasi anda. Setiap pertanyaan dicaj oleh pembekal anda melalui kunci API anda.
+alerta sobre	amaran atas
+alerta bajo	amaran bawah
+alerta sobre ±	amaran atas ±
+Con el motor en marcha debe estar entre 13,5 y 14,8 V. Con el motor apagado, 12,4 a 12,8 V es normal.	Semasa enjin hidup ia patut antara 13,5 dan 14,8 V. Semasa enjin mati, 12,4 hingga 12,8 V adalah normal.
+Normal en marcha: 85 a 98 °C. También avisa si sube más de 4 °C por minuto sobre 95 °C.	Normal semasa berjalan: 85 hingga 98 °C. Juga memberi amaran jika naik lebih 4 °C seminit melebihi 95 °C.
+Cuánto corrige el computador la mezcla. Positivo = le falta combustible (fuga de aire); negativo = le sobra.	Berapa banyak komputer membetulkan campuran. Positif = kurang bahan api (kebocoran udara); negatif = terlebih.
+Solo informativo: este dato no genera alertas.	Maklumat sahaja: data ini tidak mencetuskan amaran.
+VEHÍCULO	KENDERAAN
+Qué muestra cada tarjeta	Apa yang ditunjukkan setiap kad
+Música, el monitor del vehículo (temperatura, voltaje, RPM y alertas) o un gráfico en vivo	Muzik, monitor kenderaan (suhu, voltan, RPM dan amaran) atau graf langsung
+Gráfico en vivo	Graf langsung
+Gráfico del reproductor	Graf kad pemain
+Dato del escáner que se grafica (últimos 5 minutos)	Data pengimbas untuk graf (5 minit terakhir)
+Tarjeta del centro	Kad tengah
+El mapa, el monitor del vehículo o un gráfico en vivo. Sin el mapa, Android Auto y CarPlay se abren desde la barra de botones	Peta, monitor kenderaan atau graf langsung. Tanpa peta, Android Auto dan CarPlay dibuka dari bar butang
+Gráfico del centro	Graf kad tengah
+Velocidad (GPS)	Kelajuan (GPS)
+Recuadro de la velocidad	Kotak kelajuan
+La velocidad del GPS o, en grande, otro dato del escáner (por ejemplo la temperatura del refrigerante)	Kelajuan GPS atau, dalam saiz besar, data pengimbas lain (contohnya suhu penyejuk)
+Esta tarjeta	Kad ini
+Cambiar esta tarjeta…	Tukar kad ini…
+¿Qué dato graficar?	Data apa untuk graf?
+Cambiar qué muestra…	Tukar apa yang ditunjukkan…
+◀  Mover a la izquierda	◀  Alih ke kiri
+Mover a la derecha  ▶	Alih ke kanan  ▶
+Ancho de la tarjeta…	Lebar kad…
+Ancho de la tarjeta	Lebar kad
+Volver al orden y tamaño de siempre	Kembali ke susunan dan saiz asal
+Ya está a la izquierda	Sudah di sebelah kiri
+Ya está a la derecha	Sudah di sebelah kanan
+Ancha	Lebar
+Muy ancha	Sangat lebar
+✋  Ajustar con el dedo (mover y cambiar tamaño)	✋  Laraskan dengan jari (alih dan ubah saiz)
+Arrastra la manija entre dos tarjetas para cambiar el ancho · arrastra una tarjeta para moverla	Seret pemegang di antara dua kad untuk mengubah lebar · seret kad untuk mengalihkannya
+se ajusta solo	laras sendiri
+VIAJE	PERJALANAN
+ALTITUD	ALTITUD
+pendiente —	kecerunan —
+Mantén presionado para reiniciar el viaje o cambiar los widgets	Tekan lama untuk set semula perjalanan atau menukar widget
+Quitar este acceso	Buang pintasan ini
+Acceso directo {}	Pintasan {}
+Altitud, pendiente y rumbo	Altitud, kecerunan dan arah
+Viaje (km, tiempo, consumo)	Perjalanan (km, masa, penggunaan)
+Dato del vehículo…	Data kenderaan…
+Accesos directos (3 apps)	Pintasan (3 aplikasi)
+Dato del vehículo	Data kenderaan
+Widget	Widget
+Reiniciar el viaje	Set semula perjalanan
+Quitar la franja	Buang jalur
+Franja de widgets	Jalur widget
+¿Qué dato mostrar?	Data apa untuk ditunjukkan?
+Viaje reiniciado	Perjalanan diset semula
+Quitar la franja de widgets de abajo	Buang jalur widget di bawah
+Franja de widgets debajo (altitud, viaje, apps…)	Jalur widget di bawah (altitud, perjalanan, aplikasi…)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo	Seret pemegang untuk mengubah saiz · seret kad untuk mengalihkannya · ketik widget untuk menukarnya
+Agregar franja de widgets	Tambah jalur widget
+Agregar un widget	Tambah widget
+Ajustar tamaños con el dedo	Laraskan saiz dengan jari
+Quitar este widget	Buang widget ini
+Accesos directos (apps)	Pintasan (aplikasi)
+MÚSICA	MUZIK
+Música (canción y controles)	Muzik (lagu dan kawalan)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo · ✕ oculta una tarjeta	Seret pemegang untuk mengubah saiz · seret kad untuk mengalihkannya · ketik widget untuk menukarnya · ✕ menyembunyikan kad
+Ocultar la tarjeta del vehículo	Sembunyikan kad kenderaan
+Ocultar la tarjeta de música	Sembunyikan kad muzik
+Mostrar la tarjeta del vehículo	Tunjukkan kad kenderaan
+Mostrar la tarjeta de música	Tunjukkan kad muzik
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. El VIN solo se envía si lo activas aquí. Cada consulta la cobra tu proveedor con tu API key.	AI hanya menerima kod, kenderaan yang anda tulis dan data enjin; tidak sekali-kali lokasi anda. VIN hanya dihantar jika anda mengaktifkannya di sini. Setiap pertanyaan dicaj oleh pembekal anda melalui kunci API anda.
+Apps de Android Auto / CarPlay con notificación: {} · multimedia: {}	Aplikasi Android Auto / CarPlay dengan pemberitahuan: {} · multimedia: {}
+▶ sin nada sonando abre tu app de música: {}	▶ tanpa apa-apa dimainkan membuka aplikasi muzik anda: {}
+no (Android Auto / CarPlay conectado)	tidak (Android Auto / CarPlay disambung)
+Música de cualquier app (Android 5+): {}	Muzik dari mana-mana aplikasi (Android 5+): {}
+no aplica en este Android	tidak tersedia pada Android ini
+acceso a notificaciones {} · lector conectado {}	akses pemberitahuan {} · pembaca disambung {}
+SÍ	YA
+NO	TIDAK
+Sonido de música en el sistema: {}	Bunyi muzik dalam sistem: {}
+Sesiones multimedia: {}	Sesi multimedia: {}
+ninguna (ninguna app publica lo que suena)	tiada (tiada aplikasi menyiarkan apa yang dimainkan)
+el lector no arrancó	pembaca tidak bermula
+sin acceso ({})	tiada akses ({})
+Pantalla HCN (servicio sourceinfo): {}	Skrin HCN (perkhidmatan sourceinfo): {}
+no aplica (esta pantalla no es HCN)	tidak berkenaan (skrin ini bukan HCN)
+no se probó	belum diuji
+conectado, se consulta cada 2 s (sin avisos)	disambung, disemak setiap 2 s (tanpa notis)
+conectado, con avisos del servicio	disambung, dengan notis perkhidmatan
+Bluetooth del sistema (AVRCP): {}	Bluetooth sistem (AVRCP): {}
+ningún aviso	tiada notis
+{} avisos, el último hace {} s: {}	{} notis, yang terakhir {} s lalu: {}
+Tráfico en vivo: {}	Trafik langsung: {}
+activo	aktif
+inactivo	tidak aktif
+fuente del equipo: {}	sumber peranti: {}
+última lectura: {}	bacaan terakhir: {}
+avisos recibidos: {}	notis diterima: {}
+etiquetas del archivo: {}	tag fail: {}
+{} s, hace {} s	{} s, {} s lalu
+simulado (gancho de prueba)	simulasi (cangkuk ujian)
+leída: «{}» — {} · {}/{} s · {}	dibaca: «{}» — {} · {}/{} s · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} s
+sonando	sedang dimainkan
+en pausa	dijeda
+estado ?	keadaan ?
+Gris magnético	Kelabu magnetik
+Blanco perla	Putih mutiara
+Negro profundo	Hitam pekat
+Gris platino	Kelabu platinum
+Grafito	Grafit
+Rojo carrera	Merah lumba
+Azul ártico	Biru artik
+Beige moderno	Kuning air moden
+Próximo mantenimiento	Penyelenggaraan seterusnya
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	Kereta tema Carbono, dilihat dari atas. Juga boleh ditukar dengan tekan lama pada kereta.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Kad yang kemas di atas latar karbon bertekstur dengan cahaya lembut dari bawah (atau kelabu mutiara dalam mod cerah). Kenderaan anda dalam saiz besar dengan meter laju dan dua penyelenggaraan terdekat, peta dengan pemain muzik dan cuaca terapung di atasnya, dan bar aplikasi berbentuk pil.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	RPM di sebelah meter laju
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Meter RPM kecil di sebelahnya, dengan RPM daripada pengimbas OBD (hanya semasa disambungkan)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Odometer
+Kilometraje del auto (escáner OBD)	Perbatuan kereta (pengimbas OBD)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Odometer kereta ialah {} dan sudah tiba masa tukar minyak (setiap {}).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	Dalam kad tengah
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Peta dan video: leret kad untuk beralih dari peta ke video dalam memori dan pemacu USB
+Mapa y video	Peta dan video
+Carpeta de videos	Folder video
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Ketik untuk memilih. Jika tidak dipilih, ia mencari dalam seluruh memori dan pemacu USB
+Todas	Semua
+Video en movimiento	Video semasa bergerak
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Melebihi 5 km/j. Undang-undang melarang menonton video semasa memandu
+Tapar siempre	Sentiasa tutup
+Sin permiso de almacenamiento no se pueden buscar videos	Tanpa kebenaran storan, video tidak boleh dicari
+Buscando videos…	Mencari video…
+videos	video
+No se puede reproducir aquí	Tidak boleh dimainkan di sini
+ábrelo en pantalla completa	buka dalam skrin penuh
+Buscando videos en la memoria y las USB…	Mencari video dalam memori dan pemacu USB…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Tiada video. Salin video (MP4 atau MKV) ke memori atau pemacu USB, atau pilih folder dalam Tetapan → Peta & cuaca.
+Ver en pantalla completa	Tonton dalam skrin penuh
+No hay una app de video para la pantalla completa	Tiada aplikasi video untuk skrin penuh
+¿Quieres seguir viendo el video?	Mahu terus menonton video?
+Imagen en pausa mientras manejas · el audio sigue	Gambar dijeda semasa memandu · audio diteruskan
+Solo se muestra con el carro detenido	Hanya dipaparkan ketika kereta berhenti
+Sin GPS ni escáner no se sabe si el carro va andando	Tanpa GPS atau pengimbas, tidak diketahui sama ada kereta sedang bergerak
+Elegir video	Pilih video
+Cuidado al manejar	Berhati-hati semasa memandu
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Pastikan mata anda di jalan. Menonton video semasa memandu adalah berbahaya dan dilarang di banyak negara. Jika anda teruskan, ia atas tanggungjawab anda sendiri.
+Seguir viendo	Terus menonton
+Almacenamientos	Storan
+No hay videos en esta carpeta	Tiada video dalam folder ini
+Sin videos	Tiada video
+Reproduciendo	Sedang dimainkan
+Miniatura en curso: se abre igual	Lakaran kecil sedang dibuat: dibuka juga
+Abrir	Buka
+reintento	cuba semula
+Preparado	Sedia
+Primer cuadro	Bingkai pertama
+sin imagen	tiada gambar
+La pantalla no puede mostrar la imagen de este video	Skrin tidak dapat memaparkan gambar video ini
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Tekan lama butang skrin penuh untuk membukanya dalam VLC atau apl lain
+Ningún video de la lista se pudo abrir	Tiada video dalam senarai yang dapat dibuka
+sin video	tiada video
+Diagnóstico del video	Diagnostik video
+Formato de cada video y lo que decodifica la pantalla	Format setiap video dan apa yang skrin boleh nyahkod
+Decodificadores de video	Penyahkod video
+Últimos videos	Video terkini
+Todavía no se ha abierto ningún video	Belum ada video yang dibuka
+Se guarda en StradaDiag/video.txt	Disimpan dalam StradaDiag/video.txt
+se leen con el video detenido	dibaca semasa video dihentikan
+la pantalla no tiene decodificador	skrin tiada penyahkod
+pide más de lo que decodifica la pantalla	memerlukan lebih daripada yang skrin boleh nyahkod
+No compatible con esta pantalla	Tidak serasi dengan skrin ini
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Tukar kepada H.264 720p atau 1080p mendatar, 30 bingkai sesaat
+Sin miniatura	Tiada lakaran kecil
+Leer varios datos por consulta	Baca beberapa data setiap permintaan
+Tu escáner no lo entiende: NordDrive lee de a un dato. Actívalo para volver a probar	Pengimbas anda tidak menyokongnya: NordDrive membaca satu data pada satu masa. Hidupkan untuk mencuba semula
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Lebih pantas. Matikan jika pengimbas anda kerap terputus
+Miniatura tomada del video	Lakaran kecil diambil daripada video
+Enorme	Sangat besar sekali
+«Muy grande» y «Enorme» también agrandan los nombres	«Sangat besar» dan «Sangat besar sekali» juga membesarkan nama
+Buscar carátulas en internet	Cari kulit album di internet
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Jika lagu tiba tanpa kulit album (cth. melalui Bluetooth), ia dicari di MusicBrainz dan Cover Art Archive, dan jika tiada, di iTunes atau Deezer. Hanya tajuk dan artis dihantar
+Borrar carátulas guardadas	Padam kulit album tersimpan
+Las que se bajaron de internet y se guardaron en el equipo	Yang dimuat turun dari internet dan disimpan dalam peranti
+Carátulas borradas	Kulit album dipadam
+Probando…	Menguji…
+Probar la búsqueda de carátulas	Uji carian kulit album
+Prueba cada servidor con la canción que suena y muestra el error exacto	Menguji setiap pelayan dengan lagu yang sedang dimainkan dan menunjukkan ralat yang tepat
+Prueba de carátulas	Ujian kulit album
+Se guarda en StradaDiag/caratulas.txt	Disimpan dalam StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Navigasi ke sini
+Posición del carro	Kedudukan kereta
+Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	Bawah: semasa navigasi, lihat lebih banyak jalan di hadapan (dengan peta ikut arah anda)
+Centro	Tengah
+Abajo	Bawah
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Sambutan semasa dihidupkan
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Cahaya melintas di belakang logo dan nama, semuanya menyala dan anda disapa (kira-kira 7 saat). Ketik untuk langkau
+Saludo por voz	Sapaan suara
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Menggunakan suara skrin, tanpa internet. Jika tiada suara untuk bahasa anda, hanya teks dipaparkan
+Ver la bienvenida	Lihat sambutan
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Untuk disapa dengan nama, tulis nama anda di Kenderaan anda → Nama anda
+No se encontró una voz en esta pantalla	Tiada suara ditemui pada skrin ini
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	Tiada suara untuk bahasa ini pada skrin ini: hanya teks dipaparkan
+Exportar la app de Bluetooth de fábrica	Eksport aplikasi Bluetooth kilang
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que NordDrive aprenda a leerla. Sin ADB	Jika muzik Bluetooth tidak muncul di skrin utama: simpan aplikasi itu dalam fail .zip (pada skrin atau pemacu USB) untuk dihantar supaya NordDrive belajar membacanya. Tanpa ADB
+Exportar app Bluetooth	Eksport aplikasi Bluetooth
+No se encontraron apps de Bluetooth de fábrica	Tiada aplikasi Bluetooth kilang ditemui
+Todas las de Bluetooth y música de fábrica (recomendado)	Semua aplikasi Bluetooth dan muzik kilang (disyorkan)
+detectada	dikesan
+¿Qué app exportar?	Aplikasi mana hendak dieksport?
+¿Dónde guardar el archivo?	Di mana hendak simpan fail?
+No se pudo exportar	Tidak dapat mengeksport
+No se pudo guardar el archivo	Tidak dapat menyimpan fail
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Lampirkan fail .zip itu pada laporan GitHub anda (atau pada mesej yang memintanya). Jika melebihi 25 MB, muat naik ke Google Drive dan kongsi pautannya.
+Exportación lista	Eksport sedia
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Kad ringkas dalam tiga lajur dengan warna aksen anda: pemain muzik tinggi dengan kulit album besar (boleh disorok ke tepi dan peta membesar), peta dengan nama bandar, jam besar, cuaca beberapa hari akan datang dan penyelenggaraan seterusnya dengan tiga pintasan aplikasi. Bar aplikasi di bawah atau di tepi.
+Acceso directo	Pintasan
+Cambiar la app	Tukar aplikasi
+Quitar el acceso	Buang pintasan
+No se pudo abrir la app. Déjala presionada para elegir otra.	Aplikasi tidak dapat dibuka. Tekan lama untuk memilih yang lain.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	Ia disembunyikan dalam Bar aplikasi → Reka letak bar. Di tepi, kad memanjang hingga ke bawah.
+A los costados, las tarjetas llegan hasta abajo.	Di tepi, kad memanjang hingga ke bawah.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Papan pemuka berbentuk pil dengan warna aksen anda: meter laju sukan dan peta dalam bulatan dengan logo di tengah, serta masa, cuaca dan tarikh pada tabnya. Leret pil untuk membesarkan peta atau menonton video. Di bawah, pemain dengan kulit album bulat dan penyelenggaraan anda yang akan datang (tukar sisinya). Bar aplikasi boleh di sisi atau di bawah.
+Próximos mantenimientos	Penyelenggaraan akan datang
+Los mantenimientos van del otro lado.	Penyelenggaraan di sebelah yang satu lagi.
+A un costado o abajo de todo.	Di sisi atau di paling bawah.
+Está oculta en Barra de apps → Diseño de la barra.	Ia disembunyikan dalam Bar aplikasi → Reka letak bar.

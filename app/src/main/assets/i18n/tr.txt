@@ -1702,3 +1702,270 @@ Aplicar ahora	Şimdi uygula
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	5 USD bağışla açılır, iki tema için 8 USD. NordDrive'un tüm özellikleri ücretsiz kalır.
 Usar la velocidad del escáner	Tarayıcının hızını kullan
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	Tarayıcı bağlıyken ana ekran GPS hızı yerine aracın hızını gösterir: daha doğru, gecikmesiz
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000). Cable USB: conéctalo a la pantalla y acepta el permiso que pide Android.\n3. Elígelo arriba en «Escáner».	1. ELM327 tarayıcıyı OBD soketine (direksiyonun altında) takın ve kontağı açın.\n2. Bluetooth: 1234 veya 0000 PIN ile eşleştirin. Wi-Fi: üniteyi tarayıcının ağına bağlayın ve IP ile portu yazın (neredeyse her zaman 192.168.0.10:35000). USB kablo: ekrana takın ve Android'in istediği izni onaylayın.\n3. Yukarıda «Tarayıcı» bölümünden seçin.
+Escáner por cable USB	USB kablolu tarayıcı
+Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)	ELM327 USB kablo (CH340, FTDI, PL2303 veya CP2102 çipli)
+Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar	Eşleşmiş Bluetooth, Wi-Fi (IP ve port), USB kablo veya denemek için sanal araç
+No veo ningún escáner USB conectado. Conecta el cable ELM327 USB a la pantalla (si hace falta, con un adaptador OTG), enchúfalo en el conector OBD con el contacto puesto y vuelve a intentar. Sirven los cables con chip CH340, FTDI, PL2303 o CP2102.	Bağlı bir USB tarayıcı göremiyorum. ELM327 USB kabloyu ekrana takın (gerekirse OTG adaptörüyle), kontak açıkken OBD soketine takın ve tekrar deneyin. CH340, FTDI, PL2303 veya CP2102 çipli kablolar çalışır.
+No veo el cable USB del escáner: revisa que esté conectado	Tarayıcının USB kablosunu göremiyorum: takılı olduğunu kontrol edin
+Falta el permiso para usar el cable USB: acéptalo en la pantalla	USB kabloyu kullanma izni yok: ekranda onaylayın
+El cable USB no responde como un escáner ELM327	USB kablo bir ELM327 tarayıcı gibi yanıt vermiyor
+Este cable USB no parece un escáner	Bu USB kablo bir tarayıcıya benzemiyor
+Android no dejó abrir el cable USB	Android USB kablonun açılmasına izin vermedi
+Este equipo no tiene USB para accesorios	Bu cihazda aksesuarlar için USB yok
+No se pudo preparar el cable USB	USB kablo hazırlanamadı
+El cable USB no tiene canal de datos	USB kablonun veri kanalı yok
+Otra app está usando el cable USB	Başka bir uygulama USB kabloyu kullanıyor
+El cable USB no aceptó la velocidad	USB kablo hızı kabul etmedi
+Se desconectó el cable USB	USB kablonun bağlantısı kesildi
+
+# 2.26–2.30: panel de datos OBD, tarjetas y widgets del inicio, viaje y diagnóstico con IA
+Panel de datos	Veri paneli
+Datos del panel	Panel verileri
+Máximo 6 datos	En fazla 6 veri
+Hasta 6 datos del escáner, por ejemplo RPM, velocidad, refrigerante y consumo	RPM, hız, soğutma sıvısı ve yakıt tüketimi gibi en fazla 6 tarayıcı verisi
+Conecta tu escáner OBD-II	OBD-II tarayıcınızı bağlayın
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Si es Bluetooth, emparéjalo primero en los ajustes de Bluetooth del equipo (clave 1234 o 0000).\n3. Toca ⚙ para elegirlo y luego Conectar.\n\nStradaOS vigila la temperatura, el voltaje, la mezcla y los códigos de falla, y te avisa por voz aunque estés en otra app.	1. ELM327 tarayıcıyı OBD soketine (direksiyonun altında) takın ve kontağı açın.\n2. Bluetooth ise önce cihazın Bluetooth ayarlarından eşleştirin (PIN 1234 veya 0000).\n3. Seçmek için ⚙ simgesine, sonra Bağlan'a dokunun.\n\nStradaOS sıcaklığı, voltajı, karışımı ve arıza kodlarını izler; başka bir uygulamada olsanız bile sizi sesli uyarır.
+Elegir escáner	Tarayıcı seç
+Probar con un auto simulado	Simüle edilmiş araçla dene
+Todo normal por ahora.	Şimdilik her şey normal.
+Sin monitor activo.	Etkin monitör yok.
+El auto no tiene códigos guardados.	Araçta kayıtlı arıza kodu yok.
+Se revisan al conectar y cada 30 segundos.	Bağlanınca ve her 30 saniyede kontrol edilir.
+Toca para ver qué hacer	Ne yapılacağını görmek için dokunun
+Hace {} min	{} dk önce
+Para que una IA explique los códigos, pon tu API key (Claude, Groq, Gemini u otra) en ⚙ → Inteligencia artificial. Las explicaciones se guardan en el equipo y después funcionan sin internet.	Kodları bir yapay zekanın açıklaması için ⚙ → Yapay zeka bölümüne API anahtarınızı (Claude, Groq, Gemini veya başka) girin. Açıklamalar cihazda saklanır ve sonra internetsiz çalışır.
+Se apaga la luz del motor y se borran los datos que usa el taller para diagnosticar. Si la falla sigue, el código volverá a aparecer. Anota los códigos antes.	Motor arıza lambası söner ve servisin tanı için kullandığı veriler silinir. Arıza devam ederse kod yeniden görünür. Kodları önce not alın.
+Mi vehículo (para la IA)	Aracım (yapay zeka için)
+Encender el monitor al iniciar NordDrive	NordDrive açılınca monitörü başlat
+Ej.: Kia Sorento 2010 2.4 bencina 4x4 automático	Ör.: Kia Sorento 2010 2.4 benzinli 4x4 otomatik
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. Cada consulta la cobra tu proveedor con tu API key.	Yapay zeka yalnızca kodu, girdiğiniz aracı ve motor verilerini alır; konumunuzu asla almaz. Her sorgu sağlayıcınız tarafından API anahtarınızla ücretlendirilir.
+alerta sobre	üst sınır uyarısı
+alerta bajo	alt sınır uyarısı
+alerta sobre ±	± üst sınır uyarısı
+Con el motor en marcha debe estar entre 13,5 y 14,8 V. Con el motor apagado, 12,4 a 12,8 V es normal.	Motor çalışırken 13,5 ile 14,8 V arasında olmalıdır. Motor kapalıyken 12,4–12,8 V normaldir.
+Normal en marcha: 85 a 98 °C. También avisa si sube más de 4 °C por minuto sobre 95 °C.	Çalışırken normal: 85–98 °C. Ayrıca 95 °C üzerinde dakikada 4 °C'den fazla yükselirse uyarır.
+Cuánto corrige el computador la mezcla. Positivo = le falta combustible (fuga de aire); negativo = le sobra.	Bilgisayarın karışımı ne kadar düzelttiği. Pozitif = yakıt eksik (hava kaçağı); negatif = fazla.
+Solo informativo: este dato no genera alertas.	Yalnızca bilgi amaçlı: bu veri uyarı üretmez.
+VEHÍCULO	ARAÇ
+Qué muestra cada tarjeta	Her kart ne gösterir
+Música, el monitor del vehículo (temperatura, voltaje, RPM y alertas) o un gráfico en vivo	Müzik, araç monitörü (sıcaklık, voltaj, RPM ve uyarılar) veya canlı grafik
+Gráfico en vivo	Canlı grafik
+Gráfico del reproductor	Oynatıcı grafiği
+Dato del escáner que se grafica (últimos 5 minutos)	Grafikte gösterilen tarayıcı verisi (son 5 dakika)
+Tarjeta del centro	Orta kart
+El mapa, el monitor del vehículo o un gráfico en vivo. Sin el mapa, Android Auto y CarPlay se abren desde la barra de botones	Harita, araç monitörü veya canlı grafik. Harita yoksa Android Auto ve CarPlay düğme çubuğundan açılır
+Gráfico del centro	Orta kart grafiği
+Velocidad (GPS)	Hız (GPS)
+Recuadro de la velocidad	Hız kutusu
+La velocidad del GPS o, en grande, otro dato del escáner (por ejemplo la temperatura del refrigerante)	GPS hızı veya büyük olarak başka bir tarayıcı verisi (örneğin soğutma sıvısı sıcaklığı)
+Esta tarjeta	Bu kart
+Cambiar esta tarjeta…	Bu kartı değiştir…
+¿Qué dato graficar?	Hangi veri grafikte gösterilsin?
+Cambiar qué muestra…	Neyi gösterdiğini değiştir…
+◀  Mover a la izquierda	◀  Sola taşı
+Mover a la derecha  ▶	Sağa taşı  ▶
+Ancho de la tarjeta…	Kart genişliği…
+Ancho de la tarjeta	Kart genişliği
+Volver al orden y tamaño de siempre	Varsayılan sıraya ve boyuta dön
+Ya está a la izquierda	Zaten solda
+Ya está a la derecha	Zaten sağda
+Ancha	Geniş
+Muy ancha	Çok geniş
+✋  Ajustar con el dedo (mover y cambiar tamaño)	✋  Parmakla ayarla (taşı ve boyutlandır)
+Arrastra la manija entre dos tarjetas para cambiar el ancho · arrastra una tarjeta para moverla	İki kart arasındaki tutamacı sürükleyerek genişliği değiştir · taşımak için kartı sürükle
+se ajusta solo	kendiliğinden ayarlanır
+VIAJE	YOLCULUK
+ALTITUD	İRTİFA
+pendiente —	eğim —
+Mantén presionado para reiniciar el viaje o cambiar los widgets	Yolculuğu sıfırlamak veya widget'ları değiştirmek için basılı tutun
+Quitar este acceso	Bu kısayolu kaldır
+Acceso directo {}	Kısayol {}
+Altitud, pendiente y rumbo	İrtifa, eğim ve yön
+Viaje (km, tiempo, consumo)	Yolculuk (km, süre, tüketim)
+Dato del vehículo…	Araç verisi…
+Accesos directos (3 apps)	Kısayollar (3 uygulama)
+Dato del vehículo	Araç verisi
+Widget	Widget
+Reiniciar el viaje	Yolculuğu sıfırla
+Quitar la franja	Şeridi kaldır
+Franja de widgets	Widget şeridi
+¿Qué dato mostrar?	Hangi veri gösterilsin?
+Viaje reiniciado	Yolculuk sıfırlandı
+Quitar la franja de widgets de abajo	Alttaki widget şeridini kaldır
+Franja de widgets debajo (altitud, viaje, apps…)	Altta widget şeridi (irtifa, yolculuk, uygulamalar…)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo	Boyutları değiştirmek için tutamaçları sürükleyin · taşımak için kartı sürükleyin · değiştirmek için widget'a dokunun
+Agregar franja de widgets	Widget şeridi ekle
+Agregar un widget	Widget ekle
+Ajustar tamaños con el dedo	Boyutları parmakla ayarla
+Quitar este widget	Bu widget'ı kaldır
+Accesos directos (apps)	Kısayollar (uygulamalar)
+MÚSICA	MÜZİK
+Música (canción y controles)	Müzik (şarkı ve kontroller)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo · ✕ oculta una tarjeta	Boyutları değiştirmek için tutamaçları sürükleyin · taşımak için kartı sürükleyin · değiştirmek için widget'a dokunun · ✕ bir kartı gizler
+Ocultar la tarjeta del vehículo	Araç kartını gizle
+Ocultar la tarjeta de música	Müzik kartını gizle
+Mostrar la tarjeta del vehículo	Araç kartını göster
+Mostrar la tarjeta de música	Müzik kartını göster
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. El VIN solo se envía si lo activas aquí. Cada consulta la cobra tu proveedor con tu API key.	Yapay zeka yalnızca kodu, girdiğiniz aracı ve motor verilerini alır; konumunuzu asla almaz. VIN yalnızca burada etkinleştirirseniz gönderilir. Her sorgu sağlayıcınız tarafından API anahtarınızla ücretlendirilir.
+Apps de Android Auto / CarPlay con notificación: {} · multimedia: {}	Bildirimi olan Android Auto / CarPlay uygulamaları: {} · medya: {}
+▶ sin nada sonando abre tu app de música: {}	▶ hiçbir şey çalmıyorken müzik uygulamanızı açar: {}
+no (Android Auto / CarPlay conectado)	hayır (Android Auto / CarPlay bağlı)
+Música de cualquier app (Android 5+): {}	Herhangi bir uygulamadan müzik (Android 5+): {}
+no aplica en este Android	bu Android sürümünde kullanılamaz
+acceso a notificaciones {} · lector conectado {}	bildirim erişimi {} · okuyucu bağlı {}
+SÍ	EVET
+NO	HAYIR
+Sonido de música en el sistema: {}	Sistemde müzik sesi: {}
+Sesiones multimedia: {}	Medya oturumları: {}
+ninguna (ninguna app publica lo que suena)	yok (çalanı yayınlayan uygulama yok)
+el lector no arrancó	okuyucu başlamadı
+sin acceso ({})	erişim yok ({})
+Pantalla HCN (servicio sourceinfo): {}	HCN ekranı (sourceinfo hizmeti): {}
+no aplica (esta pantalla no es HCN)	geçerli değil (bu ekran HCN değil)
+no se probó	denenmedi
+conectado, se consulta cada 2 s (sin avisos)	bağlı, 2 sn'de bir sorgulanıyor (bildirim yok)
+conectado, con avisos del servicio	bağlı, hizmet bildirimleriyle
+Bluetooth del sistema (AVRCP): {}	Sistem Bluetooth'u (AVRCP): {}
+ningún aviso	bildirim yok
+{} avisos, el último hace {} s: {}	{} bildirim, sonuncusu {} sn önce: {}
+Tráfico en vivo: {}	Canlı trafik: {}
+activo	etkin
+inactivo	etkin değil
+fuente del equipo: {}	cihaz kaynağı: {}
+última lectura: {}	son okuma: {}
+avisos recibidos: {}	alınan bildirimler: {}
+etiquetas del archivo: {}	dosya etiketleri: {}
+{} s, hace {} s	{} sn, {} sn önce
+simulado (gancho de prueba)	simüle (test kancası)
+leída: «{}» — {} · {}/{} s · {}	okunan: «{}» — {} · {}/{} sn · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} sn
+sonando	çalıyor
+en pausa	duraklatıldı
+estado ?	durum ?
+Gris magnético	Manyetik gri
+Blanco perla	İnci beyazı
+Negro profundo	Derin siyah
+Gris platino	Platin gri
+Grafito	Grafit
+Rojo carrera	Yarış kırmızısı
+Azul ártico	Arktik mavi
+Beige moderno	Modern bej
+Próximo mantenimiento	Sonraki bakım
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	Carbono temasının aracı, yukarıdan görünüm. Araca uzun basarak da değiştirebilirsiniz.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Dokulu karbon zemin üzerinde aşağıdan gelen yumuşak bir ışıkla sade kartlar (açık modda inci grisi). Hız göstergesi ve en yakın iki bakımla büyük araç görünümü, üzerinde müzik çalar ve hava durumu olan harita ve hap şeklinde uygulama çubuğu.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	Hız göstergesinin yanında devir
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Yanında küçük bir devir göstergesi, OBD tarayıcısından gelen devirle (yalnızca bağlıyken)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Kilometre sayacı
+Kilometraje del auto (escáner OBD)	Aracın kilometresi (OBD tarayıcı)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Aracın kilometresi {} ve yağ değişiminin zamanı geldi (her {}).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	Ortadaki kartta
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Harita ve video: haritadan bellek ve USB belleklerdeki videolara geçmek için kartı kaydırın
+Mapa y video	Harita ve video
+Carpeta de videos	Video klasörü
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Seçmek için dokun. Seçmezsen tüm bellekte ve USB belleklerde arar
+Todas	Tümü
+Video en movimiento	Hareket halinde video
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	5 km/s üzerinde. Sürüş sırasında video izlemek yasaktır
+Tapar siempre	Her zaman kapat
+Sin permiso de almacenamiento no se pueden buscar videos	Depolama izni olmadan videolar aranamaz
+Buscando videos…	Videolar aranıyor…
+videos	video
+No se puede reproducir aquí	Burada oynatılamıyor
+ábrelo en pantalla completa	tam ekranda aç
+Buscando videos en la memoria y las USB…	Bellekte ve USB belleklerde videolar aranıyor…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Video yok. Videoları (MP4 veya MKV) belleğe ya da bir USB belleğe kopyala veya klasörü Ayarlar → Harita ve hava durumu'ndan seç.
+Ver en pantalla completa	Tam ekranda izle
+No hay una app de video para la pantalla completa	Tam ekran için video uygulaması yok
+¿Quieres seguir viendo el video?	Videoyu izlemeye devam etmek istiyor musunuz?
+Imagen en pausa mientras manejas · el audio sigue	Sürüş sırasında görüntü duraklatıldı · ses devam ediyor
+Solo se muestra con el carro detenido	Yalnızca araç dururken gösterilir
+Sin GPS ni escáner no se sabe si el carro va andando	GPS veya tarayıcı olmadan aracın hareket edip etmediği bilinmez
+Elegir video	Video seç
+Cuidado al manejar	Sürerken dikkat
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Gözünüzü yoldan ayırmayın. Araç kullanırken video izlemek tehlikelidir ve birçok ülkede yasaktır. Devam ederseniz sorumluluk size aittir.
+Seguir viendo	İzlemeye devam et
+Almacenamientos	Depolama alanları
+No hay videos en esta carpeta	Bu klasörde video yok
+Sin videos	Video yok
+Reproduciendo	Oynatılıyor
+Miniatura en curso: se abre igual	Küçük resim hazırlanıyor: yine de açılıyor
+Abrir	Aç
+reintento	yeniden deneme
+Preparado	Hazır
+Primer cuadro	İlk kare
+sin imagen	görüntü yok
+La pantalla no puede mostrar la imagen de este video	Ekran bu videonun görüntüsünü gösteremiyor
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	VLC'de veya başka bir uygulamada açmak için tam ekran düğmesini basılı tutun
+Ningún video de la lista se pudo abrir	Listedeki videoların hiçbiri açılamadı
+sin video	video yok
+Diagnóstico del video	Video tanılama
+Formato de cada video y lo que decodifica la pantalla	Her videonun biçimi ve ekranın çözebildikleri
+Decodificadores de video	Video kod çözücüleri
+Últimos videos	Son videolar
+Todavía no se ha abierto ningún video	Henüz hiç video açılmadı
+Se guarda en StradaDiag/video.txt	StradaDiag/video.txt dosyasına kaydedildi
+se leen con el video detenido	video durdurulmuşken okunur
+la pantalla no tiene decodificador	ekranda şunun için kod çözücü yok:
+pide más de lo que decodifica la pantalla	ekranın çözebildiğinden fazlasını istiyor
+No compatible con esta pantalla	Bu ekranla uyumlu değil
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Yatay 720p veya 1080p, saniyede 30 kare H.264'e dönüştürün
+Sin miniatura	Küçük resim yok
+Leer varios datos por consulta	Sorgu başına birden çok veri oku
+Tu escáner no lo entiende: NordDrive lee de a un dato. Actívalo para volver a probar	Tarayıcınız bunu anlamıyor: NordDrive verileri tek tek okuyor. Yeniden denemek için açın
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Daha hızlı. Tarayıcınız sürekli bağlantıyı kesiyorsa kapatın
+Miniatura tomada del video	Küçük resim videodan alındı
+Enorme	Dev
+«Muy grande» y «Enorme» también agrandan los nombres	«Çok büyük» ve «Dev» adları da büyütür
+Buscar carátulas en internet	Albüm kapağını internette ara
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Şarkı kapaksız gelirse (ör. Bluetooth ile), MusicBrainz ve Cover Art Archive'da, bulunamazsa iTunes'da veya Deezer'da aranır. Yalnızca şarkı adı ve sanatçı gönderilir
+Borrar carátulas guardadas	Kayıtlı kapakları sil
+Las que se bajaron de internet y se guardaron en el equipo	İnternetten indirilip cihaza kaydedilenler
+Carátulas borradas	Kapaklar silindi
+Probando…	Test ediliyor…
+Probar la búsqueda de carátulas	Kapak aramasını test et
+Prueba cada servidor con la canción que suena y muestra el error exacto	Çalan şarkıyla her sunucuyu test eder ve tam hatayı gösterir
+Prueba de carátulas	Kapak testi
+Se guarda en StradaDiag/caratulas.txt	StradaDiag/caratulas.txt dosyasına kaydedilir
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Buraya yol tarifi
+Posición del carro	Arabanın konumu
+Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	Aşağıda: navigasyon sırasında önünüzdeki yolu daha fazla görürsünüz (harita gidiş yönündeyken)
+Centro	Orta
+Abajo	Aşağıda
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Açılışta karşılama
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Logonun ve adın arkasından bir ışık geçer, her şey aydınlanır ve sizi selamlar (yaklaşık 7 saniye). Geçmek için dokunun
+Saludo por voz	Sesli selamlama
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Ekranın sesiyle, internetsiz. Diliniz için ses yoksa yalnızca yazı görünür
+Ver la bienvenida	Karşılamayı izle
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Adınızla selamlanmak için Aracınız → Adınız bölümüne yazın
+No se encontró una voz en esta pantalla	Bu ekranda ses bulunamadı
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	Bu ekranda bu dil için ses yok: yalnızca yazı gösterilir
+Exportar la app de Bluetooth de fábrica	Fabrika Bluetooth uygulamasını dışa aktar
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que NordDrive aprenda a leerla. Sin ADB	Bluetooth müziği ana ekranda görünmüyorsa: o uygulamayı bir .zip dosyasına kaydedin (ekrana veya USB belleğe), gönderin ve NordDrive onu okumayı öğrensin. ADB gerekmez
+Exportar app Bluetooth	Bluetooth uygulamasını dışa aktar
+No se encontraron apps de Bluetooth de fábrica	Fabrika Bluetooth uygulaması bulunamadı
+Todas las de Bluetooth y música de fábrica (recomendado)	Tüm fabrika Bluetooth ve müzik uygulamaları (önerilen)
+detectada	algılandı
+¿Qué app exportar?	Hangi uygulama dışa aktarılsın?
+¿Dónde guardar el archivo?	Dosya nereye kaydedilsin?
+No se pudo exportar	Dışa aktarılamadı
+No se pudo guardar el archivo	Dosya kaydedilemedi
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Bu .zip dosyasını GitHub bildiriminize (veya istendiği mesaja) ekleyin. 25 MB'tan büyükse Google Drive'a yükleyip bağlantıyı paylaşın.
+Exportación lista	Dışa aktarma hazır
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Vurgu renginle üç sütunda sade kartlar: büyük kapak görselli uzun oynatıcı (yana kaydırılarak gizlenir ve harita büyür), şehrinle birlikte harita, büyük saat, önümüzdeki günlerin hava durumu ve üç uygulama kısayoluyla bir sonraki bakım. Uygulama çubuğu altta ya da yanda durur.
+Acceso directo	Kısayol
+Cambiar la app	Uygulamayı değiştir
+Quitar el acceso	Kısayolu kaldır
+No se pudo abrir la app. Déjala presionada para elegir otra.	Uygulama açılamadı. Başka birini seçmek için basılı tut.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	Uygulama çubuğu → Çubuk düzeni bölümünde gizli. Yanlarda kartlar en alta kadar uzanır.
+A los costados, las tarjetas llegan hasta abajo.	Yanlarda kartlar en alta kadar uzanır.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Vurgu renginde hap biçiminde bir gösterge paneli: sportif hız göstergesi ve harita daireler içinde, ortada logo; saat, hava durumu ve tarih de sekmesinde. Haritayı büyütmek ya da video izlemek için hapı kaydırın. Altta yuvarlak kapaklı oynatıcı ve yaklaşan bakımlarınız (yerlerini değiştirebilirsiniz). Uygulama çubuğu bir yanda ya da altta durur.
+Próximos mantenimientos	Yaklaşan bakımlar
+Los mantenimientos van del otro lado.	Bakımlar diğer tarafa geçer.
+A un costado o abajo de todo.	Bir yanda ya da en altta.
+Está oculta en Barra de apps → Diseño de la barra.	Uygulama çubuğu → Çubuk düzeni bölümünde gizli.

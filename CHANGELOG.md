@@ -1,5 +1,17 @@
 # NordDrive changelog
 
+## 1.6.0 — 2026-11-29
+- **Updated to StradaOS 2.40.0** (from 2.29.0, 172 upstream changes). New from upstream:
+  - Three new home themes: **Carbono**, **Premium Cards** and **Sport Cockpit** — all unlocked, like every theme in NordDrive (no license key needed).
+  - **Welcome screen** at power-on with a spoken greeting (shows the NordDrive logo and name).
+  - New map: pinch to zoom and explore, smooth zoom, and a glide back to the car.
+  - Export the factory Bluetooth app (for units whose Bluetooth music doesn't show), plus many fixes.
+- **Online album art** now uses StradaOS's own lookup (MusicBrainz + Cover Art Archive, iTunes as fallback, with a "Test" button) instead of NordDrive's iTunes-only one. Still **on by default** in NordDrive.
+- NordDrive's map centring (on the visible part of the map) now works together with the new map: themes that set their own map focus (like Sport Cockpit) use theirs, the rest use NordDrive's.
+- Revontuli, Kaamos and Ruska join the new "Faro family" so they share the new themes' map and card pieces.
+- Fixed brand names missed in 1.0.0: the top-bar logo label, the accent colour name, the About section and the bar-icon style now say NordDrive.
+- Upstream's new CI workflows are parked in `.github/workflows-stradaos/` like the others (not run on this repo).
+
 ## 1.5.3 — 2026-11-21
 - **Radio on non-FYT units** (Qualcomm MSM8953 / com.spd.radio and similar): since these stacks have no tuner API, NordDrive now controls the factory radio through its Android **media session** instead. The radio screen shows the current station, with Open factory radio, play/pause and next/previous (seek). Direct frequency tuning and presets stay in the factory app (not exposed by these units). FYT units keep the full NordDrive radio. Needs "Music from any app" (notification access) enabled.
 

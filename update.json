@@ -1,6 +1,6 @@
 {
-  "version": "1.5.3",
-  "notes": "# NordDrive 1.5.3\n\n- Radio on non-FYT units (Qualcomm com.spd.radio etc.): controls the factory radio through its media session — on/off, next/previous station, and current station display.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.5.3",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.5.3/NordDrive-1.5.3.apk"
+  "version": "1.6.0",
+  "notes": "# NordDrive 1.6.0\n\n- Updated to StradaOS 2.40.0: new themes Carbono, Premium Cards and Sport Cockpit, welcome screen, and all upstream fixes.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.6.0",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.6.0/NordDrive-1.6.0.apk"
 }

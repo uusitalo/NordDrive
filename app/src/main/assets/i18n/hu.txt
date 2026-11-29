@@ -1688,3 +1688,267 @@ Aplicar ahora	Alkalmazás most
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	5 USD-s adománnyal oldható fel, két téma 8 USD. A NordDrive minden funkciója ingyenes marad.
 Usar la velocidad del escáner	A szkenner sebességének használata
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	Csatlakoztatott szkennerrel a kezdőképernyő az autó sebességét mutatja a GPS-sebesség helyett: pontosabb, késés nélkül
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000). Cable USB: conéctalo a la pantalla y acepta el permiso que pide Android.\n3. Elígelo arriba en «Escáner».	1. Dugd a ELM327 szkennert az OBD-aljzatba (a kormány alatt), és kapcsold rá a gyújtást.\n2. Bluetooth: párosítsd 1234 vagy 0000 PIN-nel. Wi-Fi: csatlakoztasd a fejegységet a szkenner hálózatához, és add meg az IP-t és a portot (szinte mindig 192.168.0.10:35000). USB-kábel: csatlakoztasd a kijelzőhöz, és engedélyezd, amit az Android kér.\n3. Válaszd ki fent a „Szkenner” menüben.
+Escáner por cable USB	Szkenner USB-kábellel
+Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)	ELM327 USB-kábel (CH340, FTDI, PL2303 vagy CP2102 chip)
+Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar	Párosított Bluetooth, Wi-Fi (IP és port), USB-kábel vagy egy szimulált autó kipróbáláshoz
+No veo ningún escáner USB conectado. Conecta el cable ELM327 USB a la pantalla (si hace falta, con un adaptador OTG), enchúfalo en el conector OBD con el contacto puesto y vuelve a intentar. Sirven los cables con chip CH340, FTDI, PL2303 o CP2102.	Nem látok csatlakoztatott USB-szkennert. Csatlakoztasd az ELM327 USB-kábelt a kijelzőhöz (ha kell, OTG-adapterrel), dugd be az OBD-csatlakozóba bekapcsolt gyújtásnál, és próbáld újra. A CH340, FTDI, PL2303 vagy CP2102 chipes kábelek működnek.
+No veo el cable USB del escáner: revisa que esté conectado	Nem látom a szkenner USB-kábelét: ellenőrizd, hogy csatlakoztatva van-e
+Falta el permiso para usar el cable USB: acéptalo en la pantalla	Hiányzik az USB-kábel használatának engedélye: fogadd el a képernyőn
+El cable USB no responde como un escáner ELM327	Az USB-kábel nem úgy válaszol, mint egy ELM327-szkenner
+Este cable USB no parece un escáner	Ez az USB-kábel nem tűnik szkennernek
+Android no dejó abrir el cable USB	Az Android nem engedte megnyitni az USB-kábelt
+Este equipo no tiene USB para accesorios	Ennek az eszköznek nincs USB-je kiegészítőkhöz
+No se pudo preparar el cable USB	Nem sikerült előkészíteni az USB-kábelt
+El cable USB no tiene canal de datos	Az USB-kábelnek nincs adatcsatornája
+Otra app está usando el cable USB	Egy másik alkalmazás használja az USB-kábelt
+El cable USB no aceptó la velocidad	Az USB-kábel nem fogadta el a sebességet
+Se desconectó el cable USB	Az USB-kábel lecsatlakozott
+Panel de datos	Adatpanel
+Datos del panel	A panel adatai
+Máximo 6 datos	Legfeljebb 6 adat
+Hasta 6 datos del escáner, por ejemplo RPM, velocidad, refrigerante y consumo	Legfeljebb 6 szkenneradat, például fordulatszám, sebesség, hűtőfolyadék és fogyasztás
+Conecta tu escáner OBD-II	Csatlakoztasd az OBD-II szkennert
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Si es Bluetooth, emparéjalo primero en los ajustes de Bluetooth del equipo (clave 1234 o 0000).\n3. Toca ⚙ para elegirlo y luego Conectar.\n\nStradaOS vigila la temperatura, el voltaje, la mezcla y los códigos de falla, y te avisa por voz aunque estés en otra app.	1. Dugd be az ELM327 szkennert az OBD-csatlakozóba (a kormány alatt), és kapcsold rá a gyújtást.\n2. Ha Bluetoothos, előbb párosítsd a készülék Bluetooth-beállításaiban (PIN: 1234 vagy 0000).\n3. Koppints a ⚙ ikonra a kiválasztásához, majd a Csatlakozásra.\n\nA NordDrive figyeli a hőmérsékletet, a feszültséget, a keveréket és a hibakódokat, és hanggal figyelmeztet akkor is, ha másik alkalmazásban vagy.
+Elegir escáner	Szkenner választása
+Probar con un auto simulado	Kipróbálás szimulált autóval
+Todo normal por ahora.	Egyelőre minden rendben.
+Sin monitor activo.	Nincs aktív figyelő.
+El auto no tiene códigos guardados.	Az autóban nincs tárolt hibakód.
+Se revisan al conectar y cada 30 segundos.	Csatlakozáskor és 30 másodpercenként ellenőrzi.
+Toca para ver qué hacer	Koppints, hogy lásd, mi a teendő
+Para que una IA explique los códigos, pon tu API key (Claude, Groq, Gemini u otra) en ⚙ → Inteligencia artificial. Las explicaciones se guardan en el equipo y después funcionan sin internet.	Ha azt szeretnéd, hogy egy MI elmagyarázza a kódokat, add meg az API-kulcsodat (Claude, Groq, Gemini vagy más) itt: ⚙ → Mesterséges intelligencia. A magyarázatok a készüléken tárolódnak, és utána internet nélkül is működnek.
+Se apaga la luz del motor y se borran los datos que usa el taller para diagnosticar. Si la falla sigue, el código volverá a aparecer. Anota los códigos antes.	Kialszik a motorhiba-jelző, és törlődnek az adatok, amelyeket a szerviz a diagnózishoz használ. Ha a hiba megmarad, a kód újra megjelenik. Előtte jegyezd fel a kódokat.
+Mi vehículo (para la IA)	Járművem (az MI-nek)
+Encender el monitor al iniciar NordDrive	Figyelő bekapcsolása a NordDrive indulásakor
+Ej.: Kia Sorento 2010 2.4 bencina 4x4 automático	Pl.: Kia Sorento 2010 2.4 benzines 4x4 automata
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. Cada consulta la cobra tu proveedor con tu API key.	Az MI csak a kódot, a megadott járművet és a motoradatokat kapja meg, a helyzetedet soha. Minden lekérdezést a szolgáltatód számláz az API-kulcsodra.
+alerta sobre	riasztás felett
+alerta bajo	riasztás alatt
+alerta sobre ±	riasztás ± felett
+Con el motor en marcha debe estar entre 13,5 y 14,8 V. Con el motor apagado, 12,4 a 12,8 V es normal.	Járó motornál 13,5 és 14,8 V között kell lennie. Álló motornál 12,4–12,8 V a normális.
+Normal en marcha: 85 a 98 °C. También avisa si sube más de 4 °C por minuto sobre 95 °C.	Normális menet közben: 85–98 °C. Akkor is figyelmeztet, ha 95 °C felett percenként több mint 4 °C-ot emelkedik.
+Cuánto corrige el computador la mezcla. Positivo = le falta combustible (fuga de aire); negativo = le sobra.	Mennyit korrigál a motorvezérlő a keveréken. Pozitív = kevés az üzemanyag (fals levegő); negatív = túl sok.
+Solo informativo: este dato no genera alertas.	Csak tájékoztató: ez az adat nem ad riasztást.
+VEHÍCULO	JÁRMŰ
+Qué muestra cada tarjeta	Mit mutatnak a kártyák
+Música, el monitor del vehículo (temperatura, voltaje, RPM y alertas) o un gráfico en vivo	Zene, a járműfigyelő (hőmérséklet, feszültség, fordulatszám és riasztások) vagy élő grafikon
+Gráfico en vivo	Élő grafikon
+Gráfico del reproductor	A lejátszókártya grafikonja
+Dato del escáner que se grafica (últimos 5 minutos)	A grafikonon mutatott szkenneradat (utolsó 5 perc)
+Tarjeta del centro	Középső kártya
+El mapa, el monitor del vehículo o un gráfico en vivo. Sin el mapa, Android Auto y CarPlay se abren desde la barra de botones	A térkép, a járműfigyelő vagy élő grafikon. Térkép nélkül az Android Auto és a CarPlay a gombsorról nyílik
+Gráfico del centro	A középső kártya grafikonja
+Velocidad (GPS)	Sebesség (GPS)
+Recuadro de la velocidad	Sebességmező
+La velocidad del GPS o, en grande, otro dato del escáner (por ejemplo la temperatura del refrigerante)	A GPS-sebesség vagy nagyban egy másik szkenneradat (például a hűtőfolyadék hőmérséklete)
+Esta tarjeta	Ez a kártya
+Cambiar esta tarjeta…	Kártya cseréje…
+¿Qué dato graficar?	Melyik adat legyen a grafikonon?
+Cambiar qué muestra…	Mit mutasson…
+◀  Mover a la izquierda	◀  Mozgatás balra
+Mover a la derecha  ▶	Mozgatás jobbra  ▶
+Ancho de la tarjeta…	Kártya szélessége…
+Ancho de la tarjeta	Kártya szélessége
+Volver al orden y tamaño de siempre	Vissza a szokásos sorrendhez és mérethez
+Ya está a la izquierda	Már a bal szélen van
+Ya está a la derecha	Már a jobb szélen van
+Ancha	Széles
+Muy ancha	Nagyon széles
+✋  Ajustar con el dedo (mover y cambiar tamaño)	✋  Igazítás ujjal (mozgatás és átméretezés)
+Arrastra la manija entre dos tarjetas para cambiar el ancho · arrastra una tarjeta para moverla	Húzd a két kártya közötti fogantyút a szélesség módosításához · húzz egy kártyát az áthelyezéséhez
+se ajusta solo	magától igazodik
+VIAJE	ÚT
+ALTITUD	MAGASSÁG
+pendiente —	emelkedő —
+Mantén presionado para reiniciar el viaje o cambiar los widgets	Tartsd lenyomva az út nullázásához vagy a widgetek cseréjéhez
+Quitar este acceso	Parancsikon eltávolítása
+Acceso directo {}	{}. parancsikon
+Altitud, pendiente y rumbo	Magasság, emelkedő és irány
+Viaje (km, tiempo, consumo)	Út (km, idő, fogyasztás)
+Dato del vehículo…	Járműadat…
+Accesos directos (3 apps)	Parancsikonok (3 alkalmazás)
+Dato del vehículo	Járműadat
+Widget	Widget
+Reiniciar el viaje	Út nullázása
+Quitar la franja	Sáv eltávolítása
+Franja de widgets	Widgetsáv
+¿Qué dato mostrar?	Melyik adat jelenjen meg?
+Viaje reiniciado	Út nullázva
+Quitar la franja de widgets de abajo	Az alsó widgetsáv eltávolítása
+Franja de widgets debajo (altitud, viaje, apps…)	Widgetsáv alul (magasság, út, alkalmazások…)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo	Húzd a fogantyúkat a méretek módosításához · húzz egy kártyát az áthelyezéséhez · koppints egy widgetre a cseréjéhez
+Agregar franja de widgets	Widgetsáv hozzáadása
+Agregar un widget	Widget hozzáadása
+Ajustar tamaños con el dedo	Méretek igazítása ujjal
+Quitar este widget	Widget eltávolítása
+Accesos directos (apps)	Parancsikonok (alkalmazások)
+MÚSICA	ZENE
+Música (canción y controles)	Zene (dal és vezérlők)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo · ✕ oculta una tarjeta	Húzd a fogantyúkat a méretek módosításához · húzz egy kártyát az áthelyezéséhez · koppints egy widgetre a cseréjéhez · a ✕ elrejt egy kártyát
+Ocultar la tarjeta del vehículo	Járműkártya elrejtése
+Ocultar la tarjeta de música	Zenekártya elrejtése
+Mostrar la tarjeta del vehículo	Járműkártya megjelenítése
+Mostrar la tarjeta de música	Zenekártya megjelenítése
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. El VIN solo se envía si lo activas aquí. Cada consulta la cobra tu proveedor con tu API key.	Az MI csak a kódot, a megadott járművet és a motoradatokat kapja meg, a helyzetedet soha. Az alvázszám csak akkor kerül elküldésre, ha itt bekapcsolod. Minden lekérdezést a szolgáltatód számláz az API-kulcsodra.
+Apps de Android Auto / CarPlay con notificación: {} · multimedia: {}	Értesítéssel rendelkező Android Auto / CarPlay alkalmazások: {} · média: {}
+▶ sin nada sonando abre tu app de música: {}	▶ ha semmi sem szól, megnyitja a zenealkalmazásodat: {}
+no (Android Auto / CarPlay conectado)	nem (Android Auto / CarPlay csatlakoztatva)
+Música de cualquier app (Android 5+): {}	Zene bármely alkalmazásból (Android 5+): {}
+no aplica en este Android	ezen az Androidon nem érhető el
+acceso a notificaciones {} · lector conectado {}	értesítési hozzáférés {} · olvasó csatlakozva {}
+SÍ	IGEN
+NO	NEM
+Sonido de música en el sistema: {}	Zenei hang a rendszerben: {}
+Sesiones multimedia: {}	Médiamunkamenetek: {}
+ninguna (ninguna app publica lo que suena)	nincs (egy alkalmazás sem teszi közzé, mi szól)
+el lector no arrancó	az olvasó nem indult el
+sin acceso ({})	nincs hozzáférés ({})
+Pantalla HCN (servicio sourceinfo): {}	HCN képernyő (sourceinfo szolgáltatás): {}
+no aplica (esta pantalla no es HCN)	nem alkalmazható (ez a képernyő nem HCN)
+no se probó	nincs kipróbálva
+conectado, se consulta cada 2 s (sin avisos)	csatlakozva, 2 másodpercenként lekérdezve (értesítések nélkül)
+conectado, con avisos del servicio	csatlakozva, a szolgáltatás értesítéseivel
+Bluetooth del sistema (AVRCP): {}	Rendszer-Bluetooth (AVRCP): {}
+ningún aviso	nincs értesítés
+{} avisos, el último hace {} s: {}	{} értesítés, az utolsó {} mp-e: {}
+Tráfico en vivo: {}	Élő forgalom: {}
+activo	aktív
+inactivo	inaktív
+fuente del equipo: {}	a készülék forrása: {}
+última lectura: {}	utolsó olvasás: {}
+avisos recibidos: {}	fogadott értesítések: {}
+etiquetas del archivo: {}	a fájl címkéi: {}
+{} s, hace {} s	{} mp, {} mp-e
+simulado (gancho de prueba)	szimulált (teszthorog)
+leída: «{}» — {} · {}/{} s · {}	beolvasva: «{}» — {} · {}/{} mp · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} mp
+sonando	szól
+en pausa	szünetel
+estado ?	állapot ?
+Gris magnético	Mágneses szürke
+Blanco perla	Gyöngyház fehér
+Negro profundo	Mélyfekete
+Gris platino	Platinaszürke
+Grafito	Grafit
+Rojo carrera	Versenypiros
+Azul ártico	Sarkvidéki kék
+Beige moderno	Modern bézs
+Próximo mantenimiento	Következő karbantartás
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	A Carbono téma autója felülnézetből. Az autón hosszan nyomva is megváltoztathatod.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Letisztult kártyák texturált karbon háttéren, alulról jövő lágy fénnyel (világos módban gyöngyszürke). A járműved nagyban a sebességmérővel és a két legközelebbi karbantartással, a térkép a lejátszóval és az időjárással felette, és egy kapszula alakú alkalmazássáv.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	Fordulatszám a sebességmérő mellett
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Kis fordulatszámmérő mellette, az OBD-szkenner fordulatszámával (csak amíg csatlakoztatva van)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Kilométeróra
+Kilometraje del auto (escáner OBD)	Az autó futásteljesítménye (OBD-szkenner)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Az autó kilométeróra-állása {}, és esedékes az olajcsere ({} gyakorisággal).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	A középső kártyán
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Térkép és videó: húzd el a kártyát, hogy a térképről a memória és az USB-meghajtók videóira válts
+Mapa y video	Térkép és videó
+Carpeta de videos	Videómappa
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Koppints a választáshoz. Ha nem választasz, a teljes memóriában és a pendrive-okon keres
+Todas	Összes
+Video en movimiento	Videó menet közben
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	5 km/h felett. A törvény tiltja a videónézést vezetés közben
+Tapar siempre	Mindig takarja
+Sin permiso de almacenamiento no se pueden buscar videos	Tárhely-engedély nélkül nem lehet videókat keresni
+Buscando videos…	Videók keresése…
+videos	videó
+No se puede reproducir aquí	Itt nem játszható le
+ábrelo en pantalla completa	nyisd meg teljes képernyőn
+Buscando videos en la memoria y las USB…	Videók keresése a memóriában és a pendrive-okon…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Nincsenek videók. Másolj videókat (MP4 vagy MKV) a memóriába vagy egy pendrive-ra, vagy válaszd ki a mappát itt: Beállítások → Térkép és időjárás.
+Ver en pantalla completa	Megtekintés teljes képernyőn
+No hay una app de video para la pantalla completa	Nincs videóalkalmazás a teljes képernyőhöz
+¿Quieres seguir viendo el video?	Szeretnéd tovább nézni a videót?
+Imagen en pausa mientras manejas · el audio sigue	Kép szüneteltetve vezetés közben · a hang szól tovább
+Solo se muestra con el carro detenido	Csak álló autónál látható
+Sin GPS ni escáner no se sabe si el carro va andando	GPS és szkenner nélkül nem tudni, hogy az autó halad-e
+Elegir video	Videó kiválasztása
+Cuidado al manejar	Vigyázz vezetés közben
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Figyeld az utat. Vezetés közben videót nézni veszélyes, és sok országban tilos. Ha folytatod, a saját felelősségedre teszed.
+Seguir viendo	Tovább nézem
+Almacenamientos	Tárolók
+No hay videos en esta carpeta	Ebben a mappában nincs videó
+Sin videos	Nincs videó
+Reproduciendo	Lejátszás
+Miniatura en curso: se abre igual	Bélyegkép készül: megnyitás mégis
+Abrir	Megnyitás
+reintento	újrapróbálás
+Preparado	Kész
+Primer cuadro	Első képkocka
+sin imagen	nincs kép
+La pantalla no puede mostrar la imagen de este video	A kijelző nem tudja megjeleníteni ennek a videónak a képét
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Tartsd lenyomva a teljes képernyő gombot, hogy VLC-ben vagy más alkalmazásban nyisd meg
+Ningún video de la lista se pudo abrir	A lista egyik videóját sem sikerült megnyitni
+sin video	nincs videó
+Diagnóstico del video	Videó diagnosztika
+Formato de cada video y lo que decodifica la pantalla	Az egyes videók formátuma és amit a kijelző dekódolni tud
+Decodificadores de video	Videó dekóderek
+Últimos videos	Legutóbbi videók
+Todavía no se ha abierto ningún video	Még nem nyílt meg videó
+Se guarda en StradaDiag/video.txt	Mentve: StradaDiag/video.txt
+se leen con el video detenido	leállított videónál olvasva
+la pantalla no tiene decodificador	a kijelzőnek nincs dekódere ehhez:
+pide más de lo que decodifica la pantalla	többet kér, mint amit a kijelző dekódolni tud
+No compatible con esta pantalla	Nem kompatibilis ezzel a kijelzővel
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Alakítsd át H.264 formátumba, 720p vagy 1080p fekvő, 30 képkocka/másodperc
+Sin miniatura	Nincs bélyegkép
+Leer varios datos por consulta	Több adat lekérése egyszerre
+Tu escáner no lo entiende: NordDrive lee de a un dato. Actívalo para volver a probar	A szkenner nem támogatja: a NordDrive egyesével olvassa az adatokat. Kapcsold be az újrapróbáláshoz
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Gyorsabb. Kapcsold ki, ha a szkenner folyton lecsatlakozik
+Miniatura tomada del video	Bélyegkép a videóból
+Enorme	Óriási
+«Muy grande» y «Enorme» también agrandan los nombres	Az «Extra nagy» és az «Óriási» a neveket is felnagyítja
+Buscar carátulas en internet	Albumborító keresése az interneten
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Ha a dal borító nélkül érkezik (pl. Bluetooth-on), a MusicBrainz és a Cover Art Archive oldalon, ha ott nincs, az iTunes-ban vagy a Deezeren keresi meg. Csak a cím és az előadó kerül elküldésre
+Borrar carátulas guardadas	Mentett borítók törlése
+Las que se bajaron de internet y se guardaron en el equipo	Az internetről letöltött és az eszközön mentett borítók
+Carátulas borradas	Borítók törölve
+Probando…	Tesztelés…
+Probar la búsqueda de carátulas	Borítókeresés tesztelése
+Prueba cada servidor con la canción que suena y muestra el error exacto	Minden szervert tesztel az éppen szóló dallal, és megmutatja a pontos hibát
+Prueba de carátulas	Borítóteszt
+Se guarda en StradaDiag/caratulas.txt	Mentve ide: StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Navigálás ide
+Posición del carro	Az autó helyzete
+Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	Lent: navigáció közben többet látsz az előtted lévő útból (haladási irányú térképpel)
+Centro	Középen
+Abajo	Lent
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Üdvözlés indításkor
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Egy fény suhan el a logó és a név mögött, minden kivilágosodik, és köszönt (kb. 7 másodperc). Koppints a kihagyáshoz
+Saludo por voz	Hangos köszöntés
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	A kijelző hangjával, internet nélkül. Ha nincs hang a nyelvedhez, csak a szöveg jelenik meg
+Ver la bienvenida	Üdvözlés megtekintése
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Hogy a neveden köszöntsön, írd be: Járműved → A neved
+No se encontró una voz en esta pantalla	Ezen a kijelzőn nem található hang
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	Ehhez a nyelvhez nincs hang ezen a kijelzőn: csak a szöveg látszik
+Exportar la app de Bluetooth de fábrica	Gyári Bluetooth-alkalmazás exportálása
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que NordDrive aprenda a leerla. Sin ADB	Ha a Bluetooth-zene nem jelenik meg a kezdőképernyőn: mentsd az alkalmazást egy .zip fájlba (a kijelzőre vagy pendrive-ra), küldd el, és a NordDrive megtanulja olvasni. ADB nélkül
+Exportar app Bluetooth	Bluetooth-alkalmazás exportálása
+No se encontraron apps de Bluetooth de fábrica	Nem található gyári Bluetooth-alkalmazás
+Todas las de Bluetooth y música de fábrica (recomendado)	Minden gyári Bluetooth- és zenealkalmazás (ajánlott)
+detectada	észlelve
+¿Qué app exportar?	Melyik alkalmazást exportáljam?
+¿Dónde guardar el archivo?	Hová mentsem a fájlt?
+No se pudo exportar	Nem sikerült exportálni
+No se pudo guardar el archivo	Nem sikerült menteni a fájlt
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Csatold ezt a .zip fájlt a GitHub-bejelentésedhez (vagy ahhoz az üzenethez, amelyben kérték). Ha nagyobb 25 MB-nál, töltsd fel a Google Drive-ra, és oszd meg a linket.
+Exportación lista	Az exportálás kész
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Letisztult kártyák három oszlopban a kiemelőszíneddel: magas lejátszó nagy borítóval (oldalra elrejthető, és a térkép megnő), a térkép a városoddal, nagy óra, a következő napok időjárása és a következő karbantartás három alkalmazás-parancsikonnal. Az alkalmazássáv alul vagy oldalt kap helyet.
+Acceso directo	Parancsikon
+Cambiar la app	Alkalmazás cseréje
+Quitar el acceso	Parancsikon eltávolítása
+No se pudo abrir la app. Déjala presionada para elegir otra.	Nem sikerült megnyitni az alkalmazást. Tartsd lenyomva, és válassz másikat.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	El van rejtve: Alkalmazássáv → Sáv elrendezése. Oldalt a kártyák egészen lenyúlnak.
+A los costados, las tarjetas llegan hasta abajo.	Oldalt a kártyák egészen lenyúlnak.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Tabletta alakú műszerfal a kiemelőszíneddel: a sportos sebességmérő és a térkép körökben, középen a logóval, a lapján pedig az idő, az időjárás és a dátum. Húzd el a tablettát a térkép nagyításához vagy egy videóhoz. Alul a lejátszó kerek borítóval és a következő karbantartásaid (oldaluk felcserélhető). Az alkalmazássáv oldalt vagy alul lehet.
+Próximos mantenimientos	Következő karbantartások
+Los mantenimientos van del otro lado.	A karbantartások a másik oldalra kerülnek.
+A un costado o abajo de todo.	Oldalt vagy legalul.
+Está oculta en Barra de apps → Diseño de la barra.	El van rejtve: Alkalmazássáv → Sáv elrendezése.

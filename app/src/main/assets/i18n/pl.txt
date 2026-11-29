@@ -455,7 +455,7 @@ Orientación del mapa	Orientacja mapy
 El mapa apunta	Mapa wskazuje
 Según tu dirección: gira con el carro mientras te mueves	Zgodnie z kierunkiem jazdy: obraca się wraz z samochodem podczas jazdy
 Norte arriba	Północ u góry
-Según tu dirección	godnie z kierunkiem jazdy
+Según tu dirección	zgodnie z kierunkiem jazdy
 Último cambio	Ostatnia wymiana
 Corregir el último cambio	Popraw ostatnią zmianę
 ¿Tu tablero marca kilómetros o millas?	Czy Twoja deska rozdzielcza pokazuje kilometry czy mile?
@@ -637,7 +637,7 @@ TLS listo ({}), {} raíces, {} omitidas	TLS gotowy ({}), {} certyfikatów głów
 TLS no disponible: {}	TLS niedostępne: {}
 Íconos de Wi-Fi y Bluetooth arriba	Ikony Wi-Fi i Bluetooth na górze
 Bluetooth: estado del celular desde la app de fábrica; toca para abrirla	Bluetooth: stan telefonu według aplikacji systemowej; dotknij, aby ją otworzyć
-Tema según el modo oscuro del sistema	Bluetooth: stan telefonu według aplikacji systemowej; dotknij, aby ją otworzyć
+Tema según el modo oscuro del sistema	Motyw zgodny z trybem ciemnym systemu
 Pantallas que lo cambian (p. ej. con las luces)	Ekrany, które go przełączają (np. światłami)
 el sistema está en modo oscuro	system jest w trybie ciemnym
 el sistema está en modo claro	system jest w trybie jasnym
@@ -706,11 +706,11 @@ En la tarjeta del vehículo. Toma el color de acento	Na karcie pojazdu. Używa k
 Digital	Cyfrowy
 Analógico	Analog
 Mixto	Mieszane
-Velocímetro sobre el mapa	Mieszane
+Velocímetro sobre el mapa	Prędkościomierz na mapie
 Redondo, en una esquina del mapa (en vez de la velocidad de arriba)	Okrągły, w rogu mapy (zamiast prędkości na górze)
 Mantenimiento	Konserwacja
 Otros mantenimientos	Pozostała konserwacja
-Agregar mantenimiento	Dodaj pezegląd
+Agregar mantenimiento	Dodaj przegląd
 Filtros, bujías, frenos, correa, SOAT… Avisa por kilómetros, por tiempo o lo que llegue primero	Filtry, świece zapłonowe, hamulce, pasek, ubezpieczenie… Przypomina Ci o odległości, czasie lub cokolwiek nastąpi wcześniej
 Filtro de aire	Filtr powietrza
 Bujías	Świece zapłonowe
@@ -1769,3 +1769,180 @@ Aplicar ahora	Zastosuj teraz
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	Odblokowuje się darowizną 5 USD albo 8 USD za dwa motywy. Wszystkie funkcje NordDrive pozostają darmowe.
 Usar la velocidad del escáner	Używaj prędkości ze skanera
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	Gdy skaner jest podłączony, ekran główny pokazuje prędkość samochodu zamiast prędkości z GPS: dokładniej i bez opóźnienia
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000). Cable USB: conéctalo a la pantalla y acepta el permiso que pide Android.\n3. Elígelo arriba en «Escáner».	1. Podłącz skaner ELM327 do gniazda OBD (pod kierownicą) i włącz zapłon.\n2. Bluetooth: sparuj go z PIN 1234 lub 0000. Wi-Fi: połącz radioodtwarzacz z siecią skanera i wpisz jego IP i port (prawie zawsze 192.168.0.10:35000). Kabel USB: podłącz go do ekranu i zaakceptuj uprawnienie, o które prosi Android.\n3. Wybierz go powyżej w „Skaner”.
+Escáner por cable USB	Skaner na kabel USB
+Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)	Kabel ELM327 USB (układy CH340, FTDI, PL2303 lub CP2102)
+Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar	Sparowany Bluetooth, Wi-Fi (IP i port), kabel USB lub symulowany samochód do testów
+No veo ningún escáner USB conectado. Conecta el cable ELM327 USB a la pantalla (si hace falta, con un adaptador OTG), enchúfalo en el conector OBD con el contacto puesto y vuelve a intentar. Sirven los cables con chip CH340, FTDI, PL2303 o CP2102.	Nie widzę żadnego podłączonego skanera USB. Podłącz kabel ELM327 USB do ekranu (w razie potrzeby przez przejściówkę OTG), włóż go do gniazda OBD przy włączonym zapłonie i spróbuj ponownie. Działają kable z układem CH340, FTDI, PL2303 lub CP2102.
+No veo el cable USB del escáner: revisa que esté conectado	Nie widzę kabla USB skanera: sprawdź, czy jest podłączony
+Falta el permiso para usar el cable USB: acéptalo en la pantalla	Brak uprawnienia do kabla USB: zaakceptuj je na ekranie
+El cable USB no responde como un escáner ELM327	Kabel USB nie odpowiada jak skaner ELM327
+Este cable USB no parece un escáner	Ten kabel USB nie wygląda na skaner
+Android no dejó abrir el cable USB	Android nie pozwolił otworzyć kabla USB
+Este equipo no tiene USB para accesorios	To urządzenie nie ma USB dla akcesoriów
+No se pudo preparar el cable USB	Nie udało się przygotować kabla USB
+El cable USB no tiene canal de datos	Kabel USB nie ma kanału danych
+Otra app está usando el cable USB	Inna aplikacja używa kabla USB
+El cable USB no aceptó la velocidad	Kabel USB nie przyjął prędkości
+Se desconectó el cable USB	Kabel USB został odłączony
+Apps de Android Auto / CarPlay con notificación: {} · multimedia: {}	Aplikacje Android Auto / CarPlay z powiadomieniem: {} · multimedia: {}
+▶ sin nada sonando abre tu app de música: {}	▶ gdy nic nie gra, otwiera twoją aplikację muzyczną: {}
+no (Android Auto / CarPlay conectado)	nie (Android Auto / CarPlay połączone)
+Música de cualquier app (Android 5+): {}	Muzyka z dowolnej aplikacji (Android 5+): {}
+no aplica en este Android	niedostępne w tym Androidzie
+acceso a notificaciones {} · lector conectado {}	dostęp do powiadomień {} · czytnik połączony {}
+SÍ	TAK
+NO	NIE
+Sonido de música en el sistema: {}	Dźwięk muzyki w systemie: {}
+Sesiones multimedia: {}	Sesje multimedialne: {}
+ninguna (ninguna app publica lo que suena)	brak (żadna aplikacja nie publikuje, co gra)
+el lector no arrancó	czytnik się nie uruchomił
+sin acceso ({})	brak dostępu ({})
+Pantalla HCN (servicio sourceinfo): {}	Ekran HCN (usługa sourceinfo): {}
+no aplica (esta pantalla no es HCN)	nie dotyczy (ten ekran nie jest HCN)
+no se probó	nie sprawdzono
+conectado, se consulta cada 2 s (sin avisos)	połączono, sprawdzane co 2 s (bez powiadomień)
+conectado, con avisos del servicio	połączono, z powiadomieniami usługi
+Bluetooth del sistema (AVRCP): {}	Bluetooth systemu (AVRCP): {}
+ningún aviso	brak powiadomień
+{} avisos, el último hace {} s: {}	{} powiadomień, ostatnie {} s temu: {}
+Tráfico en vivo: {}	Ruch na żywo: {}
+activo	aktywny
+inactivo	nieaktywny
+fuente del equipo: {}	źródło urządzenia: {}
+última lectura: {}	ostatni odczyt: {}
+avisos recibidos: {}	otrzymane powiadomienia: {}
+etiquetas del archivo: {}	tagi pliku: {}
+{} s, hace {} s	{} s, {} s temu
+simulado (gancho de prueba)	symulowane (hak testowy)
+leída: «{}» — {} · {}/{} s · {}	odczytano: «{}» — {} · {}/{} s · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} s
+sonando	gra
+en pausa	wstrzymane
+estado ?	stan ?
+Gris magnético	Szary magnetyczny
+Blanco perla	Biel perłowa
+Negro profundo	Głęboka czerń
+Gris platino	Szary platynowy
+Grafito	Grafit
+Rojo carrera	Wyścigowa czerwień
+Azul ártico	Arktyczny błękit
+Beige moderno	Nowoczesny beż
+Próximo mantenimiento	Następny przegląd
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	Samochód motywu Carbono widziany z góry. Możesz go też zmienić, przytrzymując samochód.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Czyste karty na teksturowanym tle z włókna węglowego z miękkim światłem od dołu (lub perłowa szarość w trybie jasnym). Twój pojazd w dużym rozmiarze z prędkościomierzem i dwoma najbliższymi przeglądami, mapa z odtwarzaczem i pogodą nad nią oraz pasek aplikacji w kształcie pigułki.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	Obroty obok prędkościomierza
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Mały obrotomierz obok, z obrotami ze skanera OBD (tylko gdy jest połączony)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Licznik przebiegu
+Kilometraje del auto (escáner OBD)	Przebieg auta (skaner OBD)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Przebieg auta wynosi {} i nadszedł czas na wymianę oleju (co {}).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	W środkowej karcie
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Mapa i wideo: przesuń kartę, aby przejść z mapy do filmów z pamięci i pendrive'ów
+Mapa y video	Mapa i wideo
+Carpeta de videos	Folder z filmami
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Dotknij, aby wybrać. Bez wyboru przeszukuje całą pamięć i pendrive'y
+Todas	Wszystkie
+Video en movimiento	Wideo w czasie jazdy
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Powyżej 5 km/h. Prawo zabrania oglądania wideo podczas jazdy
+Tapar siempre	Zawsze zakrywaj
+Sin permiso de almacenamiento no se pueden buscar videos	Bez dostępu do pamięci nie można szukać filmów
+Buscando videos…	Szukam filmów…
+videos	filmów
+No se puede reproducir aquí	Nie można tu odtworzyć
+ábrelo en pantalla completa	otwórz na pełnym ekranie
+Buscando videos en la memoria y las USB…	Szukam filmów w pamięci i na pendrive'ach…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Brak filmów. Skopiuj filmy (MP4 lub MKV) do pamięci lub na pendrive albo wybierz folder w Ustawienia → Mapa i pogoda.
+Ver en pantalla completa	Oglądaj na pełnym ekranie
+No hay una app de video para la pantalla completa	Brak aplikacji wideo do pełnego ekranu
+¿Quieres seguir viendo el video?	Chcesz dalej oglądać wideo?
+Imagen en pausa mientras manejas · el audio sigue	Obraz wstrzymany podczas jazdy · dźwięk gra dalej
+Solo se muestra con el carro detenido	Wyświetla się tylko, gdy auto stoi
+Sin GPS ni escáner no se sabe si el carro va andando	Bez GPS ani skanera nie wiadomo, czy auto jedzie
+Elegir video	Wybierz wideo
+Cuidado al manejar	Uwaga podczas jazdy
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Patrz na drogę. Oglądanie wideo podczas jazdy jest niebezpieczne i w wielu krajach zabronione. Jeśli kontynuujesz, robisz to na własną odpowiedzialność.
+Seguir viendo	Oglądaj dalej
+Almacenamientos	Pamięci
+No hay videos en esta carpeta	Brak filmów w tym folderze
+Sin videos	Brak filmów
+Reproduciendo	Odtwarzanie
+Miniatura en curso: se abre igual	Trwa tworzenie miniatury: otwieranie mimo to
+Abrir	Otwórz
+reintento	ponowna próba
+Preparado	Gotowe
+Primer cuadro	Pierwsza klatka
+sin imagen	brak obrazu
+La pantalla no puede mostrar la imagen de este video	Ekran nie może wyświetlić obrazu tego wideo
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Przytrzymaj przycisk pełnego ekranu, aby otworzyć je w VLC lub innej aplikacji
+Ningún video de la lista se pudo abrir	Nie udało się otworzyć żadnego wideo z listy
+sin video	brak wideo
+Diagnóstico del video	Diagnostyka wideo
+Formato de cada video y lo que decodifica la pantalla	Format każdego wideo i co ekran potrafi zdekodować
+Decodificadores de video	Dekodery wideo
+Últimos videos	Ostatnie wideo
+Todavía no se ha abierto ningún video	Nie otwarto jeszcze żadnego wideo
+Se guarda en StradaDiag/video.txt	Zapisano w StradaDiag/video.txt
+se leen con el video detenido	odczytywane przy zatrzymanym wideo
+la pantalla no tiene decodificador	ekran nie ma dekodera
+pide más de lo que decodifica la pantalla	wymaga więcej, niż ekran potrafi zdekodować
+No compatible con esta pantalla	Niezgodne z tym ekranem
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Przekonwertuj na H.264 720p lub 1080p w poziomie, 30 klatek na sekundę
+Sin miniatura	Brak miniatury
+Leer varios datos por consulta	Odczytuj kilka danych na zapytanie
+Tu escáner no lo entiende: NordDrive lee de a un dato. Actívalo para volver a probar	Twój skaner tego nie obsługuje: NordDrive czyta dane pojedynczo. Włącz, aby spróbować ponownie
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Szybciej. Wyłącz, jeśli skaner ciągle się rozłącza
+Miniatura tomada del video	Miniatura pobrana z filmu
+Enorme	Ogromny
+«Muy grande» y «Enorme» también agrandan los nombres	«Bardzo duży» i «Ogromny» powiększają też nazwy
+Buscar carátulas en internet	Szukaj okładek w internecie
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Jeśli utwór przychodzi bez okładki (np. przez Bluetooth), jest ona wyszukiwana w MusicBrainz i Cover Art Archive, a jeśli jej tam nie ma, w iTunes lub Deezerze. Wysyłany jest tylko tytuł i wykonawca
+Borrar carátulas guardadas	Usuń zapisane okładki
+Las que se bajaron de internet y se guardaron en el equipo	Pobrane z internetu i zapisane w urządzeniu
+Carátulas borradas	Okładki usunięte
+Probando…	Testowanie…
+Probar la búsqueda de carátulas	Przetestuj wyszukiwanie okładek
+Prueba cada servidor con la canción que suena y muestra el error exacto	Testuje każdy serwer z odtwarzanym utworem i pokazuje dokładny błąd
+Prueba de carátulas	Test okładek
+Se guarda en StradaDiag/caratulas.txt	Zapisano w StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Nawiguj tutaj
+Posición del carro	Pozycja samochodu
+Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	Na dole: podczas nawigacji widać więcej drogi przed tobą (z mapą zgodną z kierunkiem jazdy)
+Centro	Środek
+Abajo	Na dole
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Powitanie przy uruchomieniu
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Światło przesuwa się za logo i nazwą, wszystko się rozświetla i wita cię (ok. 7 sekund). Dotknij, aby pominąć
+Saludo por voz	Powitanie głosowe
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Głosem ekranu, bez internetu. Jeśli nie ma głosu dla twojego języka, pojawia się tylko tekst
+Ver la bienvenida	Zobacz powitanie
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Aby witało cię po imieniu, wpisz je w Twój pojazd → Twoje imię
+No se encontró una voz en esta pantalla	Nie znaleziono głosu na tym ekranie
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	Brak głosu dla tego języka na tym ekranie: wyświetlany jest tylko tekst
+Exportar la app de Bluetooth de fábrica	Eksportuj fabryczną aplikację Bluetooth
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que NordDrive aprenda a leerla. Sin ADB	Jeśli muzyka z Bluetooth nie pojawia się na ekranie głównym: zapisz tę aplikację w pliku .zip (na ekranie lub na pendrivie), wyślij go, a NordDrive nauczy się ją odczytywać. Bez ADB
+Exportar app Bluetooth	Eksportuj aplikację Bluetooth
+No se encontraron apps de Bluetooth de fábrica	Nie znaleziono fabrycznych aplikacji Bluetooth
+Todas las de Bluetooth y música de fábrica (recomendado)	Wszystkie fabryczne aplikacje Bluetooth i muzyczne (zalecane)
+detectada	wykryta
+¿Qué app exportar?	Którą aplikację wyeksportować?
+¿Dónde guardar el archivo?	Gdzie zapisać plik?
+No se pudo exportar	Nie udało się wyeksportować
+No se pudo guardar el archivo	Nie udało się zapisać pliku
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Dołącz ten plik .zip do swojego zgłoszenia na GitHubie (lub do wiadomości, w której cię o niego poproszono). Jeśli ma ponad 25 MB, wgraj go na Dysk Google i udostępnij link.
+Exportación lista	Eksport gotowy
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Stonowane karty w trzech kolumnach w Twoim kolorze akcentu: wysoki odtwarzacz z dużą okładką (chowa się na bok, a mapa się powiększa), mapa z Twoim miastem, duży zegar, pogoda na kolejne dni i najbliższy serwis z trzema skrótami do aplikacji. Pasek aplikacji jest na dole lub z boku.
+Acceso directo	Skrót
+Cambiar la app	Zmień aplikację
+Quitar el acceso	Usuń skrót
+No se pudo abrir la app. Déjala presionada para elegir otra.	Nie udało się otworzyć aplikacji. Przytrzymaj, aby wybrać inną.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	Jest ukryty w Pasek aplikacji → Układ. Po bokach karty sięgają do samego dołu.
+A los costados, las tarjetas llegan hasta abajo.	Po bokach karty sięgają do samego dołu.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Kokpit w kształcie pigułki w Twoim kolorze akcentu: sportowy prędkościomierz i mapa w okręgach z logo pośrodku oraz godzina, pogoda i data na jego zakładce. Przesuń pigułkę, aby powiększyć mapę lub obejrzeć wideo. Poniżej odtwarzacz z okrągłą okładką i najbliższe serwisy (możesz zamienić ich strony). Pasek aplikacji może być z boku lub na dole.
+Próximos mantenimientos	Najbliższe serwisy
+Los mantenimientos van del otro lado.	Serwisy będą po drugiej stronie.
+A un costado o abajo de todo.	Z boku lub na samym dole.
+Está oculta en Barra de apps → Diseño de la barra.	Jest ukryty w Pasek aplikacji → Układ.

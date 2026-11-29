@@ -34,17 +34,17 @@
 - 🎵 **Tu música:** título, artista y tiempo de lo que suena por Bluetooth, con controles grandes. Con Android Auto, también la carátula.
 - ⏱️ **Velocímetro**, clima, reloj y **recordatorio de cambio de aceite**.
 - 🚗 **Foto de tu vehículo** en su recuadro (si quieres, le quitas el fondo).
-- 🔧 **Escáner OBD-II (opcional):** con un ELM327 por Bluetooth clásico o Wi-Fi, un panel encima de cualquier tema con temperatura, batería y RPM, alertas por voz, códigos de falla explicados sin internet, gráficos en vivo, IA opcional con tu propia clave y una guía dentro de la app. Viene apagado.
+- 🔧 **Escáner OBD-II (opcional):** con un ELM327 por Bluetooth clásico, Wi-Fi o cable USB, un panel encima de cualquier tema con temperatura, batería y RPM, alertas por voz, códigos de falla explicados sin internet, gráficos en vivo, IA opcional con tu propia clave y una guía dentro de la app. Viene apagado.
 
 **Diseña tu inicio**
-- **Temas:** Clásico (con 10 colores), **Aurora** y **Cobalto** gratis, y **Faro** (tu carro visto desde arriba con los faros encendidos), que se desbloquea con una donación de 5 USD en Ko-fi. Cada uno en versión oscura y clara.
+- **Temas:** Clásico (con 10 colores), **Aurora** y **Cobalto** gratis, **Faro** (tu carro visto desde arriba con los faros encendidos), **Carbono** (tarjetas limpias sobre un fondo azul noche o seda clara, con tu carro en grande en 8 colores) **Premium Cards** (tres columnas de tarjetas sobrias con un reproductor que se esconde para agrandar el mapa) y **Sport Cockpit** (un tablero en píldora con el velocímetro deportivo y el mapa redondos; desliza para agrandar el mapa), que se desbloquean con una donación en Ko-fi o un aporte único en GitHub Sponsors: uno por 5 USD o dos por 8 USD. Cada uno en versión oscura y clara.
 - Reproductor a la izquierda o a la derecha, tarjeta del vehículo visible u oculta, Android Auto y CarPlay plegables.
 - Barra de botones **normal, compacta o lateral** (con reproductor vertical para pantallas anchas como 1280×480).
 - Modo **claro, oscuro o automático** (por horario, con el amanecer y el atardecer o siguiendo al sistema).
 
 **A tu medida**
 - Cada botón de la barra abre la app o la función que quieras. Oculta las apps que no usas.
-- 12 idiomas (español, inglés, portugués, francés, italiano, alemán, malayo, árabe, turco, chino, húngaro y polaco), km/h o mph.
+- 13 idiomas (español, inglés, portugués, francés, italiano, alemán, malayo, árabe, turco, chino, húngaro, polaco y ruso), km/h o mph.
 - Avisos de actualización con código QR. Pesa **alrededor de 1,5 MB**.
 
 👉 Novedades de cada versión en [Releases](https://github.com/lordnordic-debug/StradaOS/releases).
@@ -97,7 +97,16 @@ Sin cuentas, anuncios ni analíticas. Tu ubicación se usa solo en el equipo. De
 
 ## ☕ Apoya el proyecto
 
-StradaOS es y seguirá siendo gratis. Si te sirvió, dale una ⭐ a este repositorio o invítame un café en **[ko-fi.com/stradaos](https://ko-fi.com/stradaos)**. Reportes, ideas y traducciones son bienvenidos: lee [CONTRIBUTING.md](CONTRIBUTING.md).
+StradaOS es y seguirá siendo gratis. Si te sirvió, dale una ⭐ a este repositorio o apóyalo en **[ko-fi.com/stradaos](https://ko-fi.com/stradaos)** (tarjeta o PayPal, sin cuenta) o como patrocinador en **[GitHub Sponsors](https://github.com/sponsors/lordnordic-debug)**. Reportes, ideas y traducciones son bienvenidos: lee [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### 👥 Contribuidores
+
+Gracias a cada persona que ha aportado código, traducciones o pruebas:
+
+<table>
+<tr><td align="center"><a href="https://github.com/lordnordic-debug"><img src="https://avatars.githubusercontent.com/u/293109340?v=4&s=80" width="64" height="64" alt="lordnordic-debug"><br><sub>lordnordic-debug</sub></a></td><td align="center"><a href="https://github.com/nothanks91"><img src="https://avatars.githubusercontent.com/u/21056650?v=4&s=80" width="64" height="64" alt="nothanks91"><br><sub>nothanks91</sub></a></td><td align="center"><a href="https://github.com/mryusufcan"><img src="https://avatars.githubusercontent.com/u/36123888?v=4&s=80" width="64" height="64" alt="mryusufcan"><br><sub>mryusufcan</sub></a></td><td align="center"><a href="https://github.com/imccyu"><img src="https://avatars.githubusercontent.com/u/276526105?v=4&s=80" width="64" height="64" alt="imccyu"><br><sub>imccyu</sub></a></td><td align="center"><a href="https://github.com/9M2PJU"><img src="https://avatars.githubusercontent.com/u/991353?v=4&s=80" width="64" height="64" alt="9M2PJU"><br><sub>9M2PJU</sub></a></td></tr>
+<tr><td align="center"><a href="https://github.com/MartinDean07"><img src="https://avatars.githubusercontent.com/u/81487973?v=4&s=80" width="64" height="64" alt="MartinDean07"><br><sub>MartinDean07</sub></a></td><td align="center"><a href="https://github.com/darlo-Pl"><img src="https://avatars.githubusercontent.com/u/357112707?v=4&s=80" width="64" height="64" alt="darlo-Pl"><br><sub>darlo-Pl</sub></a></td><td align="center"><a href="https://github.com/Jaacern"><img src="https://avatars.githubusercontent.com/u/135047165?v=4&s=80" width="64" height="64" alt="Jaacern"><br><sub>Jaacern</sub></a></td><td align="center"><a href="https://github.com/gugezhushou789-dotcom"><img src="https://avatars.githubusercontent.com/u/304327512?v=4&s=80" width="64" height="64" alt="gugezhushou789-dotcom"><br><sub>gugezhushou789-dotcom</sub></a></td></tr>
+</table>
 
 <a href="https://github.com/lordnordic-debug/StradaOS/graphs/contributors"><img src="https://contrib.rocks/image?repo=lordnordic-debug/StradaOS"></a>
 
@@ -111,7 +120,7 @@ StradaOS es un proyecto independiente, no afiliado a Google, Apple ni a ningún 
 
 ### English
 
-**StradaOS** is a free, ad-free, open-source launcher for Android car head units (Android 4.1+, about 1.5 MB). It installs like any app, without flashing. Live and **offline maps** (download your country from the app) with optional turn-by-turn navigation, themes (Classic, Aurora, Cobalto and Faro), an optional OBD-II scanner panel with voice alerts and trouble codes, Android Auto and CarPlay buttons, a media card for Bluetooth and Android Auto, speedometer, weather, oil change reminder, a customizable layout (player left or right, compact or side bar), light/dark themes, portrait layout, settings backup to USB and 11 languages. *Why “OS”? It stands for **Open Source**: StradaOS is a launcher, not an operating system, and “Strada” means “road” in Italian.* [Website](https://lordnordic-debug.github.io/StradaOS/?lang=en) · [Download](https://github.com/lordnordic-debug/StradaOS/releases/latest)
+**StradaOS** is a free, ad-free, open-source launcher for Android car head units (Android 4.1+, about 1.5 MB). It installs like any app, without flashing. Live and **offline maps** (download your country from the app) with optional turn-by-turn navigation, themes (Classic, Aurora, Cobalto, Faro, Carbono, Premium Cards and Sport Cockpit), an optional OBD-II scanner panel with voice alerts and trouble codes, Android Auto and CarPlay buttons, a media card for Bluetooth and Android Auto, speedometer, weather, oil change reminder, a customizable layout (player left or right, compact or side bar), light/dark themes, portrait layout, settings backup to USB and 11 languages. *Why “OS”? It stands for **Open Source**: StradaOS is a launcher, not an operating system, and “Strada” means “road” in Italian.* [Website](https://lordnordic-debug.github.io/StradaOS/?lang=en) · [Download](https://github.com/lordnordic-debug/StradaOS/releases/latest)
 
 ### Português
 

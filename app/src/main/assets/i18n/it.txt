@@ -1702,3 +1702,268 @@ Aplicar ahora	Applica ora
 Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis.	Si sblocca con una donazione di 5 USD, o 8 USD per due temi. Tutte le funzioni di NordDrive restano gratuite.
 Usar la velocidad del escáner	Usa la velocità dello scanner
 Con el escáner conectado, el inicio muestra la velocidad del carro en vez de la del GPS: más exacta y sin retraso	Con lo scanner collegato, la home mostra la velocità dell'auto invece di quella del GPS: più precisa e senza ritardo
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Bluetooth: emparéjalo con la clave 1234 o 0000. Wi-Fi: conecta la pantalla a la red del escáner y escribe su IP y puerto (casi siempre 192.168.0.10:35000). Cable USB: conéctalo a la pantalla y acepta el permiso que pide Android.\n3. Elígelo arriba en «Escáner».	1. Inserisci lo scanner ELM327 nella presa OBD (sotto il volante) e accendi il quadro.\n2. Bluetooth: associalo con il PIN 1234 o 0000. Wi-Fi: collega l'autoradio alla rete dello scanner e scrivi IP e porta (quasi sempre 192.168.0.10:35000). Cavo USB: collegalo allo schermo e accetta il permesso che chiede Android.\n3. Sceglilo sopra in «Scanner».
+Escáner por cable USB	Scanner via cavo USB
+Cable ELM327 USB (chips CH340, FTDI, PL2303 o CP2102)	Cavo ELM327 USB (chip CH340, FTDI, PL2303 o CP2102)
+Bluetooth emparejado, Wi-Fi (IP y puerto), cable USB o un auto simulado para probar	Bluetooth associato, Wi-Fi (IP e porta), cavo USB o un'auto simulata per provare
+No veo ningún escáner USB conectado. Conecta el cable ELM327 USB a la pantalla (si hace falta, con un adaptador OTG), enchúfalo en el conector OBD con el contacto puesto y vuelve a intentar. Sirven los cables con chip CH340, FTDI, PL2303 o CP2102.	Non vedo nessuno scanner USB collegato. Collega il cavo ELM327 USB allo schermo (se serve, con un adattatore OTG), inseriscilo nella presa OBD con il quadro acceso e riprova. Funzionano i cavi con chip CH340, FTDI, PL2303 o CP2102.
+No veo el cable USB del escáner: revisa que esté conectado	Non vedo il cavo USB dello scanner: controlla che sia collegato
+Falta el permiso para usar el cable USB: acéptalo en la pantalla	Manca il permesso per usare il cavo USB: accettalo sullo schermo
+El cable USB no responde como un escáner ELM327	Il cavo USB non risponde come uno scanner ELM327
+Este cable USB no parece un escáner	Questo cavo USB non sembra uno scanner
+Android no dejó abrir el cable USB	Android non ha permesso di aprire il cavo USB
+Este equipo no tiene USB para accesorios	Questo dispositivo non ha USB per accessori
+No se pudo preparar el cable USB	Impossibile preparare il cavo USB
+El cable USB no tiene canal de datos	Il cavo USB non ha un canale dati
+Otra app está usando el cable USB	Un'altra app sta usando il cavo USB
+El cable USB no aceptó la velocidad	Il cavo USB non ha accettato la velocità
+Se desconectó el cable USB	Il cavo USB è stato scollegato
+Panel de datos	Pannello dati
+Datos del panel	Dati del pannello
+Máximo 6 datos	Massimo 6 dati
+Hasta 6 datos del escáner, por ejemplo RPM, velocidad, refrigerante y consumo	Fino a 6 dati dello scanner, per esempio giri, velocità, liquido di raffreddamento e consumo
+Conecta tu escáner OBD-II	Collega il tuo scanner OBD-II
+1. Enchufa el escáner ELM327 en el conector OBD (bajo el volante) y pon el contacto.\n2. Si es Bluetooth, emparéjalo primero en los ajustes de Bluetooth del equipo (clave 1234 o 0000).\n3. Toca ⚙ para elegirlo y luego Conectar.\n\nStradaOS vigila la temperatura, el voltaje, la mezcla y los códigos de falla, y te avisa por voz aunque estés en otra app.	1. Inserisci lo scanner ELM327 nella presa OBD (sotto il volante) e accendi il quadro.\n2. Se è Bluetooth, abbinalo prima nelle impostazioni Bluetooth del dispositivo (PIN 1234 o 0000).\n3. Tocca ⚙ per sceglierlo e poi Connetti.\n\nStradaOS controlla temperatura, tensione, miscela e codici di errore e ti avvisa a voce anche se sei in un'altra app.
+Elegir escáner	Scegli scanner
+Probar con un auto simulado	Prova con un'auto simulata
+Todo normal por ahora.	Tutto normale per ora.
+Sin monitor activo.	Nessun monitor attivo.
+El auto no tiene códigos guardados.	L'auto non ha codici memorizzati.
+Se revisan al conectar y cada 30 segundos.	Vengono controllati alla connessione e ogni 30 secondi.
+Toca para ver qué hacer	Tocca per vedere cosa fare
+Hace {} min	{} min fa
+Para que una IA explique los códigos, pon tu API key (Claude, Groq, Gemini u otra) en ⚙ → Inteligencia artificial. Las explicaciones se guardan en el equipo y después funcionan sin internet.	Perché un'IA spieghi i codici, inserisci la tua chiave API (Claude, Groq, Gemini o un'altra) in ⚙ → Intelligenza artificiale. Le spiegazioni vengono salvate sul dispositivo e poi funzionano senza internet.
+Se apaga la luz del motor y se borran los datos que usa el taller para diagnosticar. Si la falla sigue, el código volverá a aparecer. Anota los códigos antes.	La spia motore si spegne e vengono cancellati i dati che l'officina usa per la diagnosi. Se il guasto persiste, il codice tornerà. Annota i codici prima.
+Mi vehículo (para la IA)	Il mio veicolo (per l'IA)
+Encender el monitor al iniciar NordDrive	Attiva il monitor all'avvio di NordDrive
+Ej.: Kia Sorento 2010 2.4 bencina 4x4 automático	Es.: Kia Sorento 2010 2.4 benzina 4x4 automatico
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. Cada consulta la cobra tu proveedor con tu API key.	L'IA riceve solo il codice, il veicolo che hai scritto e i dati del motore, mai la tua posizione. Ogni richiesta te la addebita il tuo fornitore sulla tua chiave API.
+alerta sobre	avviso sopra
+alerta bajo	avviso sotto
+alerta sobre ±	avviso oltre ±
+Con el motor en marcha debe estar entre 13,5 y 14,8 V. Con el motor apagado, 12,4 a 12,8 V es normal.	A motore acceso deve stare tra 13,5 e 14,8 V. A motore spento, da 12,4 a 12,8 V è normale.
+Normal en marcha: 85 a 98 °C. También avisa si sube más de 4 °C por minuto sobre 95 °C.	Normale in marcia: da 85 a 98 °C. Avvisa anche se sale più di 4 °C al minuto sopra i 95 °C.
+Cuánto corrige el computador la mezcla. Positivo = le falta combustible (fuga de aire); negativo = le sobra.	Quanto la centralina corregge la miscela. Positivo = manca carburante (presa d'aria); negativo = ce n'è troppo.
+Solo informativo: este dato no genera alertas.	Solo informativo: questo dato non genera avvisi.
+VEHÍCULO	VEICOLO
+Qué muestra cada tarjeta	Cosa mostra ogni scheda
+Música, el monitor del vehículo (temperatura, voltaje, RPM y alertas) o un gráfico en vivo	La musica, il monitor del veicolo (temperatura, tensione, giri e avvisi) o un grafico in tempo reale
+Gráfico en vivo	Grafico in tempo reale
+Gráfico del reproductor	Grafico della scheda musica
+Dato del escáner que se grafica (últimos 5 minutos)	Dato dello scanner da tracciare (ultimi 5 minuti)
+Tarjeta del centro	Scheda centrale
+El mapa, el monitor del vehículo o un gráfico en vivo. Sin el mapa, Android Auto y CarPlay se abren desde la barra de botones	La mappa, il monitor del veicolo o un grafico in tempo reale. Senza la mappa, Android Auto e CarPlay si aprono dalla barra dei pulsanti
+Gráfico del centro	Grafico della scheda centrale
+Velocidad (GPS)	Velocità (GPS)
+Recuadro de la velocidad	Riquadro della velocità
+La velocidad del GPS o, en grande, otro dato del escáner (por ejemplo la temperatura del refrigerante)	La velocità del GPS o, in grande, un altro dato dello scanner (per esempio la temperatura del liquido di raffreddamento)
+Esta tarjeta	Questa scheda
+Cambiar esta tarjeta…	Cambia questa scheda…
+¿Qué dato graficar?	Quale dato tracciare?
+Cambiar qué muestra…	Cambia cosa mostra…
+◀  Mover a la izquierda	◀  Sposta a sinistra
+Mover a la derecha  ▶	Sposta a destra  ▶
+Ancho de la tarjeta…	Larghezza della scheda…
+Ancho de la tarjeta	Larghezza della scheda
+Volver al orden y tamaño de siempre	Torna all'ordine e alle dimensioni di sempre
+Ya está a la izquierda	È già a sinistra
+Ya está a la derecha	È già a destra
+Ancha	Larga
+Muy ancha	Molto larga
+✋  Ajustar con el dedo (mover y cambiar tamaño)	✋  Regola con il dito (sposta e ridimensiona)
+Arrastra la manija entre dos tarjetas para cambiar el ancho · arrastra una tarjeta para moverla	Trascina la maniglia tra due schede per cambiare la larghezza · trascina una scheda per spostarla
+se ajusta solo	si adatta da sé
+VIAJE	VIAGGIO
+ALTITUD	ALTITUDINE
+pendiente —	pendenza —
+Mantén presionado para reiniciar el viaje o cambiar los widgets	Tieni premuto per azzerare il viaggio o cambiare i widget
+Quitar este acceso	Rimuovi questo collegamento
+Acceso directo {}	Collegamento {}
+Altitud, pendiente y rumbo	Altitudine, pendenza e direzione
+Viaje (km, tiempo, consumo)	Viaggio (km, tempo, consumo)
+Dato del vehículo…	Dato del veicolo…
+Accesos directos (3 apps)	Collegamenti (3 app)
+Dato del vehículo	Dato del veicolo
+Widget	Widget
+Reiniciar el viaje	Azzera il viaggio
+Quitar la franja	Rimuovi la striscia
+Franja de widgets	Striscia di widget
+¿Qué dato mostrar?	Quale dato mostrare?
+Viaje reiniciado	Viaggio azzerato
+Quitar la franja de widgets de abajo	Rimuovi la striscia di widget in basso
+Franja de widgets debajo (altitud, viaje, apps…)	Striscia di widget in basso (altitudine, viaggio, app…)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo	Trascina le maniglie per cambiare le dimensioni · trascina una scheda per spostarla · tocca un widget per cambiarlo
+Agregar franja de widgets	Aggiungi striscia di widget
+Agregar un widget	Aggiungi un widget
+Ajustar tamaños con el dedo	Regola le dimensioni con il dito
+Quitar este widget	Rimuovi questo widget
+Accesos directos (apps)	Collegamenti (app)
+MÚSICA	MUSICA
+Música (canción y controles)	Musica (brano e comandi)
+Arrastra las manijas para cambiar tamaños · arrastra una tarjeta para moverla · toca un widget para cambiarlo · ✕ oculta una tarjeta	Trascina le maniglie per cambiare le dimensioni · trascina una scheda per spostarla · tocca un widget per cambiarlo · ✕ nasconde una scheda
+Ocultar la tarjeta del vehículo	Nascondi la scheda del veicolo
+Ocultar la tarjeta de música	Nascondi la scheda della musica
+Mostrar la tarjeta del vehículo	Mostra la scheda del veicolo
+Mostrar la tarjeta de música	Mostra la scheda della musica
+La IA recibe solo el código, el vehículo que escribiste y los datos del motor; nunca tu ubicación. El VIN solo se envía si lo activas aquí. Cada consulta la cobra tu proveedor con tu API key.	L'IA riceve solo il codice, il veicolo che hai scritto e i dati del motore, mai la tua posizione. Il VIN viene inviato solo se lo attivi qui. Ogni richiesta te la addebita il tuo fornitore sulla tua chiave API.
+Apps de Android Auto / CarPlay con notificación: {} · multimedia: {}	App di Android Auto / CarPlay con notifica: {} · multimediali: {}
+▶ sin nada sonando abre tu app de música: {}	▶ senza niente in riproduzione apre la tua app musicale: {}
+no (Android Auto / CarPlay conectado)	no (Android Auto / CarPlay collegato)
+Música de cualquier app (Android 5+): {}	Musica da qualsiasi app (Android 5+): {}
+no aplica en este Android	non disponibile su questo Android
+acceso a notificaciones {} · lector conectado {}	accesso alle notifiche {} · lettore collegato {}
+SÍ	SÌ
+NO	NO
+Sonido de música en el sistema: {}	Audio musicale nel sistema: {}
+Sesiones multimedia: {}	Sessioni multimediali: {}
+ninguna (ninguna app publica lo que suena)	nessuna (nessuna app pubblica cosa sta suonando)
+el lector no arrancó	il lettore non è partito
+sin acceso ({})	nessun accesso ({})
+Pantalla HCN (servicio sourceinfo): {}	Schermo HCN (servizio sourceinfo): {}
+no aplica (esta pantalla no es HCN)	non applicabile (questo schermo non è HCN)
+no se probó	non provato
+conectado, se consulta cada 2 s (sin avisos)	collegato, interrogato ogni 2 s (senza eventi)
+conectado, con avisos del servicio	collegato, con eventi del servizio
+Bluetooth del sistema (AVRCP): {}	Bluetooth di sistema (AVRCP): {}
+ningún aviso	nessun evento
+{} avisos, el último hace {} s: {}	{} eventi, l'ultimo {} s fa: {}
+Tráfico en vivo: {}	Traffico in tempo reale: {}
+activo	attivo
+inactivo	inattivo
+fuente del equipo: {}	sorgente del dispositivo: {}
+última lectura: {}	ultima lettura: {}
+avisos recibidos: {}	eventi ricevuti: {}
+etiquetas del archivo: {}	tag del file: {}
+{} s, hace {} s	{} s, {} s fa
+simulado (gancho de prueba)	simulato (gancio di prova)
+leída: «{}» — {} · {}/{} s · {}	letta: «{}» — {} · {}/{} s · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} s
+sonando	in riproduzione
+en pausa	in pausa
+estado ?	stato ?
+Gris magnético	Grigio magnetico
+Blanco perla	Bianco perla
+Negro profundo	Nero profondo
+Gris platino	Grigio platino
+Grafito	Grafite
+Rojo carrera	Rosso corsa
+Azul ártico	Blu artico
+Beige moderno	Beige moderno
+Próximo mantenimiento	Prossima manutenzione
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	L'auto del tema Carbono, vista dall'alto. Si cambia anche tenendo premuto sull'auto.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Schede pulite su uno sfondo carbonio con texture e una luce morbida dal basso (o grigio perla in chiaro). Il tuo veicolo in grande con il tachimetro e le due manutenzioni più vicine, la mappa con il lettore e il meteo sopra, e una barra delle app a pillola.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	Giri accanto al tachimetro
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Un piccolo contagiri accanto, con i giri dello scanner OBD (solo mentre è collegato)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Contachilometri
+Kilometraje del auto (escáner OBD)	Chilometraggio dell'auto (scanner OBD)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Il chilometraggio dell'auto è {} ed è ora del cambio dell'olio (ogni {}).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	Nella scheda centrale
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Mappa e video: scorri la scheda per passare dalla mappa ai video della memoria e delle chiavette USB
+Mapa y video	Mappa e video
+Carpeta de videos	Cartella dei video
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Tocca per scegliere. Se non ne scegli una, cerca in tutta la memoria e nelle chiavette USB
+Todas	Tutte
+Video en movimiento	Video in movimento
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Sopra i 5 km/h. La legge vieta di guardare video mentre si guida
+Tapar siempre	Copri sempre
+Sin permiso de almacenamiento no se pueden buscar videos	Senza il permesso di archiviazione non si possono cercare i video
+Buscando videos…	Ricerca dei video…
+videos	video
+No se puede reproducir aquí	Impossibile riprodurlo qui
+ábrelo en pantalla completa	aprilo a schermo intero
+Buscando videos en la memoria y las USB…	Ricerca dei video nella memoria e nelle chiavette USB…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Nessun video. Copia dei video (MP4 o MKV) nella memoria o su una chiavetta USB, oppure scegli la cartella in Impostazioni → Mappa e meteo.
+Ver en pantalla completa	Guarda a schermo intero
+No hay una app de video para la pantalla completa	Nessuna app video per lo schermo intero
+¿Quieres seguir viendo el video?	Vuoi continuare a guardare il video?
+Imagen en pausa mientras manejas · el audio sigue	Immagine in pausa durante la guida · l'audio continua
+Solo se muestra con el carro detenido	Si vede solo con l'auto ferma
+Sin GPS ni escáner no se sabe si el carro va andando	Senza GPS né scanner non si sa se l'auto è in movimento
+Elegir video	Scegli video
+Cuidado al manejar	Attenzione alla guida
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Tieni gli occhi sulla strada. Guardare video mentre guidi è pericoloso e in molti paesi è vietato. Se continui, lo fai sotto la tua responsabilità.
+Seguir viendo	Continua a guardare
+Almacenamientos	Archivi
+No hay videos en esta carpeta	Nessun video in questa cartella
+Sin videos	Nessun video
+Reproduciendo	In riproduzione
+Miniatura en curso: se abre igual	Miniatura in corso: si apre comunque
+Abrir	Apri
+reintento	nuovo tentativo
+Preparado	Pronto
+Primer cuadro	Primo fotogramma
+sin imagen	nessuna immagine
+La pantalla no puede mostrar la imagen de este video	Lo schermo non può mostrare l'immagine di questo video
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Tieni premuto il pulsante schermo intero per aprirlo in VLC o in un'altra app
+Ningún video de la lista se pudo abrir	Nessun video della lista si è potuto aprire
+sin video	nessun video
+Diagnóstico del video	Diagnostica video
+Formato de cada video y lo que decodifica la pantalla	Formato di ogni video e cosa può decodificare lo schermo
+Decodificadores de video	Decodificatori video
+Últimos videos	Ultimi video
+Todavía no se ha abierto ningún video	Nessun video è stato ancora aperto
+Se guarda en StradaDiag/video.txt	Salvato in StradaDiag/video.txt
+se leen con el video detenido	letti con il video fermo
+la pantalla no tiene decodificador	lo schermo non ha un decodificatore
+pide más de lo que decodifica la pantalla	richiede più di quanto lo schermo possa decodificare
+No compatible con esta pantalla	Non compatibile con questo schermo
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Convertilo in H.264 a 720p o 1080p orizzontale, 30 fotogrammi al secondo
+Sin miniatura	Nessuna miniatura
+Leer varios datos por consulta	Leggi più dati per richiesta
+Tu escáner no lo entiende: NordDrive lee de a un dato. Actívalo para volver a probar	Il tuo scanner non lo supporta: NordDrive legge un dato alla volta. Attivalo per riprovare
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Più veloce. Disattivalo se lo scanner si disconnette di continuo
+Miniatura tomada del video	Miniatura presa dal video
+Enorme	Enorme
+«Muy grande» y «Enorme» también agrandan los nombres	«Molto grande» ed «Enorme» ingrandiscono anche i nomi
+Buscar carátulas en internet	Cerca copertine su internet
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Se il brano arriva senza copertina (ad es. via Bluetooth), la cerca su MusicBrainz e Cover Art Archive e, se non c'è, su iTunes o Deezer. Vengono inviati solo titolo e artista
+Borrar carátulas guardadas	Elimina copertine salvate
+Las que se bajaron de internet y se guardaron en el equipo	Quelle scaricate da internet e salvate sul dispositivo
+Carátulas borradas	Copertine eliminate
+Probando…	Test in corso…
+Probar la búsqueda de carátulas	Prova la ricerca delle copertine
+Prueba cada servidor con la canción que suena y muestra el error exacto	Prova ogni server con il brano in riproduzione e mostra l'errore esatto
+Prueba de carátulas	Prova delle copertine
+Se guarda en StradaDiag/caratulas.txt	Salvato in StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Naviga fin qui
+Posición del carro	Posizione dell'auto
+Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)	In basso: durante la navigazione vedi più strada davanti (con la mappa nella direzione di marcia)
+Centro	Centro
+Abajo	In basso
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Benvenuto all'accensione
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Una luce passa dietro il logo e il nome, tutto si illumina e ti saluta (circa 7 secondi). Toccalo per saltarlo
+Saludo por voz	Saluto vocale
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Usa la voce dello schermo, senza internet. Se non c'è una voce per la tua lingua, appare solo il testo
+Ver la bienvenida	Guarda il benvenuto
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Per essere salutato per nome, scrivilo in Il tuo veicolo → Il tuo nome
+No se encontró una voz en esta pantalla	Nessuna voce trovata su questo schermo
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	Non c'è una voce per questa lingua su questo schermo: viene mostrato solo il testo
+Exportar la app de Bluetooth de fábrica	Esporta l'app Bluetooth di fabbrica
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que NordDrive aprenda a leerla. Sin ADB	Se la musica Bluetooth non appare nella schermata iniziale: salva quell'app in un file .zip (sullo schermo o su una chiavetta USB) per inviarlo e far sì che NordDrive impari a leggerla. Senza ADB
+Exportar app Bluetooth	Esporta app Bluetooth
+No se encontraron apps de Bluetooth de fábrica	Nessuna app Bluetooth di fabbrica trovata
+Todas las de Bluetooth y música de fábrica (recomendado)	Tutte le app di Bluetooth e musica di fabbrica (consigliato)
+detectada	rilevata
+¿Qué app exportar?	Quale app esportare?
+¿Dónde guardar el archivo?	Dove salvare il file?
+No se pudo exportar	Impossibile esportare
+No se pudo guardar el archivo	Impossibile salvare il file
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Allega quel file .zip alla tua segnalazione su GitHub (o al messaggio in cui ti è stato chiesto). Se pesa più di 25 MB, caricalo su Google Drive e condividi il link.
+Exportación lista	Esportazione pronta
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Schede sobrie su tre colonne con il tuo colore principale: il lettore alto con la copertina grande (si nasconde di lato e la mappa si allarga), la mappa con la città, l'ora in grande, il meteo dei prossimi giorni e la prossima manutenzione con tre scorciatoie alle tue app. La barra delle app va in basso o di lato.
+Acceso directo	Scorciatoia
+Cambiar la app	Cambia app
+Quitar el acceso	Rimuovi scorciatoia
+No se pudo abrir la app. Déjala presionada para elegir otra.	Impossibile aprire l'app. Tienila premuta per sceglierne un'altra.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	È nascosta in Barra delle app → Aspetto della barra. Ai lati, le schede arrivano fino in fondo.
+A los costados, las tarjetas llegan hasta abajo.	Ai lati, le schede arrivano fino in fondo.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Un cruscotto a pillola con il tuo colore d'accento: il tachimetro sportivo e la mappa in cerchi con il logo al centro, e ora, meteo e data nella sua linguetta. Scorri la pillola per ingrandire la mappa o guardare un video. Sotto, il lettore con la copertina rotonda e le tue prossime manutenzioni (scambiale di lato). La barra delle app va su un lato o in basso.
+Próximos mantenimientos	Prossime manutenzioni
+Los mantenimientos van del otro lado.	Le manutenzioni vanno dall'altro lato.
+A un costado o abajo de todo.	Su un lato o in fondo.
+Está oculta en Barra de apps → Diseño de la barra.	È nascosta in Barra delle app → Aspetto della barra.

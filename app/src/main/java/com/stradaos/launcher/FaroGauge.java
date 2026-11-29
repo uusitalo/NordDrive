@@ -29,6 +29,8 @@ public class FaroGauge extends View {
     private final float k;
     private int mode = 2;
     private boolean light, mph, ok;
+    /** Carbono: avance plateado en vez de cobre. */
+    private int cDeep = Faro.COPPER_DEEP, cMid = Faro.COPPER, cLight = Faro.COPPER_LIGHT;
     private float max = 200, target, val;
     private long last;
     private int limit;
@@ -61,6 +63,10 @@ public class FaroGauge extends View {
         text = textColor;
         muted = mutedColor;
         track = Faro.track(isLight);
+        boolean carb = Prem.carb();
+        cDeep = carb ? Carbono.SILVER_DEEP : Faro.copperDeep();
+        cMid = carb ? Carbono.SILVER : Faro.copper();
+        cLight = carb ? Carbono.SILVER_LIGHT : Faro.copperLight();
         invalidate();
     }
 
@@ -72,6 +78,12 @@ public class FaroGauge extends View {
     /** Límite de la vía en la unidad elegida (0 = desconocido: no se muestra). */
     public void setLimit(int l) { if (l != limit) { limit = l; invalidate(); } }
 
+    /** Cuentarrevoluciones chico centrado debajo de «km/h» (ver {@link Tach}). */
+    private final Tach tach = new Tach();
+
+    /** RPM del escáner para el cuentarrevoluciones chico; NaN lo esconde. */
+    public void setRpm(float rpm) { if (tach.set(rpm)) postInvalidateOnAnimation(); }
+
     /** Velocidad ya en la unidad elegida. Sin GPS el avance vuelve a cero y el número muestra «--». */
     public void setSpeed(float v, boolean hasFix) {
         ok = hasFix;
@@ -82,10 +94,31 @@ public class FaroGauge extends View {
         postInvalidateOnAnimation();
     }
 
-    private int progColor() { return light ? text : Faro.copperLight(); }
+    private int progColor() { return light ? text : cLight; }
 
     @Override
     protected void onDraw(Canvas c) {
+        drawGauge(c);
+        // el cuentarrevoluciones va encima de todo (el brillo del modo claro no lo apaga)
+        float d = Math.min(getWidth(), getHeight());
+        if (d <= 0) return;
+        if (tach.step()) postInvalidateOnAnimation();
+        if (tach.visible()) {
+            // centrado debajo de «km/h», en el hueco de abajo del aro (el aro deja libres los 90° de abajo)
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            if (mode == 0) {
+                // digital: debajo de la línea de avance (que va en cy + 0,31·d)
+                float tr = d * 0.08f;
+                tach.draw(c, cx, cy + d * 0.34f + tr, tr, 0xFFE5332A, text, muted);
+            } else {
+                // analógico y mixto: «km/h» va en cy + 0,46·r (0,50·r en el analógico)
+                float r = d / 2f * 0.80f, tr = r * 0.28f;
+                tach.draw(c, cx, cy + r * (mode == 1 ? 0.86f : 0.82f), tr, 0xFFE5332A, text, muted);
+            }
+        }
+    }
+
+    private void drawGauge(Canvas c) {
         long now = SystemClock.uptimeMillis();
         if (last != 0) {
             float dt = Math.min(0.1f, Math.max(0f, (now - last) / 1000f));
@@ -117,11 +150,11 @@ public class FaroGauge extends View {
             if (!light) {
                 // brillo: el mismo arco ancho y casi transparente
                 pGlow.setShader(null);
-                pGlow.setColor(Aurora.a(Faro.copper(), 0.16f));
+                pGlow.setColor(Aurora.a(cMid, 0.16f));
                 pGlow.setStrokeWidth(r * 0.17f);
                 c.drawArc(rect, START, sweep, false, pGlow);
                 float f = Math.max(0.02f, sweep / 360f);
-                SweepGradient sg = new SweepGradient(cx, cy, new int[]{Faro.copperDeep(), Faro.copper(), Faro.copperLight(), Faro.copperLight()},
+                SweepGradient sg = new SweepGradient(cx, cy, new int[]{cDeep, cMid, cLight, cLight},
                     new float[]{0f, f * 0.5f, f, 1f});
                 rot.setRotate(START, cx, cy);
                 sg.setLocalMatrix(rot);
@@ -189,7 +222,7 @@ public class FaroGauge extends View {
         c.drawLine(x0, y, x1, y, pTrack);
         if (frac > 0.005f) {
             pProg.setShader(null);
-            pProg.setColor(light ? text : Faro.copper());
+            pProg.setColor(light ? text : cMid);
             pProg.setStrokeWidth(Math.max(2f, d * 0.024f));
             c.drawLine(x0, y, x0 + lw * frac, y, pProg);
         }

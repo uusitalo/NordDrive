@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
-  "notes": "# NordDrive 1.7.0\n\n- Updated to StradaOS 2.43.0, with all NordDrive features kept.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.7.0",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.7.0/NordDrive-1.7.0.apk"
+  "version": "1.7.1",
+  "notes": "# NordDrive 1.7.1\n\n- Album art: NordDrive can switch \"Music from any app\" back on when the head unit turns it off (Settings → Music → Keep them switched on).\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.7.1",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.7.1/NordDrive-1.7.1.apk"
 }

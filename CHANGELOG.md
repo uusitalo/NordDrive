@@ -1,5 +1,9 @@
 # NordDrive changelog
 
+## 1.7.1 — 2026-12-01
+- **Album art keeps working when the head unit switches music access off.** Some firmwares switch off "Music from any app" (notification access) after sleep, a restart or an update; without it NordDrive can't see the song, so it can't look up the cover. New in Settings → Music → **Keep them switched on**: after a one-time grant (`adb shell pm grant com.osku.norddrive android.permission.WRITE_SECURE_SETTINGS`, or one tap with root), NordDrive switches notification access, and the Android Auto cover reader if you use it, back on every time it opens and at boot.
+- Without the grant, NordDrive counts how often Android switched them off; the count shows in that screen and in Player diagnostics.
+- The entry in Android's notification-access list is now called "NordDrive · música" (it still said StradaOS).
 ## 1.7.0 — 2026-12-01
 - **Updated to StradaOS 2.43.0** (automatic sync). All NordDrive features kept; every theme stays unlocked.
 - From StradaOS 2.43.0:

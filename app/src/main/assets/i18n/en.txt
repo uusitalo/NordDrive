@@ -2237,3 +2237,29 @@ nombre de la calle por internet (Photon)	street name online (Photon)
 Todos los temas son gratis en NordDrive.	All themes are free in NordDrive.
 NordDrive se descarga solo desde su GitHub	NordDrive is only downloaded from its GitHub
 NordDrive se publica solo en su GitHub. Se basa en StradaOS (github.com/lordnordic-debug/StradaOS).	NordDrive is only published on its GitHub. It is based on StradaOS (github.com/lordnordic-debug/StradaOS).
+Música de cualquier app (acceso a notificaciones)	Music from any app (notification access)
+ACTIVADO	ON
+Carátula de Android Auto (accesibilidad)	Android Auto album art (accessibility)
+activada	on
+desactivada	off
+Reactivación automática	Automatic re-enable
+permitida	allowed
+no permitida	not allowed
+Reactivados por NordDrive	Switched back on by NordDrive
+veces	times
+Android apagó el acceso a notificaciones	Android switched off notification access
+Android apagó la accesibilidad	Android switched off accessibility
+Mantenerlos activados	Keep them switched on
+NordDrive los vuelve a activar si Android los apaga	NordDrive switches them back on if Android turns them off
+Si se apagan solos al apagar el carro o reiniciar: permite que NordDrive los vuelva a activar	If they switch off by themselves after the car is off or a restart: let NordDrive switch them back on
+Configurar	Set up
+Algunas pantallas apagan «Música de cualquier app» al dormir, reiniciar o actualizar. Sin ese permiso NordDrive no ve la canción, así que no puede buscar la carátula.	Some head units switch off "Music from any app" after sleep, a restart or an update. Without it NordDrive can't see the song, so it can't look up the album art.
+Listo: NordDrive los vuelve a activar cada vez que se abre o arranca la pantalla.	Done: NordDrive switches them back on every time it opens or the unit starts.
+Para que NordDrive pueda volver a activarlos, dale este permiso una sola vez desde una computadora con ADB:	To let NordDrive switch them back on, give it this permission once from a computer with ADB:
+Mantener la música activada	Keep music access on
+Activar ahora	Turn on now
+Usar root	Use root
+Abrir el ajuste	Open the setting
+No se pudo activar	Couldn't turn it on
+Listo: se mantendrán activados	Done: they'll stay switched on
+Root no lo permitió	Root didn't allow it

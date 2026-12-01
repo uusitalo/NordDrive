@@ -956,6 +956,7 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        try { PermFix.repair(this); } catch (Throwable ignored) { }
         if (Hub.navRequest != null) {
             final Nav.Place np = Hub.navRequest;
             Hub.navRequest = null;
@@ -10404,8 +10405,35 @@ public class Main extends Activity {
         return NotifArt.lastPosMs + (Boolean.FALSE.equals(NotifArt.lastPlaying) ? 0 : age);
     }
 
+    /** NordDrive: one-time setup so NordDrive can switch notification access back on by itself. */
+    private void keepPermsDialog() {
+        final String cmd = PermFix.grantCommand(this);
+        String msg = I18n.t("Algunas pantallas apagan «Música de cualquier app» al dormir, reiniciar o actualizar. Sin ese permiso NordDrive no ve la canción, así que no puede buscar la carátula.")
+            + "\n\n" + PermFix.status(this) + "\n\n"
+            + (PermFix.canFix(this) ? I18n.t("Listo: NordDrive los vuelve a activar cada vez que se abre o arranca la pantalla.")
+                : I18n.t("Para que NordDrive pueda volver a activarlos, dale este permiso una sola vez desde una computadora con ADB:") + "\n\n" + cmd);
+        TB b = new TB(this, dlg()).raw().setTitle(I18n.t("Mantener la música activada")).setMessage(msg)
+            .setNegativeButton(I18n.t("Cerrar"), null);
+        if (PermFix.canFix(this)) b.setPositiveButton(I18n.t("Activar ahora"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            toast(PermFix.enableNow(Main.this) ? "Listo: se mantendrán activados" : "No se pudo activar");
+            renderTrack();
+            showSettings(settingsCat);
+        }});
+        else if (PermFix.hasSu()) b.setPositiveButton(I18n.t("Usar root"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            new Thread(new Runnable() { public void run() {
+                final boolean ok = PermFix.grantWithRoot(Main.this) && PermFix.enableNow(Main.this);
+                h.post(new Runnable() { public void run() { toast(ok ? "Listo: se mantendrán activados" : "Root no lo permitió"); showSettings(settingsCat); } });
+            }}).start();
+        }});
+        else b.setPositiveButton(I18n.t("Abrir el ajuste"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            catch (Throwable e) { notifAccessAdb(); }
+        }});
+        b.show();
+    }
+
     private void showPlayerDiag() {
-        String msg = "Fuente: " + (curOrigin != null ? curOrigin : "—") + " / " + (curSource != null ? curSource : "—")
+        String msg = PermFix.status(this) + "\n\nFuente: " + (curOrigin != null ? curOrigin : "—") + " / " + (curSource != null ? curSource : "—")
                 + "\nPista: " + curTitle + " — " + curArtist
                 + "\nCarátula: " + (curArt != null ? curArt.getWidth() + "x" + curArt.getHeight() : "no")
                 + "\nCarátula de internet: " + (prefs.getBoolean("cover_online", true) ? CoverFetch.lastInfo
@@ -13483,6 +13511,10 @@ public class Main extends Activity {
                 try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (Throwable e) { notifAccessAdb(); }
             }});
+        if (SDK >= 18) row(c, "Mantenerlos activados", PermFix.canFix(this)
+                ? "NordDrive los vuelve a activar si Android los apaga"
+                : "Si se apagan solos al apagar el carro o reiniciar: permite que NordDrive los vuelva a activar",
+            PermFix.canFix(this) ? "Activo" : "Configurar", new Runnable() { public void run() { keepPermsDialog(); } });
         final boolean online = prefs.getBoolean("cover_online", true);
         toggle(c, "Buscar carátulas en internet", "Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista",
             online, new IntCb() { public void on(int i) {

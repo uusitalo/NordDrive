@@ -1,6 +1,6 @@
 {
-  "version": "1.7.1",
-  "notes": "# NordDrive 1.7.1\n\n- Album art: NordDrive can switch \"Music from any app\" back on when the head unit turns it off (Settings → Music → Keep them switched on).\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.7.1",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.7.1/NordDrive-1.7.1.apk"
+  "version": "1.7.2",
+  "notes": "# NordDrive 1.7.2\n\n- Podcast covers: add your Yle Areena shows in Settings → Music → Yle Areena podcasts. Other podcasts are looked up on Apple Podcasts.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.7.2",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.7.2/NordDrive-1.7.2.apk"
 }

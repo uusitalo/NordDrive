@@ -62,6 +62,11 @@ public class CoverFetch {
         File dir = new File(c.getCacheDir(), "covers");
         File f = new File(dir, key + ".jpg");
         File none = new File(dir, key + ".none");
+        // NordDrive: Yle Areena shows the user added (their feeds know the show and every episode title)
+        if (!AreenaShows.ids(c).isEmpty()) {
+            Bitmap ar = AreenaShows.match(c, artist, title);
+            if (ar != null) return ar;
+        }
         if (f.exists()) { lastInfo = title + ": guardada en el equipo"; return decode(f); }
         // «no hay» se recuerda una semana (MusicBrainz crece; después se vuelve a probar)
         if (none.exists() && System.currentTimeMillis() - none.lastModified() < 7L * 24 * 3600 * 1000) {
@@ -69,8 +74,12 @@ public class CoverFetch {
             return null;
         }
         String a = clean(artist), t = clean(title);
-        if (a.length() == 0 || t.length() == 0) return null;
+        if (t.length() == 0) return null;
+        // NordDrive: a show already found (podcast) gives every new episode its cover at once, with no searching
+        Bitmap known = fromShowCache(dir, f, a, t);
+        if (known != null) { lastInfo = title + ": podcast, guardada en el equipo"; return known; }
         Net.init(c);   // TLS 1.2 y certificados actuales en Android 4.x
+        if (a.length() == 0) return podcastOnly(c, title, t, a, dir, f, none);
         Bitmap b = null;
         Throwable err = null;
         boolean mbAnswered = false, itAnswered = false;
@@ -107,13 +116,109 @@ public class CoverFetch {
         catch (Throwable e) { if (err == null) err = e; dz = brief(e); }
         if (plainUsed) dz += " (sin cifrar)";
         if (b != null) { lastInfo = title + ": descargada de Deezer" + (plainUsed ? " (sin cifrar)" : ""); return b; }
-        if (mbAnswered && itAnswered && dzAnswered) {
-            // las tres respondieron y no hay portada: se anota (sin internet no se llega aquí)
+        // NordDrive: not a song, maybe a podcast episode (Yle Areena, Apple Podcasts… over Bluetooth)
+        String pc;
+        boolean pcAnswered = false;
+        try { b = podcast(t, a, dir, f); pcAnswered = true; pc = b != null ? "sí" : "no encontrado"; }
+        catch (Throwable e) { if (err == null) err = e; pc = brief(e); }
+        if (b != null) { lastInfo = title + ": podcast, de Apple Podcasts"; return b; }
+        if (mbAnswered && itAnswered && dzAnswered && pcAnswered) {
+            // las cuatro respondieron y no hay portada: se anota (sin internet no se llega aquí)
             save(dir, none, new byte[0]);
-            lastInfo = title + ": no está en MusicBrainz, iTunes ni Deezer";
+            lastInfo = title + ": no está en MusicBrainz, iTunes, Deezer ni Apple Podcasts";
             return null;
         }
-        lastInfo = title + ": falló · MusicBrainz: " + mb + " · iTunes: " + it + " · Deezer: " + dz;
+        lastInfo = title + ": falló · MusicBrainz: " + mb + " · iTunes: " + it + " · Deezer: " + dz + " · Podcasts: " + pc;
+        return null;
+    }
+
+    private static Bitmap podcastOnly(Context c, String title, String t, String a, File dir, File f, File none) {
+        try {
+            Bitmap b = podcast(t, a, dir, f);
+            if (b != null) { lastInfo = title + ": podcast, de Apple Podcasts"; return b; }
+            save(dir, none, new byte[0]);
+            lastInfo = title + ": sin artista y no se encontró como podcast";
+        } catch (Throwable e) { lastInfo = title + ": podcast · " + brief(e); }
+        return null;
+    }
+
+    // ---- NordDrive: podcasts ---------------------------------------------------------------------------------
+
+    /** Names that say nothing about the show (some apps send the app's name as the artist). */
+    private static final String[] GENERIC = {"yle areena", "areena", "yle", "yle podcastit", "podcast", "podcasts",
+        "apple podcasts", "iphone", "unknown", "tuntematon", "desconocido", "bluetooth", "not provided"};
+
+    /** Possible show names: the artist, then the title and the title's part before «:», « - » or «|». */
+    private static List<String> showCandidates(String t, String a) {
+        List<String> out = new ArrayList<String>();
+        addShow(out, a);
+        addShow(out, t);
+        for (String sep : new String[]{":", " - ", " – ", " | "}) {
+            int i = t.indexOf(sep);
+            if (i > 2) addShow(out, t.substring(0, i));
+        }
+        return out;
+    }
+
+    private static void addShow(List<String> out, String s) {
+        String n = norm(s);
+        if (n.length() < 3) return;
+        for (String g : GENERIC) if (n.equals(g)) return;
+        for (String o : out) if (norm(o).equals(n)) return;
+        out.add(s.trim());
+    }
+
+    private static File showFile(File dir, String show) { return new File(dir, "show-" + md5(norm(show)) + ".jpg"); }
+
+    private static Bitmap fromShowCache(File dir, File f, String a, String t) {
+        for (String show : showCandidates(t, a)) {
+            File sf = showFile(dir, show);
+            if (!sf.exists()) continue;
+            Bitmap b = decode(sf);
+            if (b != null) return b;
+        }
+        return null;
+    }
+
+    /** Apple Podcasts search (no key): a show whose name matches the artist or the title. null if nothing matched. */
+    private static Bitmap podcast(String t, String a, File dir, File f) throws Exception {
+        String art = podcastFind(t, a, null);
+        if (art == null) return null;
+        byte[] img = get(art, 12000);
+        Bitmap b = BitmapFactory.decodeByteArray(img, 0, img.length);
+        if (b == null) return null;
+        save(dir, f, img);
+        for (String show : showCandidates(t, a)) if (podcastLastShow != null && norm(show).equals(norm(podcastLastShow))) save(dir, showFile(dir, show), img);
+        return b;
+    }
+
+    private static volatile String podcastLastShow, podcastLastName;
+
+    private static String podcastFind(String t, String a, StringBuilder trace) throws Exception {
+        podcastLastShow = podcastLastName = null;
+        String country = Locale.getDefault().getCountry();
+        if (country == null || country.length() != 2) country = "FI";
+        String[] stores = country.equalsIgnoreCase("FI") ? new String[]{"FI"} : new String[]{country, "FI"};
+        for (String show : showCandidates(t, a)) {
+            String ns = norm(show);
+            for (String store : stores) {
+                JSONObject root = new JSONObject(new String(get("https://itunes.apple.com/search?media=podcast&entity=podcast&limit=10&country="
+                        + store + "&term=" + URLEncoder.encode(show, "UTF-8"), 10000, trace), "UTF-8"));
+                JSONArray res = root.optJSONArray("results");
+                for (int i = 0; res != null && i < res.length(); i++) {
+                    JSONObject r = res.getJSONObject(i);
+                    String name = norm(r.optString("collectionName"));
+                    if (name.length() == 0) continue;
+                    if (!name.equals(ns)) continue;   // exact show name only: near names were other shows
+                    String url = r.optString("artworkUrl600", "");
+                    if (url.length() == 0) url = r.optString("artworkUrl100", "").replace("100x100bb", "600x600bb");
+                    if (url.length() == 0) continue;
+                    podcastLastShow = show;
+                    podcastLastName = r.optString("collectionName");
+                    return url;
+                }
+            }
+        }
         return null;
     }
 
@@ -221,7 +326,7 @@ public class CoverFetch {
     }
 
     /** Para comparar nombres: minúsculas, sin tildes ni signos («ROSALÍA» = «Rosalía»). */
-    private static String norm(String s) {
+    static String norm(String s) {
         if (s == null) return "";
         s = java.text.Normalizer.normalize(s.toLowerCase(Locale.US), java.text.Normalizer.Form.NFD);
         return s.replaceAll("\\p{M}+", "").replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
@@ -433,6 +538,18 @@ public class CoverFetch {
             byte[] img = get(dz, 12000, tr);
             b.append(tr).append("  imagen: ").append(img.length / 1024).append(" KB, ")
              .append(BitmapFactory.decodeByteArray(img, 0, img.length) != null ? "se ve bien" : "NO se pudo leer").append('\n');
+        } catch (Throwable e) { b.append(tr).append("  ERROR: ").append(brief(e)).append('\n'); }
+        b.append("7. Yle Areena (podcasts guardados: ").append(AreenaShows.ids(c).size()).append(")\n");
+        try {
+            Bitmap ya = AreenaShows.ids(c).isEmpty() ? null : AreenaShows.match(c, artist, title);
+            b.append("  ").append(ya != null ? "encontrado" : AreenaShows.ids(c).isEmpty() ? "ninguno guardado (Ajustes → Música → Podcasts de Yle Areena)" : "no es de ninguno guardado").append('\n');
+        } catch (Throwable e) { b.append("  ERROR: ").append(brief(e)).append('\n'); }
+        b.append("8. Apple Podcasts (si es un podcast)\n");
+        try {
+            tr.setLength(0);
+            String pc = podcastFind(clean(title), clean(artist), tr);
+            b.append(tr).append("  ").append(pc != null ? "encontrado: " + podcastLastName + " (buscando «" + podcastLastShow + "»)"
+                : "sin resultado (se probó: " + showCandidates(clean(title), clean(artist)) + ")").append('\n');
         } catch (Throwable e) { b.append(tr).append("  ERROR: ").append(brief(e)).append('\n'); }
         return b.toString();
     }

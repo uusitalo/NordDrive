@@ -2263,3 +2263,13 @@ Abrir el ajuste	Open the setting
 No se pudo activar	Couldn't turn it on
 Listo: se mantendrán activados	Done: they'll stay switched on
 Root no lo permitió	Root didn't allow it
+Podcasts de Yle Areena	Yle Areena podcasts
+Carátula de los programas que escuchas desde el celular: agrega cada programa una vez	Cover art for the shows you play from your phone: add each show once
+Agregar	Add
+Agregar un programa	Add a show
+Enlace o número del programa en Areena (por ejemplo 1-4355773)	Areena link or show number (for example 1-4355773)
+Buscando…	Searching…
+Agregado	Added
+No se pudo agregar	Couldn't add it
+No es un enlace de Yle Areena	That isn't a Yle Areena link
+No se encontró el podcast. Usa el enlace de la página del programa, no de un episodio.	Podcast not found. Use the link of the show's page, not of an episode.

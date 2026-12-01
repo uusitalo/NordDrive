@@ -10656,15 +10656,16 @@ public class Main extends Activity {
      * Open Headunit o la app pueden mandar la suya un instante después, y esa siempre manda.
      */
     private Bitmap onlineCover() {
-        if (curTitle == null || curArtist == null || !prefs.getBoolean("cover_online", true)) return null;
+        if (curTitle == null || !prefs.getBoolean("cover_online", true)) return null;   // NordDrive: podcasts may come without artist
+        final String artistNow = curArtist == null ? "" : curArtist;
         if (curSource != null && curSource.toLowerCase(ES).contains("radio")) return null;   // nombre de la emisora, no una canción
-        final String k = CoverFetch.key(curArtist, curTitle);
+        final String k = CoverFetch.key(artistNow, curTitle);
         if (k.equals(coverKey)) return coverArt;
         if (k.equals(coverAsked)) return null;
         coverAsked = k;
         h.postDelayed(new Runnable() { public void run() {
-            if (curArt != null || curTitle == null || curArtist == null || !k.equals(CoverFetch.key(curArtist, curTitle))) return;
-            CoverFetch.fetch(Main.this, curArtist, curTitle, new CoverFetch.Listener() {
+            if (curArt != null || curTitle == null || !k.equals(CoverFetch.key(curArtist == null ? "" : curArtist, curTitle))) return;
+            CoverFetch.fetch(Main.this, artistNow, curTitle, new CoverFetch.Listener() {
                 public void onCover(final String key, final Bitmap art) {
                     if (art == null) return;
                     h.post(new Runnable() { public void run() {
@@ -10683,6 +10684,42 @@ public class Main extends Activity {
      * 2.36: prueba de la carátula por internet, paso a paso (MusicBrainz, Cover Art Archive, iTunes y sus imágenes),
      * con la canción que suena. También queda en StradaDiag/caratulas.txt para pedírsela a quien no le funcione.
      */
+    /** NordDrive: Yle Areena podcasts whose cover is shown (from each show's public RSS feed). */
+    private void areenaDialog() {
+        final List<String> ids = AreenaShows.ids(this);
+        String[] items = new String[ids.size() + 1];
+        for (int i = 0; i < ids.size(); i++) items[i] = AreenaShows.name(this, ids.get(i)) + "   ✕";
+        items[ids.size()] = "+ " + I18n.t("Agregar un programa");
+        new TB(this, dlg()).raw()
+            .setTitle(I18n.t("Podcasts de Yle Areena"))
+            .setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                if (w == ids.size()) { areenaAdd(); return; }
+                AreenaShows.remove(Main.this, ids.get(w));
+                coverAsked = coverKey = null;
+                areenaDialog();
+            }})
+            .setNegativeButton(I18n.t("Cerrar"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { showSettings(settingsCat); } })
+            .show();
+    }
+
+    private void areenaAdd() {
+        askText(I18n.t("Enlace o número del programa en Areena (por ejemplo 1-4355773)"), "", new TextCb() { public void on(final String v) {
+            toast("Buscando…");
+            new Thread(new Runnable() { public void run() {
+                String msg;
+                try { msg = I18n.t("Agregado") + ": " + AreenaShows.add(Main.this, v); }
+                catch (Throwable e) { msg = e.getMessage() != null ? e.getMessage() : I18n.t("No se pudo agregar"); }
+                final String m = msg;
+                h.post(new Runnable() { public void run() {
+                    toast(m);
+                    coverAsked = coverKey = null;
+                    renderTrack();
+                    areenaDialog();
+                }});
+            }}).start();
+        }});
+    }
+
     private void testCovers() {
         toast("Probando…");
         final String ar = curArtist, ti = curTitle;
@@ -13524,6 +13561,8 @@ public class Main extends Activity {
                 renderTrack();
                 showSettings(settingsCat);
             }});
+        if (online) row(c, "Podcasts de Yle Areena", "Carátula de los programas que escuchas desde el celular: agrega cada programa una vez",
+            AreenaShows.ids(this).isEmpty() ? "Agregar" : String.valueOf(AreenaShows.ids(this).size()), new Runnable() { public void run() { areenaDialog(); } });
         if (online) row(c, "Probar la búsqueda de carátulas", "Prueba cada servidor con la canción que suena y muestra el error exacto", null,
             new Runnable() { public void run() { testCovers(); } });
         if (online) row(c, "Borrar carátulas guardadas", "Las que se bajaron de internet y se guardaron en el equipo", null,

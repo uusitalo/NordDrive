@@ -1,5 +1,11 @@
 # NordDrive changelog
 
+## 1.7.2 — 2026-12-01
+- **Podcast covers.** Online album art used to search only music databases, so podcast episodes never got a cover.
+  - **Yle Areena:** Settings → Music → **Yle Areena podcasts** → Add a show (Areena link or number, e.g. 1-4355773). NordDrive reads the show's public Yle RSS feed (name, cover, all episode titles) and shows the show's cover whenever one of its episodes plays, whether the phone sends the show name or only the episode title. Feeds refresh every 6 hours; works offline with the last copy.
+  - **Other podcasts:** if a track isn't found as a song, NordDrive tries Apple Podcasts by exact show name, and remembers the show so new episodes get the cover immediately.
+  - Tracks with a title but no artist (common for podcasts) are now looked up too.
+- "Test the cover search" also reports the Yle Areena and Apple Podcasts steps.
 ## 1.7.1 — 2026-12-01
 - **Album art keeps working when the head unit switches music access off.** Some firmwares switch off "Music from any app" (notification access) after sleep, a restart or an update; without it NordDrive can't see the song, so it can't look up the cover. New in Settings → Music → **Keep them switched on**: after a one-time grant (`adb shell pm grant com.osku.norddrive android.permission.WRITE_SECURE_SETTINGS`, or one tap with root), NordDrive switches notification access, and the Android Auto cover reader if you use it, back on every time it opens and at boot.
 - Without the grant, NordDrive counts how often Android switched them off; the count shows in that screen and in Player diagnostics.

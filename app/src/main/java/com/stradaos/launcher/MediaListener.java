@@ -32,8 +32,10 @@ public class MediaListener extends NotificationListenerService {
     @Override public void onListenerDisconnected() { connected = false; Projection.clear(); }
     @Override public void onNotificationPosted(StatusBarNotification sbn) {
         try { note(sbn); } catch (Throwable ignored) { }
+        Call.fromNotification(this, sbn);   // NordDrive: call card
     }
     @Override public void onNotificationRemoved(StatusBarNotification sbn) {
+        Call.notificationRemoved(sbn);
         try {
             String p = sbn.getPackageName();
             if (!Projection.isProjection(p)) return;

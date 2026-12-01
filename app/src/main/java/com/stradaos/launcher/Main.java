@@ -263,6 +263,12 @@ public class Main extends Activity {
             getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(Fyt.CAR_MODE), false, lightsObs);
         } catch (Throwable ignored) { }
         startFyt();
+        try {   // NordDrive: phone calls over Bluetooth (standard Android hands-free client)
+            IntentFilter cf = new IntentFilter(Call.HFP_CALL);
+            cf.addAction(Call.HFP_CONN);
+            registerReceiver(callReceiver, cf);
+        } catch (Throwable ignored) { }
+        Call.listener = new Runnable() { public void run() { h.post(new Runnable() { public void run() { renderTrack(); } }); } };
         IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK);
         t.addAction(Intent.ACTION_TIME_CHANGED);
         t.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -926,6 +932,9 @@ public class Main extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { unregisterReceiver(callReceiver); } catch (Throwable ignored) { }
+        Call.listener = null;
+        h.removeCallbacks(callTick);
         removeWelcome();
         try { if (welcomeVoice != null) welcomeVoice.shutdown(); } catch (Throwable ignored) { }
         try { getContentResolver().unregisterContentObserver(brightObs); } catch (Throwable ignored) { }
@@ -1104,6 +1113,7 @@ public class Main extends Activity {
 
     /** Android 6+: respuesta a la solicitud de permisos. */
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == REQ_CONTACTS) { if (settingsCat >= 0) showSettings(settingsCat); return; }
         if (req == ObdDialogs.REQ_BT_SCAN) {
             obdDialogs().onPermission(res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
             return;
@@ -9070,6 +9080,10 @@ public class Main extends Activity {
     }
 
     private void openMusicApp() {
+        if (callCard()) {   // NordDrive: back to the phone app's call screen
+            try { if (Call.open != null) { Call.open.send(); return; } } catch (Throwable ignored) { }
+            if (Call.pkg != null && launchPkg(Call.pkg)) return;
+        }
         if (notifHint && wantsNotifAccess()) { askNotifAccess(); return; }
         if ("radio".equals(curOrigin)) { openRadio(); return; }
         if (launchSaved("music_app")) return;
@@ -10622,8 +10636,67 @@ public class Main extends Activity {
         return (sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
     }
 
+    private final BroadcastReceiver callReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { Call.fromHfp(c, i); }
+    };
+
+    private boolean callCard() { return Call.active() && prefs.getBoolean("call_card", true); }
+
+    private final Runnable callTick = new Runnable() { public void run() { if (callCard()) renderTrack(); } };
+
+    /** NordDrive: during a call the player card shows who you're talking to and how long. */
+    private void renderCall() {
+        long sec = Call.seconds();
+        String clock = sec >= 0 ? Call.clock(sec) : "";
+        trackTv.setText(Call.label());
+        artistTv.setText(Call.status());
+        sourceTv.setText(I18n.t("Llamada").toUpperCase(I18n.loc));
+        timePosTv.setText(clock);
+        playerArt.setArt(callArt());
+        playerArt.setProgress(-1);
+        if (faroBar != null) faroBar.set(-1);
+        if (cdPosTv != null) { cdPosTv.setText(clock); cdDurTv.setText(""); }
+        h.removeCallbacks(callTick);
+        h.postDelayed(callTick, 1000);
+    }
+
+    private Bitmap callArtBmp;
+    private String callArtKey;
+
+    /** Initials (or a phone handset) on a round badge in the accent colour. */
+    private Bitmap callArt() {
+        String who = Call.name != null ? Call.name : "";
+        String k = who + "|" + RED;
+        if (k.equals(callArtKey) && callArtBmp != null) return callArtBmp;
+        int z = 480;
+        Bitmap b = Bitmap.createBitmap(z, z, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas cv = new android.graphics.Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new android.graphics.LinearGradient(0, 0, 0, z, 0xFF1C2430, 0xFF0D1117, android.graphics.Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, z, z, p);
+        p.setShader(null);
+        p.setColor(RED);
+        cv.drawCircle(z / 2f, z / 2f, z * 0.30f, p);
+        String ini = "";
+        for (String w : who.trim().split("\\s+")) if (w.length() > 0 && Character.isLetter(w.charAt(0)) && ini.length() < 2) ini += w.substring(0, 1).toUpperCase(I18n.loc);
+        p.setColor(0xFFFFFFFF);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        if (ini.length() > 0) {
+            p.setTextSize(z * 0.22f);
+            cv.drawText(ini, z / 2f, z / 2f - (p.descent() + p.ascent()) / 2f, p);
+        } else {
+            p.setTextSize(z * 0.26f);
+            cv.drawText("\u260E", z / 2f, z / 2f - (p.descent() + p.ascent()) / 2f, p);
+        }
+        callArtBmp = b;
+        callArtKey = k;
+        return b;
+    }
+
     private void renderTrack() {
         if (trackTv == null) return;
+        if (callCard()) { renderCall(); return; }
         if (curTitle == null && curArtist == null) {
             notifHint = wantsNotifAccess();
             trackTv.setText(I18n.t(notifHint ? "Música sonando" : "Nada sonando"));
@@ -10680,10 +10753,6 @@ public class Main extends Activity {
         return null;
     }
 
-    /**
-     * 2.36: prueba de la carátula por internet, paso a paso (MusicBrainz, Cover Art Archive, iTunes y sus imágenes),
-     * con la canción que suena. También queda en StradaDiag/caratulas.txt para pedírsela a quien no le funcione.
-     */
     /** NordDrive: Yle Areena podcasts whose cover is shown (from each show's public RSS feed). */
     private void areenaDialog() {
         final List<String> ids = AreenaShows.ids(this);
@@ -10720,6 +10789,10 @@ public class Main extends Activity {
         }});
     }
 
+    /**
+     * 2.36: prueba de la carátula por internet, paso a paso (MusicBrainz, Cover Art Archive, iTunes y sus imágenes),
+     * con la canción que suena. También queda en StradaDiag/caratulas.txt para pedírsela a quien no le funcione.
+     */
     private void testCovers() {
         toast("Probando…");
         final String ar = curArtist, ti = curTitle;
@@ -10744,6 +10817,7 @@ public class Main extends Activity {
     }
 
     private void updateProgress() {
+        if (callCard()) return;   // NordDrive: the call card owns the time while a call is on
         updateCardsVol();
         if (cdPosTv != null) {
             boolean has = playerArt != null && (curTitle != null || curArtist != null) && durMs > 0;
@@ -12925,6 +12999,16 @@ public class Main extends Activity {
             new Runnable() { public void run() { pickFor("aa", "Android Auto"); } });
         row(c, "App de CarPlay", "Requiere pantalla con CarPlay o un adaptador", appLabel("carplay", carPlayApp() != null ? labelOf(carPlayApp()) : "Ninguna"),
             new Runnable() { public void run() { pickFor("carplay", "CarPlay"); } });
+        LinearLayout calls = section(body, "Llamadas");
+        toggle(calls, "Tarjeta de llamada", "Durante una llamada, el reproductor muestra con quién hablas y cuánto dura",
+            prefs.getBoolean("call_card", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("call_card", i == 1).apply(); renderTrack(); showSettings(settingsCat);
+            }});
+        if (SDK >= 23) row(calls, "Nombres de los contactos", "Si la llamada solo trae el número, busca el nombre en la agenda que el celular compartió",
+            Call.canReadContacts(this) ? "Permitido" : "Permitir", new Runnable() { public void run() {
+                if (!Call.canReadContacts(Main.this)) requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, REQ_CONTACTS);
+            }});
+        row(calls, "Última señal de llamada", Call.lastSeen.length() > 0 ? Call.lastSeen : I18n.t("Ninguna todavía. Haz una llamada y vuelve aquí."), null, null);
         LinearLayout nd = section(body, "NordDrive");
         row(nd, "Herramientas de NordDrive", "Carretera (Fintraffic), Home Assistant, viajes, Workinfo, estacionamiento y airsoft", null,
             new Runnable() { public void run() { closeSettings(); openHub(-1); } });
@@ -13359,6 +13443,7 @@ public class Main extends Activity {
             .setPositiveButton("OK", null).show();
     }
 
+    private static final int REQ_CONTACTS = 91;
     private static final int REQ_STORAGE = 79, REQ_STORAGE_W = 80, REQ_VIDEO = 85;
 
     private void pickVideo(final VideoCard v) { pickVideo(v, null); }

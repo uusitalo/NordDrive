@@ -1,5 +1,9 @@
 # NordDrive changelog
 
+## 1.8.0 — 2026-12-01
+- **Call card.** During a phone call the player card shows who you're talking to (name, or number), the state (incoming, calling, on a call, on hold) and a running call timer, with the caller's initials as the picture. Tapping it opens the phone app's call screen. Back to the music view when the call ends.
+- NordDrive sees calls two ways: Android's Bluetooth hands-free messages, and the head unit phone app's call notification (needs "Music from any app").
+- Settings → Calls: switch the card off, allow contact names (looks the number up in the phonebook the phone shared with the stereo), and **Last call signal** shows what NordDrive saw during the last call, to fix it if your phone app isn't recognised.
 ## 1.7.2 — 2026-12-01
 - **Podcast covers.** Online album art used to search only music databases, so podcast episodes never got a cover.
   - **Yle Areena:** Settings → Music → **Yle Areena podcasts** → Add a show (Areena link or number, e.g. 1-4355773). NordDrive reads the show's public Yle RSS feed (name, cover, all episode titles) and shows the show's cover whenever one of its episodes plays, whether the phone sends the show name or only the episode title. Feeds refresh every 6 hours; works offline with the last copy.

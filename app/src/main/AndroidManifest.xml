@@ -23,6 +23,8 @@
     <!-- NordDrive: lets it switch "Music from any app" back on when the firmware turns it off.
          Only works after a one-time grant (adb shell pm grant ... or root); harmless otherwise. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+    <!-- NordDrive: caller name for calls that only send the number (phonebook shared by the phone) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <uses-feature android:name="android.hardware.usb.host" android:required="false"/>

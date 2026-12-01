@@ -1,6 +1,6 @@
 {
-  "version": "1.7.2",
-  "notes": "# NordDrive 1.7.2\n\n- Podcast covers: add your Yle Areena shows in Settings → Music → Yle Areena podcasts. Other podcasts are looked up on Apple Podcasts.\n",
-  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.7.2",
-  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.7.2/NordDrive-1.7.2.apk"
+  "version": "1.8.0",
+  "notes": "# NordDrive 1.8.0\n\n- Call card: the player shows who you're talking to and the call time during a call.\n",
+  "url": "https://github.com/uusitalo/NordDrive/releases/tag/v1.8.0",
+  "apk": "https://github.com/uusitalo/NordDrive/releases/download/v1.8.0/NordDrive-1.8.0.apk"
 }

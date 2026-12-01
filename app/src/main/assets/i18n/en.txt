@@ -2273,3 +2273,17 @@ Agregado	Added
 No se pudo agregar	Couldn't add it
 No es un enlace de Yle Areena	That isn't a Yle Areena link
 No se encontró el podcast. Usa el enlace de la página del programa, no de un episodio.	Podcast not found. Use the link of the show's page, not of an episode.
+Llamada	Call
+Llamada entrante	Incoming call
+Llamando…	Calling…
+En espera	On hold
+En llamada	On a call
+Llamadas	Calls
+Permitido	Allowed
+Permitir	Allow
+Tarjeta de llamada	Call card
+Durante una llamada, el reproductor muestra con quién hablas y cuánto dura	During a call, the player shows who you're talking to and for how long
+Nombres de los contactos	Contact names
+Si la llamada solo trae el número, busca el nombre en la agenda que el celular compartió	If the call only sends the number, look the name up in the phonebook the phone shared
+Última señal de llamada	Last call signal
+Ninguna todavía. Haz una llamada y vuelve aquí.	None yet. Make a call and come back here.

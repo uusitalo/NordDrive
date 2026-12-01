@@ -9,6 +9,7 @@
 #   status=uptodate   nothing new upstream
 #   status=merged     merge committed locally (not pushed); version=<new NordDrive version>
 #   status=conflict   merge needs a human; nothing committed; conflicts listed in conflicts.txt
+#                     (KEEP_CONFLICTS=1 leaves the half-done merge in place to resolve by hand)
 set -euo pipefail
 
 UPSTREAM_URL=${UPSTREAM_URL:-https://github.com/lordnordic-debug/StradaOS}
@@ -103,6 +104,10 @@ done
 git diff --name-only --diff-filter=U > conflicts.txt || true
 BAD_WF=$(git diff --cached --name-only -- .github/workflows | grep -v '/norddrive-' || true)
 [ -n "$BAD_WF" ] && echo "$BAD_WF (upstream workflow change)" >> conflicts.txt
+if [ -s conflicts.txt ] && [ -n "${KEEP_CONFLICTS:-}" ]; then
+  out "status=conflict"; echo "Left in place for manual resolving (KEEP_CONFLICTS):"; cat conflicts.txt
+  exit 0
+fi
 if [ -s conflicts.txt ]; then
   git merge --abort
   out "status=conflict"

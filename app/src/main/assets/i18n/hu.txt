@@ -1952,3 +1952,67 @@ Próximos mantenimientos	Következő karbantartások
 Los mantenimientos van del otro lado.	A karbantartások a másik oldalra kerülnek.
 A un costado o abajo de todo.	Oldalt vagy legalul.
 Está oculta en Barra de apps → Diseño de la barra.	El van rejtve: Alkalmazássáv → Sáv elrendezése.
+# ícono propio de cada app: el mismo para los dos temas o uno para cada tema
+Editar ícono	Ikon szerkesztése
+El mismo en los dos temas	Ugyanaz mindkét témában
+Uno para cada tema	Mindegyik témához külön
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Koppints egy ikonra a cseréjéhez. Legjobb egy négyzet alakú, átlátszó hátterű PNG-kép
+Ícono para los dos temas	Ikon mindkét témához
+Ícono para el tema claro	Ikon a világos témához
+Ícono para el tema oscuro	Ikon a sötét témához
+Ícono original	Eredeti ikon
+Elige la imagen	Válaszd ki a képet
+Buscando imágenes…	Képek keresése…
+Abriendo la imagen…	Kép megnyitása…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Nem található kép (.png/.jpg). Másold őket a pendrive-ra vagy a Download mappába.
+No se pudo guardar el ícono	Nem sikerült menteni az ikont
+# 2.41: modo del mapa aparte (#86), unidad de los mantenimientos (#87) y reproducir al encender (#60)
+Modo del mapa	Térkép módja
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	A felület témájától külön. Auto: időbeosztás szerint. Rendszer: a kijelző sötét módját követi
+Igual que la interfaz	Mint a felület
+Mapa oscuro desde	Sötét térkép ettől
+Mapa claro desde	Világos térkép ettől
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	A műszerfalad egysége, az olajhoz és a karbantartásokhoz (pl. mérföldet mutató importautó)
+Como la velocidad	Mint a sebesség
+Reproducir al abrir	Lejátszás megnyitáskor
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Megkéri az alkalmazást, hogy kezdjen lejátszani. Szinte minden zenealkalmazás elfogadja; néhány gyári rádió nem
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Nem választottál képet: az ikon marad a régi. Koppints a Világos vagy Sötét gombra, hogy válassz egyet
+# 2.41: aviso contra páginas falsas (stradaos.com)
+Cuidado con las estafas	Vigyázz a csalásokkal
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	A StradaOS ingyenes, és nem eladó. A stradaos.com és a hasonló oldalak nem a mieink: ne fizess és ne tölts le onnan semmit. Az egyetlen hivatalos források:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Ha egyszer lesz új weboldal, itt jelentjük be, és ott, ahol mindig is népszerűsítettük a StradaOS-t.
+Descarga oficial	Hivatalos letöltés
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	A StradaOS ingyenes. Csak a GitHubról vagy a weboldalunkról töltsd le
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	A StradaOS ingyenes, és nem eladó. Az egyetlen hivatalos források a GitHub (github.com/lordnordic-debug/StradaOS) és a weboldalunk:
+# 2.42 (Bloque 28): opciones según el tema, Personalización y Ajustes en grupos
+Con {} el reproductor va sobre el mapa	A(z) {} témában a lejátszó a térképen van
+Con {} las tarjetas tienen un lugar fijo	A(z) {} témában a kártyák helye rögzített
+{} siempre muestra tu vehículo	A(z) {} mindig mutatja a járművedet
+{} no tiene tarjeta del vehículo	A(z) {} témában nincs járműkártya
+{} tiene su propio velocímetro	A(z) {} témának saját sebességmérője van
+Con {} se navega con «Ir a…» del mapa	A(z) {} témában a térkép „Ugrás ide…” mezőjével navigálsz
+La barra de {} no tiene espacio para los nombres	A(z) {} sávjában nincs hely a neveknek
+{} tiene su propia tarjeta de mantenimientos	A(z) {} témának saját karbantartási kártyája van
+Tema en uso: {}	Használt téma: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	A halványított beállítások ennél a témánál nem változtatnak semmit. Témaváltás után újra működnek.
+Cambiar tema	Téma cseréje
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Prémium témánál a sáv vagy látszik, vagy rejtve van. Az oldala lent van, ha a téma engedi
+Visible	Látható
+Lado de la barra	A sáv oldala
+Del lado del conductor (volante a la derecha: Derecha)	A vezető oldalán (jobbkormányos autó: Jobb)
+Con {}, Muy grande y Enorme se ven como Grande	A(z) {} témában a Nagyon nagy és az Óriási úgy néz ki, mint a Nagy
+Botones del mapa	Térkép gombjai
+Ajustes de {}	{} beállításai
+Pantalla	Kijelző
+Tu carro	Az autód
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többi 5 USD adománnyal, vagy két téma esetén 8 USD-vel oldható fel. A StradaOS minden funkciója ingyenes marad.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többi adománnyal oldható fel. A StradaOS minden funkciója ingyenes marad.
+Quitar	Eltávolítás
+Ver más	Bővebben
+Vista del mapa	Térképnézet
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: a térkép megdől, és több utat látsz magad előtt (legjobb a «Haladási irány» beállítással). Ha a kijelző lelassul, válts vissza 2D-re
+Nombre de la calle	Utcanév
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Az autó alatt, mint a Waze-ben. Offline térképpel a .map fájlból jön, különben interneten kérdezi le
+Mapa en 3D (inclinado) y nombre de la calle	3D (döntött) térkép és utcanév
+nombre de la calle desde el mapa sin conexión	utcanév az offline térképből
+nombre de la calle por internet (Photon)	utcanév interneten (Photon)

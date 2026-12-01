@@ -125,9 +125,15 @@ public class LiveMapView extends View {
     private final File dir;
     private final Handler ui = new Handler(Looper.getMainLooper());
     // compartida entre vistas: al reconstruir el inicio (cambiar un ajuste) no se vuelve a dibujar todo
-    private static final LruCache<Long, Bitmap> mem = new LruCache<Long, Bitmap>(20 * 1024 * 1024) {   // ~20 MB
+    // 2.43: ~20 MB como siempre; si la app tiene mucha memoria (pantallas densas, donde cada tesela del archivo pesa
+    // hasta 4 veces más), hasta 40 MB: la vista inclinada muestra más teselas a la vez
+    private static final LruCache<Long, Bitmap> mem = new LruCache<Long, Bitmap>(memBytes()) {
         @Override protected int sizeOf(Long k, Bitmap b) { return b.getRowBytes() * b.getHeight(); }
     };
+    private static int memBytes() {
+        long max = Runtime.getRuntime().maxMemory();
+        return (int) Math.max(20L * 1024 * 1024, Math.min(40L * 1024 * 1024, max / 8));
+    }
     private final HashSet<Long> pending = new HashSet<Long>();
     private final HashSet<Long> failed = new HashSet<Long>();
     private final LinkedList<Long> queue = new LinkedList<Long>();
@@ -190,9 +196,12 @@ public class LiveMapView extends View {
     // Tema Faro (2.25): dónde va la atribución de OSM (px; alineada a la izquierda), si no se navega.
     private float attrX = -1, attrY = -1;
     private boolean attrCenter;
-    void setAttribution(float x, float y) { attrX = x; attrY = y; attrCenter = false; invalidate(); }
+    void setAttribution(float x, float y) { attrX = x; attrY = y; attrCenter = false; attrMaxW = 0; invalidate(); }
     /** Sport Cockpit: la atribución centrada en x (dentro del círculo o de la píldora). */
-    void setAttributionCentered(float x, float y) { attrX = x; attrY = y; attrCenter = true; invalidate(); }
+    void setAttributionCentered(float x, float y) { setAttributionCentered(x, y, 0); }
+    /** Igual, pero sin pasar de maxW px: se achica o va en dos líneas (el círculo de Sport Cockpit, con el mapa sin conexión). */
+    void setAttributionCentered(float x, float y, float maxW) { attrX = x; attrY = y; attrCenter = true; attrMaxW = maxW; invalidate(); }
+    private float attrMaxW;
 
     // Sport Cockpit (2.40): el mapa llena la píldora, pero en «Cabina» solo se ve por un hueco redondo. El carro se
     // centra en ese hueco (focus, en px); el hueco crece hasta la píldora y el centro lo sigue cuadro a cuadro.
@@ -264,9 +273,9 @@ public class LiveMapView extends View {
         deleteOld(new File(c.getCacheDir(), "tiles"));
         deleteOld(new File(c.getCacheDir(), "tiles_v2"));
         bright = c.getSharedPreferences("launcher", 0).getInt("map_bright", 1);
-        grid.setColor(Main.LIGHT ? 0xFFD5D9E0 : 0xFF22252C);
+        grid.setColor(Main.MAP_LIGHT ? 0xFFD5D9E0 : 0xFF22252C);
         grid.setStrokeWidth(Math.max(1, s));
-        text.setColor(Main.LIGHT ? 0x99000000 : 0x99FFFFFF);
+        text.setColor(Main.MAP_LIGHT ? 0x99000000 : 0x99FFFFFF);
         text.setTextSize(10 * s);
         corner.setColor(Main.BG);
         routeOut.setStyle(Paint.Style.STROKE);
@@ -294,9 +303,95 @@ public class LiveMapView extends View {
             if (saved > 0 && saved < URLS.length) provider = saved;
         }
         loadFile(c);
+        tilt3d = sp.getBoolean("map_tilt", false);
+        roadLabel = sp.getBoolean("map_road_name", true);
+        RoadName.onChange = new Runnable() { public void run() { invalidate(); } };
+        roadBg.setStyle(Paint.Style.FILL);
+        roadTxt.setTextSize(14 * s);
+        roadTxt.setFakeBoldText(true);
     }
 
     private final android.content.SharedPreferences sp;
+
+    // ── 2.43 (#62): vista inclinada («3D») ──
+    // El plano del mapa se inclina hacia atrás alrededor del carro (perspectiva con una Matrix: la GPU la dibuja igual
+    // que el giro, sin capas por software). Solo siguiendo al carro: explorando queda plano. En Sport Cockpit se
+    // inclina también dentro del círculo de Cabina y de la píldora (la cámara se mide con el hueco, no con la vista). Al entrar y salir se inclina poco a poco. Con la vista inclinada el carro baja
+    // un poco (se ve más camino por delante) y arriba el mapa se desvanece hacia el fondo, donde las teselas lejanas
+    // se ven chicas.
+    static boolean tilt3d;
+    static final float TILT = 42f;
+    private float tiltV;          // inclinación que se ve ahora (0..TILT)
+    private long tiltAt;
+    private boolean tiltMoving;
+    private final android.graphics.Matrix tiltM = new android.graphics.Matrix(), tiltInv = new android.graphics.Matrix();
+    private final float[] tiltVals = new float[9], tiltPts = new float[8];
+    private boolean viewTilt;
+    private final Paint horizon = new Paint();
+    private int horizonColor, horizonH;
+
+    /** Matriz de la inclinación t (grados) alrededor de (cx, cy), con la cámara a d px. */
+    private void tiltMatrix(float t, float cx, float cy, float d) {
+        double r = Math.toRadians(t);
+        tiltVals[0] = 1; tiltVals[1] = 0; tiltVals[2] = 0;
+        tiltVals[3] = 0; tiltVals[4] = (float) Math.cos(r); tiltVals[5] = 0;
+        tiltVals[6] = 0; tiltVals[7] = (float) (-Math.sin(r) / d); tiltVals[8] = 1;
+        tiltM.setValues(tiltVals);
+        tiltM.preTranslate(-cx, -cy);
+        tiltM.postTranslate(cx, cy);
+    }
+
+    /** Inclinación de este cuadro: va hacia «want» con un deslizamiento suave (tiltMoving = hace falta otro cuadro). */
+    private float stepTilt(boolean want, long now) {
+        float target = want ? TILT : 0;
+        long dt = Math.min(50, Math.max(0, now - tiltAt));
+        tiltAt = now;
+        tiltV += (target - tiltV) * (1f - (float) Math.exp(-dt / 140.0));
+        if (Math.abs(target - tiltV) < 0.3f) tiltV = target;
+        tiltMoving = tiltV != target;
+        return tiltV;
+    }
+
+    // ── 2.43 (#85): nombre de la calle debajo de la flecha ──
+    static boolean roadLabel = true;
+    private final Paint roadBg = new Paint(Paint.ANTI_ALIAS_FLAG), roadTxt = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF roadR = new RectF();
+
+    /**
+     * Etiqueta con el nombre de la vía, centrada debajo del carro (x, y). Si abajo no cabe (panel de Android Auto,
+     * el reproductor de Carbono, el borde del hueco de Cabina) va encima; si tampoco, no se dibuja.
+     */
+    private void drawRoadName(Canvas c, float x, float y, float w, float h) {
+        String n = RoadName.current();
+        if (n == null) return;
+        float l = leftInset + 8 * s, r = w - rightInset - 8 * s;
+        float bottom = h - Math.max(coverB, ctlBottom) - 6 * s, top = 6 * s;
+        if (fadeEdge == 2 && fadeLen > 0) bottom = Math.min(bottom, h - fadeLen * 0.55f);
+        if (focusOn) { l = Math.max(l, fL + 6 * s); r = Math.min(r, fR - 6 * s); top = fT + 6 * s; bottom = Math.min(bottom, fB - 6 * s); }
+        float maxW = Math.min(r - l, Math.min(380 * s, (w - leftInset - rightInset) * 0.7f));
+        float padX = 12 * s, ph = 28 * s;
+        if (maxW < 90 * s) return;
+        roadTxt.setTextSize(14 * s);
+        String t = android.text.TextUtils.ellipsize(n, new android.text.TextPaint(roadTxt), maxW - 2 * padX, android.text.TextUtils.TruncateAt.END).toString();
+        if (t.length() == 0) return;
+        float tw = roadTxt.measureText(t), pw = tw + 2 * padX;
+        float py = y + 27 * s;
+        if (py + ph > bottom) py = y - 30 * s - ph;   // abajo no cabe: encima del carro
+        if (py < top || py + ph > bottom) return;
+        float px = Math.max(l, Math.min(r - pw, x - pw / 2f));
+        roadR.set(px, py, px + pw, py + ph);
+        boolean light = Main.MAP_LIGHT;
+        roadBg.setColor(light ? 0xF2FFFFFF : 0xEB1C1E23);
+        c.drawRoundRect(roadR, ph / 2f, ph / 2f, roadBg);
+        roadBg.setColor(light ? 0x22000000 : 0x33FFFFFF);
+        roadBg.setStyle(Paint.Style.STROKE);
+        roadBg.setStrokeWidth(Math.max(1, s));
+        c.drawRoundRect(roadR, ph / 2f, ph / 2f, roadBg);
+        roadBg.setStyle(Paint.Style.FILL);
+        roadTxt.setColor(light ? 0xFF1A1D24 : 0xFFFFFFFF);
+        Paint.FontMetrics fm = roadTxt.getFontMetrics();
+        c.drawText(t, px + padX, py + ph / 2f - (fm.ascent + fm.descent) / 2f, roadTxt);
+    }
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -308,7 +403,9 @@ public class LiveMapView extends View {
         corners.reset();
         corners.setFillType(Path.FillType.EVEN_ODD);
         corners.addRect(-2, -2, w + 2, h + 2, Path.Direction.CW);
-        corners.addRoundRect(new RectF(Math.min(leftInset, Math.max(0, w - 2 * radius)), 0, w, h), radius, radius, Path.Direction.CW);
+        float l = Math.min(leftInset, Math.max(0, w - 2 * radius));
+        float r = Math.max(l + 2 * radius, w - Math.min(rightInset, Math.max(0, w - 2 * radius)));
+        corners.addRoundRect(new RectF(l, 0, Math.min(w, r), h), radius, radius, Path.Direction.CW);
     }
 
     // Premium Cards (2.39): el reproductor tapa la parte izquierda del mapa. Ahí no se ve el mapa (queda el fondo del
@@ -326,13 +423,24 @@ public class LiveMapView extends View {
 
     float leftInset() { return leftInset; }
 
+    // 2.42 (#91): Premium Cards con el reproductor a la derecha: lo mismo, tapando la parte derecha del mapa
+    private float rightInset;
+
+    void setRightInset(float px) {
+        px = Math.max(0, px);
+        if (px == rightInset) return;
+        rightInset = px;
+        buildCorners(getWidth(), getHeight());
+        invalidate();
+    }
+
     private File tileFile(int pv, int layer, int z, int x, int y) {
-        return new File(dir, pv + "_" + layer + "_" + z + "_" + x + "_" + y + (Main.LIGHT && pv == 5 ? "L" : "") + ".png");
+        return new File(dir, pv + "_" + layer + "_" + z + "_" + x + "_" + y + (Main.MAP_LIGHT && pv == 5 ? "L" : "") + ".png");
     }
 
     /** Clave de una tesela: capa, estilo (claro/oscuro y brillo), fuente, zoom, x, y. */
     private long key(int layer, int pv, int z, int x, int y) {
-        int style = (Main.LIGHT ? 4 : 0) | (bright & 3);
+        int style = (Main.MAP_LIGHT ? 4 : 0) | (bright & 3);
         return ((long) layer << 61) | ((long) style << 58) | ((long) pv << 55) | ((long) z << 48) | ((long) x << 24) | (long) y;
     }
 
@@ -387,6 +495,17 @@ public class LiveMapView extends View {
         }}).start();
     }
 
+    // 2.43: fluidez medida en la pantalla (cuadros seguidos mientras el mapa se mueve), para comparar 2D y 3D
+    private final long[] fpsMs = new long[2];
+    private final int[] fpsN = new int[2];
+    private long lastDrawAt;
+    private int lastTiles;
+
+    private String fps(int i, String name) {
+        if (fpsN[i] < 30) return "";
+        return "\nCuadros por segundo en movimiento (" + name + "): " + Math.round(1000.0 * fpsN[i] / Math.max(1, fpsMs[i]));
+    }
+
     public String diag() {
         int cached = 0;
         File[] fs = dir.listFiles();
@@ -401,6 +520,8 @@ public class LiveMapView extends View {
                 + "\nProveedor: " + NAMES[provider]
                 + (okCount == 0 && rounds > 0 ? " · ninguna fuente respondió (" + rounds + " vueltas)" : "")
                 + "\nTráfico en vivo: " + (trafficTpl() != null ? "activo" : "inactivo")
+                + "\nVista: " + (tilt3d ? "3D" : "2D") + " · teselas en el último cuadro: " + lastTiles
+                + fps(0, "2D") + fps(1, "3D")
                 + "\nTeselas descargadas: " + okCount + " · en caché: " + cached
                 + "\nErrores seguidos: " + netErrors + "\nÚltimo error: " + lastError
                 + "\n\nFuentes probadas:" + sources()
@@ -644,6 +765,11 @@ public class LiveMapView extends View {
             x = viewPX + (x - viewPX) / viewPinch;
             y = viewPY + (y - viewPY) / viewPinch;
         }
+        if (viewTilt) {   // vista inclinada: el punto de la pantalla, llevado al plano del mapa
+            float[] pt = {x, y};
+            tiltInv.mapPoints(pt);
+            x = pt[0]; y = pt[1];
+        }
         double dx = x - viewCx, dy = y - viewCy;
         if (viewRot) {   // el mapa está girado -viewBr alrededor del centro: se deshace el giro
             double r = Math.toRadians(viewBr), cos = Math.cos(r), sin = Math.sin(r);
@@ -750,7 +876,7 @@ public class LiveMapView extends View {
     private void zoomAt(int dz, float px, float py) {
         int nz = Math.max(MINZ, Math.min(maxZoom(), zoom + dz));
         if (nz == zoom) return;
-        float cx = leftInset + (getWidth() - leftInset) / 2f, cy = getHeight() / 2f;
+        float cx = leftInset + (getWidth() - leftInset - rightInset) / 2f, cy = getHeight() / 2f;
         double k0 = 256 * s * (double) (1 << zoom), k1 = 256 * s * (double) (1 << nz);
         double wxp = eX + (px - cx) / k0, wyp = eY + (py - cy) / k0;
         eX = wxp - (px - cx) / k1; eY = wyp - (py - cy) / k1;
@@ -878,8 +1004,8 @@ public class LiveMapView extends View {
             float bx = row ? x0 - side * i * (b + gap) : x0, by = row ? y0 : y0 + i * (b + gap);
             if (side > 0) btn[i].set(bx - b, by, bx, by + b); else btn[i].set(bx, by, bx + b, by + b);
         }
-        btnBg.setColor(Main.LIGHT ? 0xF2FFFFFF : 0xEB1C1E23);
-        int fg = Main.LIGHT ? 0xFF1A1D24 : 0xFFFFFFFF;
+        btnBg.setColor(Main.MAP_LIGHT ? 0xF2FFFFFF : 0xEB1C1E23);
+        int fg = Main.MAP_LIGHT ? 0xFF1A1D24 : 0xFFFFFFFF;
         btnFg.setStrokeWidth(2.4f * s);
         btnFg.setStrokeCap(Paint.Cap.ROUND);
         for (int i = 0; i < 3; i++) {
@@ -991,8 +1117,14 @@ public class LiveMapView extends View {
         float w = getWidth(), h = getHeight();
         boolean bd = syncBackdrop();
         if (bd) c.drawRect(0, 0, w, h, back);
-        else c.drawColor(Main.LIGHT ? 0xFFE8EBF0 : 0xFF15171C);
+        else c.drawColor(Main.MAP_LIGHT ? 0xFFE8EBF0 : 0xFF15171C);
         long now = SystemClock.uptimeMillis();
+        if (lastDrawAt > 0 && now - lastDrawAt < 250) {   // cuadro seguido del anterior: cuenta para la fluidez
+            int k = viewTilt ? 1 : 0;
+            fpsMs[k] += now - lastDrawAt; fpsN[k]++;
+            if (fpsN[k] > 600) { fpsMs[k] /= 2; fpsN[k] /= 2; }
+        }
+        lastDrawAt = now;
         boolean moving = step(now);
         final boolean ex = exploring;
         if (ex) { zv = zFrom = zoom; fadeLv = -1; backing = false; }   // explorando, el zoom cambia de golpe como siempre
@@ -1037,7 +1169,7 @@ public class LiveMapView extends View {
             float ts = 256 * s * (float) Math.pow(2, zv - lv);   // tamaño de tesela en pantalla
             boolean rot = !ex && headingUp && !Float.isNaN(dBr);   // explorando: norte arriba
             float mapBr = rot ? dBr + backBr * bk : 0;             // al volver al carro, el giro también se desliza
-            float cx = leftInset + (w - leftInset) / 2f, cy = ex ? h / 2f : Nav.active != null ? (rot ? h * 0.54f : h * 0.50f) : h * 0.42f;
+            float cx = leftInset + (w - leftInset - rightInset) / 2f, cy = ex ? h / 2f : Nav.active != null ? (rot ? h * 0.54f : h * 0.50f) : h * 0.42f;
             if (focusOn && !ex) {
                 float fh = fB - fT;
                 cx = (fL + fR) / 2f;
@@ -1059,6 +1191,25 @@ public class LiveMapView extends View {
                 cx = curCx; cy = curCy;
             }
             if (carLow && !ex) cy = lowCy(cy, rot && Nav.active != null && Nav.altRoutes == null, h, now);
+            // 2.43 (#62): vista inclinada solo siguiendo al carro (explorando, plana al instante: el dedo mueve el mapa plano)
+            float tv;
+            if (ex) { tiltV = 0; tiltMoving = false; tv = 0; }
+            else tv = stepTilt(tilt3d, now);
+            boolean tilted = tv > 0.05f;
+            // lo que se ve del mapa: toda la vista o, en Sport Cockpit, el hueco (círculo de Cabina o píldora de Mapa)
+            float vT = focusOn ? fT : 0, vB = focusOn ? fB : h, vL = focusOn ? fL : 0, vR = focusOn ? fR : w;
+            if (tilted) {
+                // el carro baja (más camino por delante), pero sin meterse detrás del panel de abajo (Android Auto y
+                // CarPlay, el reproductor de Carbono…): queda espacio para el nombre de la calle debajo
+                float target;
+                if (focusOn) target = vT + (vB - vT) * 0.64f;
+                else {
+                    float bot = h - Math.max(coverB, ctlBottom);
+                    if (fadeEdge == 2 && fadeLen > 0) bot = Math.min(bot, h - fadeLen * 0.5f);
+                    target = Math.min(h * 0.64f, bot * 0.74f);
+                }
+                cy += (Math.max(cy, target) - cy) * (tv / TILT);
+            }
             if (bk > 0) cy += (backCy - cy) * bk;
             viewFx = fx; viewFy = fy; viewN = n; viewTs = ts; viewCx = cx; viewCy = cy;   // para latLonAt (toque largo)
             viewRot = rot; viewBr = mapBr;
@@ -1071,9 +1222,31 @@ public class LiveMapView extends View {
                 c.save();
                 c.scale(pinch, pinch, pinchX, pinchY);
             }
+            viewTilt = tilted;
+            if (tilted) {
+                // lo que se ve de la pantalla, llevado al plano del mapa (antes del giro): un trapecio, ancho arriba
+                // la cámara, a 1,2 veces el alto de lo que se ve: así la inclinación se nota igual en una vista chica
+                // (el círculo de Cabina) que en una grande; nunca se ve el horizonte
+                float dCam = 1.2f * (vB - vT);
+                tiltMatrix(tv, cx, cy, dCam);
+                tiltM.invert(tiltInv);
+                quadM.set(tiltM);
+                if (rot) quadM.preRotate(-mapBr, cx, cy);
+                quadM.invert(quadInv);
+                float qT = Math.max(vT, cy - 0.9f * dCam / (float) Math.tan(Math.toRadians(tv)));   // por debajo del horizonte
+                quad[0] = vL; quad[1] = qT; quad[2] = vR; quad[3] = qT; quad[4] = vR; quad[5] = vB; quad[6] = vL; quad[7] = vB;
+                quadInv.mapPoints(quad);
+                quadPrep();
+            }
             int tx0 = (int) Math.floor(fx + (vl - cx) / ts) - 1, tx1 = (int) Math.floor(fx + (vr - cx) / ts) + 1;
             int ty0 = (int) Math.floor(fy + (vt - cy) / ts) - 1, ty1 = (int) Math.floor(fy + (vb - cy) / ts) + 1;
-            if (rot) {
+            if (tilted) {
+                tx0 = (int) Math.floor(fx + (qMinX - cx) / ts); tx1 = (int) Math.floor(fx + (qMaxX - cx) / ts);
+                ty0 = (int) Math.floor(fy + (qMinY - cy) / ts); ty1 = (int) Math.floor(fy + (qMaxY - cy) / ts);
+                c.save();
+                c.concat(tiltM);
+                if (rot) { c.save(); c.rotate(-mapBr, cx, cy); }
+            } else if (rot) {
                 // al girar hacen falta teselas en un círculo alrededor de la posición (hasta la esquina más lejana)
                 float rr = (float) Math.sqrt(Math.max(cx, w - cx) * Math.max(cx, w - cx) + Math.max(cy, h - cy) * Math.max(cy, h - cy)) / ts;
                 tx0 = (int) Math.floor(fx - rr); tx1 = (int) Math.floor(fx + rr);
@@ -1082,6 +1255,7 @@ public class LiveMapView extends View {
                 c.rotate(-mapBr, cx, cy);
             }
             boolean anyFile = false;
+            int tiles = 0;
             String trTpl = trafficTpl();
             int trPv = trTpl != null ? trafficEpochPv() : 0;
             for (int tx = tx0; tx <= tx1; tx++) {
@@ -1089,12 +1263,14 @@ public class LiveMapView extends View {
                     if (ty < 0 || ty >= n) continue;
                     int wx = ((tx % n) + n) % n;
                     float left = cx + (float) ((tx - fx) * ts), top = cy + (float) ((ty - fy) * ts);
+                    if (tilted && !inQuad(left + ts / 2f, top + ts / 2f, ts * 0.71f)) continue;   // fuera de lo que se ve
                     dst.set(Math.round(left), Math.round(top), Math.round(left + ts) + 1, Math.round(top + ts) + 1);
+                    tiles++;
                     // explorando lejos (zoom < 9) el archivo no se dibuja: serían teselas enormes y lentas
                     boolean fromFile = fm != null && (!ex || lv >= 9) && fm.coversFast(lv, wx, ty);
                     Bitmap b = get(lv, wx, ty, fromFile ? L_FILE : L_BASE, ask);   // al cambiar el zoom, solo de memoria
                     if (b != null) {
-                        tile.setFilterBitmap(rot || b.getWidth() != dst.width());
+                        tile.setFilterBitmap(rot || tilted || b.getWidth() != dst.width());
                         Paint tp = tile;
                         if (toned) { tileTone.setAlpha(tile.getAlpha()); tileTone.setFilterBitmap(tile.isFilterBitmap()); tp = tileTone; }
                         c.drawBitmap(b, null, dst, tp);
@@ -1113,18 +1289,27 @@ public class LiveMapView extends View {
                     }
                 }
             }
-            if (zooming) prefetch(fm, fx, fy, lv, cx, cy, w, h, rot);
+            lastTiles = tiles;
+            if (zooming) prefetch(fm, fx, fy, lv, cx, cy, w, h, rot || tilted);
             else if (fadeLv >= 0) {
                 float t = (now - fadeAt) / (float) FADE_MS;
                 if (t >= 1f) fadeLv = -1;
-                else { drawOld(c, fm, fx, fy, lv, cx, cy, w, h, rot, 1f - t); fading = true; }
+                else { drawOld(c, fm, fx, fy, lv, cx, cy, w, h, rot || tilted, 1f - t); fading = true; }
             }
             drawRoute(c, fx, fy, cx, cy, ts, n);
             if (!Double.isNaN(pinLat)) drawPin(c, mapX(pinLon, fx, cx, ts, n), mapY(pinLat, fy, cy, ts, n), mapBr);
             // volviendo al carro: la flecha en su sitio del mapa, dentro del giro (apunta según el rumbo)
             if (bk > 0) drawMarker(c, mapX(dLon, fx, cx, ts, n), mapY(dLat, fy, cy, ts, n), false);
             if (rot) c.restore();
-            if (!ex) { if (bk == 0) drawMarker(c, cx, cy, rot); }
+            if (tilted) {
+                c.restore();
+                // arriba, lo lejano se desvanece hacia el fondo del mapa
+                if (!bd) drawHorizon(c, vL, vT, vR, vB - vT, tv / TILT);
+            }
+            if (!ex) {
+                if (bk == 0) drawMarker(c, cx, cy, rot);
+                if (bk == 0 && roadLabel) drawRoadName(c, cx, cy, w, h);
+            }
             else if (!Double.isNaN(dLat)) drawMarker(c, mapX(dLon, fx, cx, ts, n), mapY(dLat, fy, cy, ts, n), false);
             if (ex && pinch != 1f) c.restore();
             if (bd) drawFade(c, w, h);
@@ -1138,7 +1323,8 @@ public class LiveMapView extends View {
                 ax = Math.max(12 * s, w - fadeLen * 0.72f - text.measureText(attr));
                 if (Nav.active == null) ay = 13 * s;
             }
-            c.drawText(attr, ax, ay, text);
+            if (attrCenter && attrMaxW > 0 && attrY >= 0 && text.measureText(attr) > attrMaxW) drawAttrFit(c, attr, ay);
+            else c.drawText(attr, ax, ay, text);
         }
         if (bd) c.drawPath(corners, back);
         else {
@@ -1146,7 +1332,30 @@ public class LiveMapView extends View {
             c.drawPath(corners, corner);
         }
         drawButtons(c, w, h);
-        if (moving || zooming || fading || backing || (carLow && !ex && lowMoving)) postInvalidateDelayed(FRAME_MS);
+        if (moving || zooming || fading || backing || (carLow && !ex && lowMoving) || tiltMoving) postInvalidateDelayed(FRAME_MS);
+    }
+
+    /**
+     * Atribución centrada que no cabe en attrMaxW (2.41, Sport Cockpit con «© colaboradores de OpenStreetMap ·
+     * mapsforge»): se achica hasta un 62 %; si aun así no cabe y tiene « · », va en dos líneas (la primera más
+     * arriba, donde el círculo es más ancho). El tamaño de la letra se devuelve al terminar.
+     */
+    private void drawAttrFit(Canvas c, String attr, float ay) {
+        float ts0 = text.getTextSize(), tw = text.measureText(attr);
+        try {
+            int cut = attr.indexOf(" · ");
+            if (attrMaxW / tw < 0.8f && cut > 0) {
+                String a1 = attr.substring(0, cut), a2 = attr.substring(cut + 3);
+                float k = Math.max(0.62f, Math.min(1f, attrMaxW / Math.max(text.measureText(a1), text.measureText(a2))));
+                text.setTextSize(ts0 * k);
+                float lh = ts0 * k * 1.15f;
+                c.drawText(a1, attrX - text.measureText(a1) / 2f, ay - lh, text);
+                c.drawText(a2, attrX - text.measureText(a2) / 2f, ay, text);
+            } else {
+                text.setTextSize(ts0 * Math.max(0.62f, attrMaxW / tw));
+                c.drawText(attr, attrX - text.measureText(attr) / 2f, ay, text);
+            }
+        } finally { text.setTextSize(ts0); }
     }
 
     private final Rect src = new Rect(), sub = new Rect();
@@ -1216,6 +1425,11 @@ public class LiveMapView extends View {
 
     /** Teselas que cubren la vista {x0, x1, y0, y1}, con la posición (gx, gy) en teselas de ts px en pantalla. */
     private int[] range(double gx, double gy, float ts, float cx, float cy, float w, float h, boolean rot) {
+        if (viewTilt) {   // vista inclinada: el trapecio de lo que se ve (ya con el giro)
+            rng[0] = (int) Math.floor(gx + (qMinX - cx) / ts); rng[1] = (int) Math.floor(gx + (qMaxX - cx) / ts);
+            rng[2] = (int) Math.floor(gy + (qMinY - cy) / ts); rng[3] = (int) Math.floor(gy + (qMaxY - cy) / ts);
+            return rng;
+        }
         if (rot) {
             // al girar, un círculo alrededor de la posición (hasta la esquina más lejana)
             float rr = (float) Math.sqrt(Math.max(cx, w - cx) * Math.max(cx, w - cx) + Math.max(cy, h - cy) * Math.max(cy, h - cy)) / ts;
@@ -1242,12 +1456,61 @@ public class LiveMapView extends View {
         for (int tx = r[0]; tx <= r[1]; tx++) {
             for (int ty = r[2]; ty <= r[3]; ty++) {
                 if (ty < 0 || ty >= n) continue;
+                if (viewTilt) {
+                    float ts1 = 256 * s;
+                    if (!inQuad(cx + (float) ((tx - gx) * ts1) + ts1 / 2f, cy + (float) ((ty - gy) * ts1) + ts1 / 2f, ts1 * 0.71f)) continue;
+                }
                 int wx = ((tx % n) + n) % n;
                 boolean f = fm != null && fm.coversFast(zoom, wx, ty);
                 get(zoom, wx, ty, f ? L_FILE : L_BASE, true);
                 if (!f && LABELS[provider] != null) get(zoom, wx, ty, L_LABELS, true);
             }
         }
+    }
+
+    // trapecio de lo que se ve con la vista inclinada, en coordenadas de dibujo antes del giro (4 puntos x,y)
+    private final android.graphics.Matrix quadM = new android.graphics.Matrix(), quadInv = new android.graphics.Matrix();
+    private final float[] quad = new float[8];
+    private float qMinX, qMaxX, qMinY, qMaxY, qSign = 1;
+
+    private void quadPrep() {
+        qMinX = qMaxX = quad[0]; qMinY = qMaxY = quad[1];
+        float area = 0;
+        for (int i = 0; i < 4; i++) {
+            float x = quad[i * 2], y = quad[i * 2 + 1];
+            qMinX = Math.min(qMinX, x); qMaxX = Math.max(qMaxX, x); qMinY = Math.min(qMinY, y); qMaxY = Math.max(qMaxY, y);
+            int j = (i + 1) % 4;
+            area += x * quad[j * 2 + 1] - quad[j * 2] * y;
+        }
+        qSign = area >= 0 ? 1 : -1;
+    }
+
+    /** ¿El punto (x, y) cae dentro del trapecio, con margen m (px)? Sirve para no pedir ni dibujar teselas que no se ven. */
+    private boolean inQuad(float x, float y, float m) {
+        for (int i = 0; i < 4; i++) {
+            int j = (i + 1) % 4;
+            float ax = quad[i * 2], ay = quad[i * 2 + 1], ex = quad[j * 2] - ax, ey = quad[j * 2 + 1] - ay;
+            float len = (float) Math.sqrt(ex * ex + ey * ey);
+            if (len < 1e-3f) continue;
+            float side = qSign * (ex * (y - ay) - ey * (x - ax)) / len;   // > 0 adentro
+            if (side < -m) return false;
+        }
+        return true;
+    }
+
+    /** Degradado arriba: del color del fondo del mapa (con la opacidad a) a transparente, en el 30 % de arriba. */
+    private void drawHorizon(Canvas c, float l, float top, float r, float h, float a) {
+        int col = Main.MAP_LIGHT ? 0xFFE8EBF0 : 0xFF15171C;
+        int hh = Math.round(h * 0.30f);
+        if (col != horizonColor || hh != horizonH || horizon.getShader() == null) {
+            horizonColor = col; horizonH = hh;
+            horizon.setShader(new android.graphics.LinearGradient(0, 0, 0, hh, col, col & 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+        }
+        horizon.setAlpha(Math.round(255 * Math.max(0, Math.min(1, a))));
+        c.save();
+        c.translate(0, top);
+        c.drawRect(l, 0, r, hh, horizon);
+        c.restore();
     }
 
     private void drawMarker(Canvas c, float x, float y, boolean rotated) {
@@ -1314,7 +1577,7 @@ public class LiveMapView extends View {
     private void drawRoute(Canvas c, double fx, double fy, float cx, float cy, float ts, int n) {
         java.util.List<Nav.Route> alts = Nav.altRoutes;
         if (alts != null && alts.size() > 1) {
-            routeBack.setColor(Main.LIGHT ? 0x554A5568 : 0x779AA2B1);
+            routeBack.setColor(Main.MAP_LIGHT ? 0x554A5568 : 0x779AA2B1);
             for (int ai = 0; ai < alts.size(); ai++) {
                 Nav.Route ar = alts.get(ai);
                 if (ar == null || ar == Nav.active || ar.pts == null || ar.pts.length < 4) continue;
@@ -1349,7 +1612,7 @@ public class LiveMapView extends View {
             routePath.reset();
             routePath.moveTo(carX, carY);
             routePath.lineTo(startX, startY);
-            routeBack.setColor(Main.LIGHT ? 0xAA000000 : 0xCCFFFFFF);
+            routeBack.setColor(Main.MAP_LIGHT ? 0xAA000000 : 0xCCFFFFFF);
             c.drawPath(routePath, routeBack);
         }
         routePath.reset();
@@ -1376,7 +1639,7 @@ public class LiveMapView extends View {
                 lastY = sy;
             }
         }
-        routeOut.setColor(Main.LIGHT ? 0x66000000 : 0xCC0D0E11);
+        routeOut.setColor(Main.MAP_LIGHT ? 0x66000000 : 0xCC0D0E11);
         routeIn.setColor(Main.RED);
         c.drawPath(routePath, routeOut);
         c.drawPath(routePath, routeIn);
@@ -1472,7 +1735,7 @@ public class LiveMapView extends View {
         try {
             String ek = java.net.URLEncoder.encode(key, "UTF-8");
             return "https://api.tomtom.com/traffic/map/4/tile/flow/"
-                    + (Main.LIGHT ? "relative0" : "relative0-dark")
+                    + (Main.MAP_LIGHT ? "relative0" : "relative0-dark")
                     + "/{z}/{x}/{y}.png?tileSize=256&key=" + ek;
         } catch (Throwable e) {
             return null;
@@ -1483,7 +1746,7 @@ public class LiveMapView extends View {
         String tpl = trafficTpl();
         if (tpl == null) return null;
         int tag = tpl.hashCode() & 0xFFFF;
-        File f = new File(dir, "tr_" + (Main.LIGHT ? "l" : "d") + "_" + tag + "_" + z + "_" + x + "_" + y + ".png");
+        File f = new File(dir, "tr_" + (Main.MAP_LIGHT ? "l" : "d") + "_" + tag + "_" + z + "_" + x + "_" + y + ".png");
         long now = System.currentTimeMillis();
         if (f.exists() && Math.abs(now - f.lastModified()) < TRAFFIC_TTL_MS) {
             Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
@@ -1519,7 +1782,7 @@ public class LiveMapView extends View {
                 try {
                     if (layer == L_FILE) {
                         OfflineMap fm = fileMap;
-                        if (fm != null) b = fm.render(z, x, y, fileTile, Main.LIGHT, bright);
+                        if (fm != null) b = fm.render(z, x, y, fileTile, Main.MAP_LIGHT, bright);
                     } else if (layer == L_TRAFFIC) {
                         b = fetchTrafficTile(z, x, y);
                     } else {
@@ -1532,7 +1795,7 @@ public class LiveMapView extends View {
                         }
                         if (b == null) {
                             String tpl = layer == 1 ? LABELS[pv] : URLS[pv];
-                            if (Main.LIGHT) tpl = tpl.replace("Dark_Gray", "Light_Gray");
+                            if (Main.MAP_LIGHT) tpl = tpl.replace("Dark_Gray", "Light_Gray");
                             String url = tpl.replace("{z}", String.valueOf(z)).replace("{x}", String.valueOf(x)).replace("{y}", String.valueOf(y));
                             byte[] data;
                             try {
@@ -1548,7 +1811,7 @@ public class LiveMapView extends View {
                                     if (any != null) {
                                         netErrors++;
                                         netOffline = netErrors >= 3;
-                                        final Bitmap ab = DARKEN[(Integer) any[1]] && !Main.LIGHT ? darken((Bitmap) any[0], bright) : (Bitmap) any[0];
+                                        final Bitmap ab = DARKEN[(Integer) any[1]] && !Main.MAP_LIGHT ? darken((Bitmap) any[0], bright) : (Bitmap) any[0];
                                         final long fk0 = k;
                                         ui.post(new Runnable() { public void run() {
                                             synchronized (queue) { pending.remove(fk0); }
@@ -1576,7 +1839,7 @@ public class LiveMapView extends View {
                                 netOffline = false;
                             }
                         }
-                        if (b != null && DARKEN[pv] && layer == 0 && !Main.LIGHT) b = darken(b, bright);
+                        if (b != null && DARKEN[pv] && layer == 0 && !Main.MAP_LIGHT) b = darken(b, bright);
                     }
                 } catch (Throwable e) {
                     if (layer != L_FILE && layer != L_TRAFFIC) { netErrors++; netOffline = netErrors >= 3; }

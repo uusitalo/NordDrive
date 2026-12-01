@@ -1967,3 +1967,67 @@ Próximos mantenimientos	Prossime manutenzioni
 Los mantenimientos van del otro lado.	Le manutenzioni vanno dall'altro lato.
 A un costado o abajo de todo.	Su un lato o in fondo.
 Está oculta en Barra de apps → Diseño de la barra.	È nascosta in Barra delle app → Aspetto della barra.
+# ícono propio de cada app: el mismo para los dos temas o uno para cada tema
+Editar ícono	Modifica icona
+El mismo en los dos temas	Uguale nei due temi
+Uno para cada tema	Una per ogni tema
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Tocca un'icona per cambiarla. Meglio un'immagine PNG quadrata con sfondo trasparente
+Ícono para los dos temas	Icona per entrambi i temi
+Ícono para el tema claro	Icona per il tema chiaro
+Ícono para el tema oscuro	Icona per il tema scuro
+Ícono original	Icona originale
+Elige la imagen	Scegli l'immagine
+Buscando imágenes…	Ricerca immagini…
+Abriendo la imagen…	Apertura dell'immagine…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Nessuna immagine trovata (.png/.jpg). Copiale sulla chiavetta USB o in Download.
+No se pudo guardar el ícono	Impossibile salvare l'icona
+# 2.41: modo del mapa aparte (#86), unidad de los mantenimientos (#87) y reproducir al encender (#60)
+Modo del mapa	Modalità della mappa
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Separata dal tema dell'interfaccia. Auto: a orario. Sistema: segue la modalità scura dello schermo
+Igual que la interfaz	Come l'interfaccia
+Mapa oscuro desde	Mappa scura dalle
+Mapa claro desde	Mappa chiara dalle
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Quella del tuo cruscotto, per l'olio e le manutenzioni (es. un'auto importata che segna miglia)
+Como la velocidad	Come la velocità
+Reproducir al abrir	Riproduci all'apertura
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Chiede all'app di iniziare a suonare. Quasi tutte le app musicali lo accettano; alcune radio di fabbrica no
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Non hai scelto nessuna immagine: l'icona resta com'era. Tocca Chiara o Scura per sceglierne una
+# 2.41: aviso contra páginas falsas (stradaos.com)
+Cuidado con las estafas	Attenzione alle truffe
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS è gratuito e non è in vendita. stradaos.com e siti simili non sono nostri: non pagare né scaricare nulla da lì. Le uniche fonti ufficiali sono:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Se un giorno ci sarà un nuovo sito, lo annunceremo qui e dove abbiamo sempre promosso StradaOS.
+Descarga oficial	Download ufficiale
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS è gratuito. Scaricalo solo da GitHub o dal nostro sito
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS è gratuito e non è in vendita. Le uniche fonti ufficiali sono GitHub (github.com/lordnordic-debug/StradaOS) e il nostro sito:
+# 2.42 (Bloque 28): opciones según el tema, Personalización y Ajustes en grupos
+Con {} el reproductor va sobre el mapa	Con {} il lettore sta sulla mappa
+Con {} las tarjetas tienen un lugar fijo	Con {} le schede hanno un posto fisso
+{} siempre muestra tu vehículo	{} mostra sempre il tuo veicolo
+{} no tiene tarjeta del vehículo	{} non ha la scheda del veicolo
+{} tiene su propio velocímetro	{} ha il suo tachimetro
+Con {} se navega con «Ir a…» del mapa	Con {} si naviga con «Vai a…» sulla mappa
+La barra de {} no tiene espacio para los nombres	La barra di {} non ha spazio per i nomi
+{} tiene su propia tarjeta de mantenimientos	{} ha la sua scheda delle manutenzioni
+Tema en uso: {}	Tema in uso: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Le opzioni attenuate non cambiano nulla con questo tema. Tornano a funzionare se cambi tema.
+Cambiar tema	Cambia tema
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Con un tema premium la barra si mostra o si nasconde. Il lato è qui sotto se il tema lo permette
+Visible	Visibile
+Lado de la barra	Lato della barra
+Del lado del conductor (volante a la derecha: Derecha)	Dal lato del conducente (guida a destra: Destra)
+Con {}, Muy grande y Enorme se ven como Grande	Con {}, Molto grande ed Enorme appaiono come Grande
+Botones del mapa	Pulsanti della mappa
+Ajustes de {}	Impostazioni di {}
+Pantalla	Schermo
+Tu carro	La tua auto
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora e Cobalto sono gratis. Gli altri si sbloccano con una donazione di 5 USD, o 8 USD per due temi. Tutte le funzioni di StradaOS restano gratis.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora e Cobalto sono gratis. Gli altri si sbloccano con una donazione. Tutte le funzioni di StradaOS restano gratis.
+Quitar	Rimuovi
+Ver más	Altro
+Vista del mapa	Vista della mappa
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: la mappa si inclina e vedi più strada davanti (meglio con «Direzione di marcia»). Se lo schermo rallenta, torna al 2D
+Nombre de la calle	Nome della via
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Sotto l'auto, come in Waze. Con la mappa offline viene dal file .map; altrimenti viene chiesto via internet
+Mapa en 3D (inclinado) y nombre de la calle	Mappa 3D (inclinata) e nome della via
+nombre de la calle desde el mapa sin conexión	nome della via dalla mappa offline
+nombre de la calle por internet (Photon)	nome della via via internet (Photon)

@@ -1967,3 +1967,67 @@ Próximos mantenimientos	الصيانات القادمة
 Los mantenimientos van del otro lado.	تنتقل الصيانات إلى الجانب الآخر.
 A un costado o abajo de todo.	على أحد الجانبين أو في الأسفل تمامًا.
 Está oculta en Barra de apps → Diseño de la barra.	الشريط مخفي من تصميم الشريط ← شريط التطبيقات.
+# ícono propio de cada app: el mismo para los dos temas o uno para cada tema
+Editar ícono	تعديل الأيقونة
+El mismo en los dos temas	نفس الأيقونة في السمتين
+Uno para cada tema	أيقونة لكل سمة
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	اضغط على أيقونة لتغييرها. الأفضل صورة PNG مربعة بخلفية شفافة
+Ícono para los dos temas	أيقونة للسمتين
+Ícono para el tema claro	أيقونة للسمة الفاتحة
+Ícono para el tema oscuro	أيقونة للسمة الداكنة
+Ícono original	الأيقونة الأصلية
+Elige la imagen	اختر الصورة
+Buscando imágenes…	جارٍ البحث عن الصور…
+Abriendo la imagen…	جارٍ فتح الصورة…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	لم أجد صوراً (.png/.jpg). انسخها إلى ذاكرة USB أو إلى مجلد Download.
+No se pudo guardar el ícono	تعذّر حفظ الأيقونة
+# 2.41: modo del mapa aparte (#86), unidad de los mantenimientos (#87) y reproducir al encender (#60)
+Modo del mapa	وضع الخريطة
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	منفصل عن سمة الواجهة. تلقائي: حسب الجدول. النظام: يتبع الوضع الداكن للشاشة
+Igual que la interfaz	مثل الواجهة
+Mapa oscuro desde	خريطة داكنة من
+Mapa claro desde	خريطة فاتحة من
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	وحدة لوحة العدادات، للزيت والصيانة (مثلاً سيارة مستوردة تعرض الأميال)
+Como la velocidad	مثل السرعة
+Reproducir al abrir	التشغيل عند الفتح
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	يطلب من التطبيق بدء التشغيل. تقبله معظم تطبيقات الموسيقى تقريبًا؛ بعض أجهزة الراديو الأصلية لا
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	لم تختر أي صورة: تبقى الأيقونة كما كانت. اضغط على فاتح أو داكن لاختيار صورة
+# 2.41: aviso contra páginas falsas (stradaos.com)
+Cuidado con las estafas	احذر من الاحتيال
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS مجاني ولا يُباع. موقع stradaos.com والمواقع المشابهة ليست لنا: لا تدفع ولا تنزّل أي شيء منها. المصادر الرسمية الوحيدة هي:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	إذا أنشأنا موقعًا جديدًا يومًا ما، فسنعلن عنه هنا وفي الأماكن التي روّجنا فيها دائمًا لـ StradaOS.
+Descarga oficial	التنزيل الرسمي
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS مجاني. نزّله فقط من GitHub أو من موقعنا
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS مجاني ولا يُباع. المصادر الرسمية الوحيدة هي GitHub (github.com/lordnordic-debug/StradaOS) وموقعنا:
+# 2.42 (Bloque 28): opciones según el tema, Personalización y Ajustes en grupos
+Con {} el reproductor va sobre el mapa	في {} يكون المشغّل فوق الخريطة
+Con {} las tarjetas tienen un lugar fijo	في {} للبطاقات مكان ثابت
+{} siempre muestra tu vehículo	{} يعرض سيارتك دائمًا
+{} no tiene tarjeta del vehículo	{} لا يحتوي على بطاقة السيارة
+{} tiene su propio velocímetro	{} له عدّاد سرعة خاص به
+Con {} se navega con «Ir a…» del mapa	في {} تتم الملاحة عبر «اذهب إلى…» في الخريطة
+La barra de {} no tiene espacio para los nombres	شريط {} لا يتسع للأسماء
+{} tiene su propia tarjeta de mantenimientos	{} له بطاقة صيانة خاصة به
+Tema en uso: {}	السمة المستخدمة: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	الخيارات الباهتة لا تغيّر شيئًا مع هذه السمة. تعود للعمل إذا غيّرت السمة.
+Cambiar tema	تغيير السمة
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	مع سمة مميزة، يظهر الشريط أو يختفي. جانبه في الأسفل إن سمحت السمة
+Visible	ظاهر
+Lado de la barra	جانب الشريط
+Del lado del conductor (volante a la derecha: Derecha)	في جانب السائق (المقود على اليمين: اليمين)
+Con {}, Muy grande y Enorme se ven como Grande	في {}، يبدو «كبير جدًا» و«ضخم» مثل «كبير»
+Botones del mapa	أزرار الخريطة
+Ajustes de {}	إعدادات {}
+Pantalla	الشاشة
+Tu carro	سيارتك
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora وCobalto مجانيتان. تُفتح السمات الأخرى بتبرع قدره 5 دولارات، أو 8 دولارات لسمتين. تبقى كل ميزات StradaOS مجانية.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora وCobalto مجانيتان. تُفتح السمات الأخرى بتبرع. تبقى كل ميزات StradaOS مجانية.
+Quitar	إزالة
+Ver más	المزيد
+Vista del mapa	عرض الخريطة
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	ثلاثي الأبعاد: تميل الخريطة فترى طريقًا أكثر أمامك (أفضل مع «حسب اتجاهك»). إذا أصبحت الشاشة بطيئة، ارجع إلى ثنائي الأبعاد
+Nombre de la calle	اسم الشارع
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	أسفل السيارة، كما في Waze. مع الخريطة بلا اتصال يُقرأ من ملف .map؛ وإلا يُطلب عبر الإنترنت
+Mapa en 3D (inclinado) y nombre de la calle	خريطة ثلاثية الأبعاد (مائلة) واسم الشارع
+nombre de la calle desde el mapa sin conexión	اسم الشارع من الخريطة بلا اتصال
+nombre de la calle por internet (Photon)	اسم الشارع عبر الإنترنت (Photon)

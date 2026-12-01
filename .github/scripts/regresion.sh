@@ -94,6 +94,20 @@ if part 1; then
   step premium-cockpit-vuelve-cabina cabina:0 3
   for i in 0 1 2 3 4 5; do step "gratis-$i" "tema-gratis:$i" 5; done
   step gratis-1 tema-gratis:1 5
+  # ── 2.41 (#86): modo del mapa aparte (interfaz oscura + mapa claro y al revés), en el clásico, Faro, Cockpit y Cards ──
+  step mapa-claro-ui-oscura pref:map_theme=light 6
+  step mapa-claro-faro tema-premium:faro 6
+  step mapa-claro-cockpit tema-premium:cockpit 6
+  step mapa-claro-cockpit-mapa cabina:1 4
+  step mapa-claro-cockpit-cabina cabina:0 3
+  step mapa-oscuro-ui-clara tema:claro 5
+  step mapa-oscuro-ui-clara-2 pref:map_theme=dark 5
+  step mapa-oscuro-cards tema-premium:cards 6
+  step mapa-auto pref:map_theme=auto 4
+  step mapa-sistema pref:map_theme=system 4
+  step mapa-igual pref:map_theme= 4
+  step mapa-ui-oscura tema:oscuro 5
+  step mapa-gratis tema-gratis:1 5
   # ── 2.36 (#74): íconos «Muy grande» y «Enorme» en la barra lateral (agrupada al centro), abajo y compacta ──
   step barra-lateral diseno:lateral 4
   step barra-lateral-4 diseno:botones-4 4
@@ -104,6 +118,42 @@ if part 1; then
   step barra-abajo-enorme diseno:iconos-4 4
   step barra-compacta-enorme diseno:compacta 4
   step barra-base diseno:base 4
+  # ── 2.42 (Bloque 28, #91): Carbono con la barra a la derecha; Premium Cards con el reproductor a la derecha ──
+  step premium-carbono tema-premium:carbono 6
+  step premium-carbono-derecha pref:carb_dock=right 4
+  step premium-carbono-claro tema:claro 5
+  step premium-carbono-izquierda pref:carb_dock= 4
+  step premium-carbono-oscuro tema:oscuro 5
+  step premium-cards-rep tema-premium:cards 6
+  step premium-cards-rep-derecha pref:cards_player=right 4
+  step premium-cards-rep-escondido pref:cards_player_open=false 4
+  step premium-cards-rep-barra-der pref:cards_dock=right 4
+  step premium-cards-rep-visible pref:cards_player_open=true 4
+  step premium-cards-rep-claro tema:claro 5
+  step premium-cards-rep-video pref:center_card=both 4
+  step premium-cards-rep-pag-video pagina:1 4
+  step premium-cards-rep-pag-mapa pagina:1 4
+  step premium-cards-rep-sin-video pref:center_card= 4
+  step premium-cards-rep-oscuro tema:oscuro 5
+  step premium-cards-rep-vertical sim:6 6
+  step premium-cards-rep-horizontal sim:0 6
+  step premium-cards-rep-barra-abajo pref:cards_dock= 4
+  step premium-cards-rep-izquierda pref:cards_player= 4
+  # ── 2.42: Ajustes según el tema (opciones atenuadas) y Personalización con pestañas ──
+  for t in aurora cobalto faro carbono cards cockpit; do
+    step "tema-$t" "tema-premium:$t" 6
+    step "ajustes-inicio-$t" ajustes:3 4
+    scroll; scroll; shot "$(printf %03d $N)-ajustes-inicio-$t-medio"
+    step "ajustes-barra-$t" ajustes:4 4
+    step "ajustes-mapa-$t" ajustes:7 4
+  done
+  step personalizacion-premium pestana-temas:1 4
+  scroll; scroll; shot "$(printf %03d $N)-personalizacion-premium-medio"
+  step personalizacion-otro-modo pestana-temas:1:faro 4
+  step personalizacion-vertical vista-temas:v 4
+  step personalizacion-gratis pestana-temas:0 4
+  step quitar-premium tema-premium: 6
+  step gratis-vuelve tema-gratis:1 5
   # ── ajustes: las 12 secciones, arriba, en medio y abajo ──
   for c in 0 1 2 3 4 5 6 7 8 9 10 11; do
     step "ajustes-$c" "ajustes:$c" 4
@@ -157,6 +207,28 @@ if part 1; then
   step nav-salir-3 nav-salir 3
   step navegar-aqui navegar-aqui 6 1
   step carro-centro carro:centro 2
+  # ── 2.43 (#62, #85): vista 3D (inclinada) y nombre de la calle, con y sin ruta, explorando y en todos los temas ──
+  step mapa-3d mapa-3d:1 4
+  step mapa-3d-rumbo rumbo:1 5
+  step mapa-3d-calle calle-demo:Avenida_Carrera_68 3
+  step mapa-3d-nav nav-demo 8
+  step mapa-3d-explorar explorar:1 3
+  step mapa-3d-seguir explorar:0 4
+  step mapa-3d-abajo carro:abajo 4
+  step mapa-3d-nav-salir nav-salir 3
+  step mapa-3d-centro carro:centro 2
+  for t in faro carbono cards cockpit aurora cobalto; do step "mapa-3d-$t" "tema-premium:$t" 6; done
+  step mapa-3d-cockpit-mapa cabina:1 4
+  step mapa-3d-cockpit-cabina cabina:0 3
+  step mapa-3d-claro tema:claro 5
+  step mapa-3d-oscuro tema:oscuro 5
+  step mapa-3d-sin-premium tema-premium: 6
+  step mapa-3d-gratis tema-gratis:1 5
+  step mapa-3d-norte rumbo:0 4
+  step mapa-2d mapa-3d:0 3
+  step calle-normal calle-demo: 2
+  step calle-off calle:0 2
+  step calle-on calle:1 2
   step video-vel-0 video-vel:0 1
   step centro-video centro:video 9
   step video-solo video-modo:1 5
@@ -218,6 +290,32 @@ if part 2; then
   # ── diálogos y pantallas sueltas ──
   for d in diag-reproductor diag-mapa clima cajon ocultas musica demo-aceite reposo; do step "$d" "$d" 5 1; done
   step inicio inicio 3
+  # ── 2.41 (PR #82): ícono propio de cada app (editor, y los íconos de prueba en el cajón y la barra, claro y oscuro) ──
+  step icono-editor icono-editor 4 1
+  step icono-demo icono-demo:1 5
+  step icono-cajon-oscuro cajon 4 1
+  step icono-claro tema:claro 5
+  step icono-cajon-claro cajon 4 1
+  step icono-oscuro tema:oscuro 5
+  step icono-quitar icono-demo:0 4
+  # ── 2.41 (#87): mantenimientos en millas con la velocidad en km/h (Unidades, aceite, mantenimientos e inicio) ──
+  step mant-millas pref:maint_unit=s:mi 4
+  step mant-millas-unidades ajustes:1 4
+  scroll; shot "$(printf %03d $N)-mant-millas-unidades-medio"
+  step mant-millas-lista ajustes:2 4
+  step mant-millas-aceite demo-aceite 5 1
+  step mant-km pref:maint_unit=s:km 3
+  step mant-igual pref:maint_unit= 3
+  # ── 2.41 (#60): «Reproducir al abrir» junto a «Abrir una app al encender»; se simula el encendido (abre la app,
+  # manda ▶ y vuelve al inicio) ──
+  step encender-app pref:boot_app=s:com.android.settings/com.android.settings.Settings 3
+  step encender-play pref:boot_play=true 3
+  step ajustes-sistema-encender ajustes:9 4
+  step al-encender al-encender 3
+  sleep 6; shot "$(printf %03d $N)-al-encender-vuelve"
+  adb logcat -d -s StradaBt 2>/dev/null | grep "Al encender" > $OUT/al-encender.txt
+  step encender-limpiar pref:boot_app= 3
+  step encender-play-off pref:boot_play= 3
   # ── 2.38 (#80, #48): bienvenida. Ajustes → Sistema con los interruptores, la animación quieta en varios instantes
   # (la luz de atrás en sus dos pasadas, el final abriéndose y todo iluminado) y la animación completa (al final se quita)
   step bienvenida-nombre pref:user_name=Andres 2
@@ -264,8 +362,12 @@ if part 2; then
     step "bienvenida-$l" "bienvenida:6400" 3
     [ "$l" != es ] && { step "diagr-$l" diag-reproductor 4 1; step "diagm-$l" diag-mapa 4 1; }
     # 2.35 r7: la ventana de actualización con las notas en el idioma elegido (inglés si no hay sección del idioma)
-    case $l in en|pt|es) step "actualizacion-$l" actualizacion-demo 4 1;; esac
+    # 2.41: en todos los idiomas, porque ahora trae el aviso contra estafas traducido antes de las notas
+    step "actualizacion-$l" actualizacion-demo 4 1
   done
+  # 2.41: con «[](#sin-aviso)» en las notas el aviso desaparece; y la fila «Descarga oficial» en Acerca de
+  step actualizacion-sin-aviso actualizacion-sin-aviso 4 1
+  step acerca-de-oficial ajustes:10 4
   step bienvenida-off pref:welcome_on=false 2
   step final inicio 4
 fi

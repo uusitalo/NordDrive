@@ -73,6 +73,8 @@ public class Main extends Activity {
     static int CIRCLE = 0xFF23262E;
     static int ICON = 0xFFFFFFFF;
     static boolean LIGHT;
+    /** #86: modo del mapa (Ajustes → Mapa y clima → «Modo del mapa»); de fábrica igual que la interfaz. */
+    static boolean MAP_LIGHT;
     static int RED_DARK = 0xFF2A1416;
 
     static final String PKG_HUR = "com.andrerinas.headunitrevived";
@@ -1158,10 +1160,10 @@ public class Main extends Activity {
     public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
         try {
-            if (prefs == null || !"system".equals(prefs.getString("theme", "dark")) || root == null) return;
-            boolean was = LIGHT;
+            if (prefs == null || root == null || !themeUses("system")) return;
+            int was = themeKey();
             applyTheme();
-            if (was != LIGHT) { applyAccent(); rebuild(); }
+            if (was != themeKey()) { applyAccent(); rebuild(); }
         } catch (Throwable e) { Guard.log("Cambio de tema del sistema: " + e); }
     }
 
@@ -1208,6 +1210,11 @@ public class Main extends Activity {
                 else if (v.startsWith("boton:")) dockMenu(Integer.parseInt(v.substring(6)), null);
                 else if (v.startsWith("elegir:")) pickDock(Integer.parseInt(v.substring(7)), null);
                 else if ("cajon".equals(v)) openDrawer();
+                // 2.41 (PR #82): editor de íconos de la primera app del cajón, e íconos propios de prueba a todas
+                else if ("icono-editor".equals(v)) { List<ResolveInfo> l = iconTestApps(); if (!l.isEmpty()) editIcon(l.get(0)); }
+                else if (v.startsWith("icono-demo:")) iconDemo(v.endsWith("1"));
+                // 2.41 (#60): lo que pasa al encender con «Abrir una app al encender» (y «Reproducir al abrir»)
+                else if ("al-encender".equals(v)) runBootApp(300);
                 else if ("obd-demo".equals(v)) obdDialogs().choose("demo", I18n.t("Auto simulado"));
                 else if ("obd-off".equals(v)) obdDialogs().turnOff();
                 else if ("actualizacion-demo".equals(v)) {
@@ -1215,6 +1222,13 @@ public class Main extends Activity {
                     Updates.Release r = new Updates.Release();
                     r.version = "9.9.9";
                     r.notes = "# StradaOS 9.9.9\n\n- **Prueba.** Notas en español.\n\n[](#lang-en)\n# StradaOS 9.9.9 (English)\n\n- **Test.** Notes in English.\n\n---\n**Cómo instalar:** …";
+                    updateDialog(r);
+                }
+                // 2.41: la misma ventana con la marca «[](#sin-aviso)» en las notas: sin el aviso contra estafas
+                else if ("actualizacion-sin-aviso".equals(v)) {
+                    Updates.Release r = new Updates.Release();
+                    r.version = "9.9.9";
+                    r.notes = "# StradaOS 9.9.9\n\n- **Prueba.** Sin aviso.\n\n[](#sin-aviso)\n\n[](#lang-en)\n# StradaOS 9.9.9 (English)\n\n- **Test.** No notice.";
                     updateDialog(r);
                 }
                 else if ("obd-elegir".equals(v)) obdDialogs().pickAdapter();
@@ -1379,6 +1393,14 @@ public class Main extends Activity {
                     prefs.edit().putBoolean("prem_map_only", v.endsWith("1")).apply();
                     rebuild();
                 }
+                else if (v.startsWith("pestana-temas:")) {
+                    // 2.42: pestana-temas:0|1 abre Personalización en Temas gratis o Temas premium;
+                    // «pestana-temas:1:faro» además muestra la miniatura de Faro en el otro modo (su selector)
+                    String[] a = v.substring(14).split(":");
+                    styleTab = "1".equals(a[0]) ? 1 : 0;
+                    if (a.length > 1) styleFlip.add(a[1]);
+                    showSettings(C_STYLE);
+                }
                 else if (v.startsWith("vista-temas:")) {
                     // vista-temas:h|v elige la vista previa de Personalización
                     stylePreview = "v".equals(v.substring(12)) ? 1 : 0;
@@ -1478,7 +1500,7 @@ public class Main extends Activity {
                 else if ("tiempo-mant".equals(v)) askTime(I18n.t("¿Cada cuánto tiempo?"), 2, 'w', new TimeCb() { public void on(long n, char u) { } });
                 else if ("ultimo-aceite".equals(v)) askLast(null);
                 else if ("ultimo-alto".equals(v)) saveLast(odoKm() / 0.621371f, null);   // el caso del issue #7: el número en millas
-                else if ("unidad-aceite".equals(v)) { prefs.edit().putString("speed_unit", "auto").apply(); askOilUnit(new Runnable() { public void run() { } }); }
+                else if ("unidad-aceite".equals(v)) { prefs.edit().putString("speed_unit", "auto").remove("maint_unit").apply(); askOilUnit(new Runnable() { public void run() { } }); }
                 else if ("ocultar-demo".equals(v) && !apps.isEmpty()) {
                     java.util.HashSet<String> hs = new java.util.HashSet<String>();
                     hs.add(compKey(apps.get(0)));
@@ -1500,6 +1522,24 @@ public class Main extends Activity {
                         l.setLatitude(4.6533); l.setLongitude(-74.0836); l.setBearing(45); l.setSpeed(12); l.setTime(System.currentTimeMillis());
                         feedMap(l);
                     }}, 1500);
+                }
+                // 2.43: «mapa-3d:1|0» (vista inclinada), «calle:1|0» (nombre de la calle), «calle-demo:texto» (nombre fijo)
+                else if (v.startsWith("mapa-3d:")) {
+                    boolean on = v.endsWith("1");
+                    prefs.edit().putBoolean("map_tilt", on).apply(); LiveMapView.tilt3d = on;
+                    if (liveMap != null) liveMap.invalidate();
+                }
+                else if (v.startsWith("calle:")) {
+                    boolean on = v.endsWith("1");
+                    prefs.edit().putBoolean("map_road_name", on).apply(); LiveMapView.roadLabel = on;
+                    if (!on) RoadName.clear();
+                    if (liveMap != null) liveMap.invalidate();
+                }
+                else if (v.startsWith("calle-demo:")) {
+                    String nm = v.substring(11).replace('_', ' ');   // «_» = espacio (adb corta en los espacios)
+                    roadDemo = nm.length() > 0;
+                    RoadName.demo(roadDemo ? nm : null, wLat, wLon);
+                    if (liveMap != null) liveMap.invalidate();
                 }
                 else if (v.startsWith("mapa-archivo:")) {
                     prefs.edit().putString("map_file", v.substring(13)).apply();
@@ -1758,9 +1798,9 @@ public class Main extends Activity {
             updatePlayIcon();
             updateStatusIcons();
             if (++themeTick % 30 == 0) {
-                boolean was = LIGHT;
+                int was = themeKey();
                 applyTheme();
-                if (was != LIGHT) { applyAccent(); rebuild(); }
+                if (was != themeKey()) { applyAccent(); rebuild(); }
                 maybeWeather();
             }
             h.postDelayed(this, 2000);
@@ -2158,6 +2198,12 @@ public class Main extends Activity {
         // sin la tarjeta del vehículo, la velocidad y el aceite ocupan la barra de arriba: el saludo se oculta
         if (!showCar || vertical) greetTv.setVisibility(View.GONE);
         place(board, right, ox + 400 + ex - (noDock ? 50 : 0), 14, 552, 32);
+        // #81 (shaharyarz): la fecha y la velocidad van alineadas por la base del texto de la hora; el clima y el saludo
+        // iban centrados en su caja y quedaban ~6 px más altos. Se bajan a la misma línea (con la métrica real de la
+        // fuente, así cuadra también con los textos más grandes). Wi-Fi, Bluetooth y el engranaje no se mueven.
+        float leftBase = 10 * s - timeTv.getPaint().getFontMetrics().ascent;
+        alignToBase(weatherBox, weatherTv, 20 * s, 14 * s, 32 * s, leftBase);
+        alignToBase(greetTv, greetTv, 0, 14 * s, 32 * s, leftBase);
         if (noDock) {
             View appsBtn = circleIcon("apps", 40, 22, CIRCLE);
             place(board, appsBtn, ox + 914 + ex, 12, 40, 40);
@@ -2171,6 +2217,20 @@ public class Main extends Activity {
         greetTv.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openSettings(); }
         });
+    }
+
+    /**
+     * Corre «box» (centrado en una fila de alto rowH que empieza en rowTop) para que la base del texto «t» quede en
+     * targetBase. minH = alto mínimo de la caja (p. ej. el de un ícono a su lado).
+     */
+    private void alignToBase(View box, TextView t, float minH, float rowTop, float rowH, float targetBase) {
+        try {
+            android.graphics.Paint.FontMetrics fm = t.getPaint().getFontMetrics();
+            float th = fm.descent - fm.ascent;
+            float bh = Math.max(th, minH);
+            float base = rowTop + (rowH - bh) / 2f + (bh - th) / 2f - fm.ascent;
+            box.setTranslationY(Math.max(-16 * s, Math.min(16 * s, targetBase - base)));
+        } catch (Throwable ignored) { }
     }
 
     private ImageView statusIcon(LinearLayout parent, String name, final Runnable tap, final Runnable hold) {
@@ -2432,9 +2492,19 @@ public class Main extends Activity {
     private float odoKm() { return prefs.getFloat("odo_base_km", 0) + prefs.getFloat("odo_gps_m", 0) / 1000f; }
     private boolean oilOn() { return prefs.getBoolean("oil_on", false); }
     private float oilNextKm() { return prefs.getFloat("oil_last_km", 0) + prefs.getFloat("oil_interval_km", 5000); }
-    private float toUnit(float km) { return useMph() ? km * 0.621371f : km; }
-    private float fromUnit(float v) { return useMph() ? v / 0.621371f : v; }
-    private String unit() { return useMph() ? "mi" : "km"; }
+    // Unidad de los mantenimientos (aceite, tareas, kilometraje del tablero). Todo se guarda en km; esto es lo que se
+    // muestra y se pide. #87 (RGalindo2004): puede ser distinta de la de la velocidad (carro importado que marca millas).
+    private float toUnit(float km) { return maintMiles() ? km * 0.621371f : km; }
+    private float fromUnit(float v) { return maintMiles() ? v / 0.621371f : v; }
+    private String unit() { return maintMiles() ? "mi" : "km"; }
+
+    /** Millas en los mantenimientos: lo elegido en Tu vehículo → Unidades → Mantenimientos, o lo mismo que la velocidad. */
+    private boolean maintMiles() {
+        String u = prefs.getString("maint_unit", "same");
+        if ("mi".equals(u)) return true;
+        if ("km".equals(u)) return false;
+        return useMph();
+    }
     private String fmtDist(float km) {
         return I18n.integer(Math.round(toUnit(km))) + " " + unit();
     }
@@ -2700,11 +2770,13 @@ public class Main extends Activity {
      * inglés de EE. UU. (= millas): por eso, antes de pedir números, se pregunta una vez y queda fija (issue #7).
      */
     private void askOilUnit(final Runnable next) {
-        if (!"auto".equals(prefs.getString("speed_unit", "kmh"))) { next.run(); return; }
+        // #87: con la unidad de los mantenimientos ya elegida (o la velocidad fija) no se pregunta
+        if (!"same".equals(prefs.getString("maint_unit", "same")) || !"auto".equals(prefs.getString("speed_unit", "kmh"))) { next.run(); return; }
         new TB(this, dlg())
             .setTitle("¿Tu tablero marca kilómetros o millas?")
             .setItems(new String[]{"Kilómetros (km)", "Millas (mi)"}, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                prefs.edit().putString("speed_unit", w == 1 ? "mph" : "kmh").apply();
+                // la del tablero queda fija para los mantenimientos (#87) y, como antes, también para la velocidad (#7)
+                prefs.edit().putString("speed_unit", w == 1 ? "mph" : "kmh").putString("maint_unit", w == 1 ? "mi" : "km").apply();
                 next.run();
             }})
             .setNegativeButton("Cancelar", null)
@@ -2750,7 +2822,7 @@ public class Main extends Activity {
     }
 
     private void askInterval(final Runnable next) {
-        float def = prefs.contains("oil_interval_km") ? toUnit(prefs.getFloat("oil_interval_km", 5000)) : (useMph() ? 3000 : 5000);
+        float def = prefs.contains("oil_interval_km") ? toUnit(prefs.getFloat("oil_interval_km", 5000)) : (maintMiles() ? 3000 : 5000);
         askNumber(I18n.t("¿Cada cuántos " + unit() + " cambias el aceite?"), def, new NumCb() { public void on(float v) {
             if (v < 100) { toast("Escribe un número válido"); return; }
             prefs.edit().putFloat("oil_interval_km", fromUnit(v)).putFloat("oil_snooze_km", 0).apply();
@@ -2786,7 +2858,7 @@ public class Main extends Activity {
                 + "\n\n" + I18n.t("¿Ya lo hiciste?"))
             .setPositiveButton("Ya lo hice", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { oilDone(); } })
             .setNegativeButton("Aún no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                prefs.edit().putFloat("oil_snooze_km", odoKm() + (useMph() ? 60 / 0.621371f : 100)).apply();
+                prefs.edit().putFloat("oil_snooze_km", odoKm() + (maintMiles() ? 60 / 0.621371f : 100)).apply();
             }})
             .setOnCancelListener(new DialogInterface.OnCancelListener() { public void onCancel(DialogInterface d) { oilLater = true; } })
             .show();
@@ -3042,7 +3114,7 @@ public class Main extends Activity {
                     try {
                         List<org.json.JSONObject> l2 = maint();
                         org.json.JSONObject t = l2.get(idx);
-                        t.put("sz", odoKm() + (useMph() ? 60 / 0.621371f : 100));
+                        t.put("sz", odoKm() + (maintMiles() ? 60 / 0.621371f : 100));
                         t.put("sd", System.currentTimeMillis() + 7 * 86400000L);
                         saveMaint(l2);
                     } catch (Throwable ignored) { }
@@ -3120,7 +3192,7 @@ public class Main extends Activity {
                 }};
                 if (w == 1) { try { o.put("km", 0); } catch (Throwable ignored) { } askMonths.run(); return; }
                 final Runnable askKm = new Runnable() { public void run() {
-                    askNumber(I18n.t("¿Cada cuántos " + unit() + "?"), km0 > 0 ? toUnit((float) km0) : (useMph() ? 6000 : 10000), new NumCb() { public void on(float v) {
+                    askNumber(I18n.t("¿Cada cuántos " + unit() + "?"), km0 > 0 ? toUnit((float) km0) : (maintMiles() ? 6000 : 10000), new NumCb() { public void on(float v) {
                         if (v < 100) { toast("Escribe un número válido"); return; }
                         try { o.put("km", fromUnit(v)); } catch (Throwable ignored) { }
                         askMonths.run();
@@ -3469,8 +3541,8 @@ public class Main extends Activity {
         liveMap = new LiveMapView(this, s, 20 * s);
         card.addView(liveMap, new FrameLayout.LayoutParams(-1, -1));
         // Aurora: esquinas redondas de verdad sobre el fondo y el mapa un poco translúcido
-        if (premium && premBg != null) liveMap.setBackdrop(premBg, premBgHolder, Prem.mapAlpha(LIGHT));
-        if (premium && Prem.faroFam()) { liveMap.setAttribution(14 * s, (Prem.cards() ? 82 : 70) * s); liveMap.setTone(Faro.mapTone(LIGHT)); }
+        if (premium && premBg != null) liveMap.setBackdrop(premBg, premBgHolder, Prem.mapAlpha(MAP_LIGHT));
+        if (premium && Prem.faroFam()) { liveMap.setAttribution(14 * s, (Prem.cards() ? 82 : 70) * s); liveMap.setTone(Faro.mapTone(MAP_LIGHT)); }
         // Cobalto: el mapa se difumina hasta donde empieza el reproductor (abajo, hacia las tarjetas, en vertical)
         if (premium && Prem.cob() && !mapOnly && premBg != null) liveMap.setFade(vertical ? 2 : 1, (vertical ? 150 : Math.max(260, mapW * 0.5f)) * s);
         liveMap.setVisibility(premium && Prem.faroFam() ? View.VISIBLE : View.INVISIBLE);
@@ -4080,6 +4152,9 @@ public class Main extends Activity {
         return validLoc(l) ? l : null;
     }
 
+    /** Pruebas: «calle-demo:texto» fija el nombre de la calle (las lecturas del GPS no lo cambian hasta «calle-demo:»). */
+    private boolean roadDemo;
+
     private void feedMap(Location l) {
         if (l != null && !validLoc(l)) return;
         if (l != null) {
@@ -4101,6 +4176,8 @@ public class Main extends Activity {
         if (liveMap == null || l == null) return;
         float kmh = l.hasSpeed() ? l.getSpeed() * 3.6f : 0;
         liveMap.setPosition(l.getLatitude(), l.getLongitude(), l.hasBearing() && kmh > 4 ? l.getBearing() : Float.NaN, kmh);
+        // 2.43 (#85): nombre de la calle debajo de la flecha (del archivo .map o por internet, con calma)
+        if (LiveMapView.roadLabel && !roadDemo) RoadName.update(this, l.getLatitude(), l.getLongitude(), l.hasBearing() && kmh > 4 ? l.getBearing() : Float.NaN);
         liveMap.setVisibility(View.VISIBLE);
         updateMapTag();
     }
@@ -4542,8 +4619,23 @@ public class Main extends Activity {
         return ip;
     }
 
-    /** Ícono de una app de la lista: el del pack si lo trae, si no el de siempre. */
+    /** Ícono propio de la app para el tema que se ve (cajón → dejar presionada → «Editar ícono»); null = no tiene. */
+    private Drawable customIcon(String key) {
+        try {
+            Bitmap b = AppIcons.get(this, key, LIGHT);
+            return b != null ? new android.graphics.drawable.BitmapDrawable(getResources(), b) : null;
+        } catch (Throwable e) { return null; }
+    }
+
+    /** Ícono de una app de la lista: el propio si tiene, si no el del pack si lo trae, si no el de siempre. */
     private Drawable iconOf(ResolveInfo r) {
+        Drawable own = customIcon(AppIcons.key(r.activityInfo.packageName, r.activityInfo.name));
+        if (own != null) return own;
+        return stockIcon(r);
+    }
+
+    /** Ícono sin el propio: el del pack o el de siempre. */
+    private Drawable stockIcon(ResolveInfo r) {
         try {
             IconPack ip = iconPack();
             if (ip != null) {
@@ -4588,6 +4680,8 @@ public class Main extends Activity {
     }
 
     private Drawable appIcon(String component) {
+        Drawable own = customIcon(AppIcons.key(component));
+        if (own != null) return own;
         try {
             IconPack ip = iconPack();
             if (ip != null) {
@@ -5523,7 +5617,7 @@ public class Main extends Activity {
         return Math.min(dm.widthPixels, dm.heightPixels) <= 720 && dm.densityDpi <= 240;
     }
 
-    /** Elegir el color del carro (presión larga sobre el carro o Ajustes → Pantalla de inicio). */
+    /** Elegir el color del carro (presión larga sobre el carro o Ajustes → Personalización). */
     private void chooseFaroCar() {
         final String[] cols = Faro.CAR_COLORS;
         String[] names = new String[cols.length];
@@ -5911,6 +6005,8 @@ public class Main extends Activity {
     /** Hasta dónde tapa el reproductor el mapa (abierto), y cuánto lo tapa ahora (cambia mientras se anima). */
     private float cdInsetOpen, cdInsetNow;
     private boolean cdPlayerOpen, cardsClock;
+    /** 2.42 (#91): reproductor a la derecha (la columna de la hora, el clima y el mantenimiento pasa a la izquierda). */
+    private boolean cdRight;
     private FrameLayout cdPlayerOuter, cdMaintBox;
     private View cdPlayerTab;
     private Cards.MapShadow cdMapShadow;
@@ -5953,8 +6049,10 @@ public class Main extends Activity {
             cdClkX = x0; cdClkY = rowY; cdClkW = cw; cdClkH = rowH;
             cdWxX = x0 + cw + gap; cdWxY = rowY; cdWxW = wx ? cdBodyW - cw - gap : 0; cdWxH = rowH;
         } else {
-            float rw = 296 + Math.min(64, Math.max(0, ex) / 5f), rx = x1 - rw;
-            mapX = x0; mapY = top; mapW = rx - gap - x0; mapH = cdBodyH;
+            // con el reproductor a la derecha (#91) las columnas van en espejo: hora/clima/mantenimiento, mapa, reproductor
+            boolean pr = showPlayer && "right".equals(prefs.getString("cards_player", "left"));
+            float rw = 296 + Math.min(64, Math.max(0, ex) / 5f), rx = pr ? x0 : x1 - rw;
+            mapX = pr ? x0 + rw + gap : x0; mapY = top; mapW = x1 - x0 - rw - gap; mapH = cdBodyH;
             cdPlW = showPlayer ? 296 + Math.min(64, Math.max(0, ex) / 5f) : 0;
             if (cdPlW > 0 && mapW - cdPlW - gap < 240) cdPlW = Math.max(236, mapW - gap - 240);
             float avail = cdBodyH - (wx ? 2 : 1) * gap;
@@ -5974,7 +6072,8 @@ public class Main extends Activity {
             cdWxY = top + cdClkH + gap;
             cdMtY = wx ? cdWxY + cdWxH + gap : cdClkY + cdClkH + gap;
         }
-        cdPlX = x0;
+        cdRight = cdPlW > 0 && "right".equals(prefs.getString("cards_player", "left"));
+        cdPlX = cdRight ? mapX + mapW - cdPlW : x0;
         cdInsetOpen = cdPlW > 0 ? cdPlW + gap : 0;
         cardH = mapH; rowY = mapY; insL = insR = 0;
         carX = audX = 16; audW = 248;
@@ -6004,8 +6103,8 @@ public class Main extends Activity {
             place(board, cdMapShadow, mapX - 8, mapY - 8, mapW + 16, mapH + 16);
         }
         buildAaCard();
-        if (navHud != null) cdMapShift.add(navHud);
-        if (camBadgeTv != null) cdMapShift.add(camBadgeTv);
+        if (!cdRight && navHud != null) cdMapShift.add(navHud);
+        if (!cdRight && camBadgeTv != null) cdMapShift.add(camBadgeTv);
         if (navLaneBox != null) cdMapShiftHalf.add(navLaneBox);
         cdPlayerOpen = cdPlW > 0 && prefs.getBoolean("cards_player_open", true)
             && !(centerPager != null && centerPager.page() == 1);
@@ -6217,7 +6316,7 @@ public class Main extends Activity {
         blk.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         float bw = Math.min(250, Math.max(150, mapW - cdInsetOpen - 12 - 12 - 40 - 12));
         place(box, blk, 12, 12, bw, 52);
-        cdMapShift.add(blk);
+        if (!cdRight) cdMapShift.add(blk);
         blk.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             if (liveMap == null || !liveMap.hasFix()) { fixGps(); return; }
             if ("internal".equals(prefs.getString("nav_app", null))) openNavSearch(); else openNavApp();
@@ -6239,6 +6338,7 @@ public class Main extends Activity {
         zin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (liveMap != null) liveMap.zoomBy(1); } });
         zout.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (liveMap != null) liveMap.zoomBy(-1); } });
         if (mapH < 200) zc.setVisibility(View.GONE);
+        if (cdRight) { cdMapShift.add(loc); cdMapShift.add(zc); }   // el reproductor tapa la derecha: se corren con él
         mapTagTv = tv("", 13, TEXT, true);   // no se muestra: el estado del GPS va debajo de la ciudad
         navSearchBtn = null;
         mapTagBox = box;
@@ -6247,10 +6347,14 @@ public class Main extends Activity {
     /** Cuánto del mapa tapa el reproductor (en unidades del lienzo): el mapa, su sombra y lo que va encima. */
     private void applyCardsInset(float v, boolean fin) {
         cdInsetNow = v;
-        if (liveMap != null) liveMap.setLeftInset(v * s);
-        if (cdMapShadow != null) cdMapShadow.setInset(v * s);
-        for (View x : cdMapShift) x.setTranslationX(v * s);
-        for (View x : cdMapShiftHalf) x.setTranslationX(v * s / 2);
+        if (liveMap != null) {
+            liveMap.setLeftInset(cdRight ? 0 : v * s);
+            liveMap.setRightInset(cdRight ? v * s : 0);
+        }
+        if (cdMapShadow != null) cdMapShadow.setInset(v * s, cdRight);
+        float t = cdRight ? -v : v;
+        for (View x : cdMapShift) x.setTranslationX(t * s);
+        for (View x : cdMapShiftHalf) x.setTranslationX(t * s / 2);
         if (fin && navHud != null && navHud.getLayoutParams() != null) {
             navHud.getLayoutParams().width = (int) ((mapW - v - 24) * s);
             navHud.requestLayout();
@@ -6262,7 +6366,7 @@ public class Main extends Activity {
         if (cdPlayerOuter == null) return;
         cdPlayerOpen = open;
         final View outer = cdPlayerOuter, tab = cdPlayerTab;
-        final float hideX = -(cdPlW + 24) * s, to = open ? cdInsetOpen : 0, from = cdInsetNow;
+        final float hideX = cdHideX(), to = open ? cdInsetOpen : 0, from = cdInsetNow;
         if (cdAnim != null) { cdAnim.cancel(); cdAnim = null; }
         if (tab != null) {
             tab.animate().cancel();
@@ -6303,6 +6407,9 @@ public class Main extends Activity {
         a.start();
     }
 
+    /** Hasta dónde se corre el reproductor al esconderse: hacia su borde (izquierdo, o derecho desde la 2.42). */
+    private float cdHideX() { return (cdRight ? 1 : -1) * (cdPlW + 24) * s; }
+
     /** El usuario lo pide (deslizar, la flechita o la pestaña): se recuerda para la próxima vez. */
     private void userCardsPlayer(boolean open) {
         prefs.edit().putBoolean("cards_player_open", open).apply();
@@ -6329,12 +6436,12 @@ public class Main extends Activity {
         FrameLayout hide = new FrameLayout(this);
         ImageView hic = icon("chevron_right", 20);
         hic.setColorFilter(MUTED);
-        hic.setRotation(180);
+        if (!cdRight) hic.setRotation(180);   // apunta hacia el borde por donde se va
         FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams((int) (20 * s), (int) (20 * s));
         hlp.gravity = Gravity.CENTER;
         hide.addView(hic, hlp);
         hide.setBackground(round(Faro.soft(LIGHT), 14));
-        place(card, hide, w - 10 - 32, 10, 32, 32);
+        place(card, hide, cdRight ? 10 : w - 10 - 32, 10, 32, 32);
         hide.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { userCardsPlayer(false); } });
         // medidas: lo de abajo es fijo y la carátula toma lo que queda (hasta el ancho de la tarjeta)
         float volH = 30, ctlH = 56, tlH = 30, artH = 18 * FONT, titH = 26 * FONT, srcH = 16 * FONT;
@@ -6422,6 +6529,7 @@ public class Main extends Activity {
                 if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { x0t = e.getX(); y0t = e.getY(); return false; }
                 if (e.getActionMasked() != MotionEvent.ACTION_UP) return false;
                 float dx = e.getX() - x0t, dy = e.getY() - y0t;
+                if (cdRight) dx = -dx;   // a la derecha se esconde deslizándolo hacia la derecha
                 if (dx > -50 * s || Math.abs(dx) < 2 * Math.abs(dy)) return false;
                 MotionEvent c = MotionEvent.obtain(e);
                 c.setAction(MotionEvent.ACTION_CANCEL);
@@ -6440,6 +6548,7 @@ public class Main extends Activity {
         tab.setBackground(td);
         ImageView tic = icon("chevron_right", 20);
         tic.setColorFilter(TEXT);
+        if (cdRight) tic.setRotation(180);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams((int) (20 * s), (int) (20 * s));
         tlp.gravity = Gravity.CENTER;
         tab.addView(tic, tlp);
@@ -6449,7 +6558,7 @@ public class Main extends Activity {
         nlp.gravity = Gravity.CENTER_HORIZONTAL | Gravity.TOP;
         nlp.topMargin = (int) (10 * s);
         tab.addView(note, nlp);
-        place(board, tab, x + 8, y + hh / 2 - 40, 30, 80);
+        place(board, tab, cdRight ? x + w - 8 - 30 : x + 8, y + hh / 2 - 40, 30, 80);
         cdPlayerTab = tab;
         tab.setOnTouchListener(new View.OnTouchListener() {
             float x0t;
@@ -6459,7 +6568,7 @@ public class Main extends Activity {
                 return true;
             }
         });
-        outer.setTranslationX(cdPlayerOpen ? 0 : -(cdPlW + 24) * s);
+        outer.setTranslationX(cdPlayerOpen ? 0 : cdHideX());
         tab.setAlpha(cdPlayerOpen ? 0f : 1f);
         tab.setVisibility(cdPlayerOpen ? View.GONE : View.VISIBLE);
         renderTrack();
@@ -7105,8 +7214,10 @@ public class Main extends Activity {
     private void ckFinish() {
         if (liveMap == null) return;
         // Mapa: abajo, entre la pestaña y la curva derecha de la píldora
-        if (ckWide) liveMap.setAttributionCentered(((mapW / 2 + ckTabW / 2) + (mapW - 80)) / 2 * s, (mapH - 24) * s);
-        else liveMap.setAttributionCentered(ckMx * s, (ckCy + ckD * 0.33f) * s);
+        // 2.41: con el mapa sin conexión la atribución es más ancha que el círculo y se cortaba: ahora tiene un ancho máximo
+        if (ckWide) liveMap.setAttributionCentered(((mapW / 2 + ckTabW / 2) + (mapW - 80)) / 2 * s, (mapH - 24) * s,
+            Math.max(60, (mapW - 80) - (mapW / 2 + ckTabW / 2) - 16) * s);
+        else liveMap.setAttributionCentered(ckMx * s, (ckCy + ckD * 0.33f) * s, ckD * 0.66f * s);
         liveMap.setZoomBias(ckWide ? 0 : -1);
     }
 
@@ -7519,13 +7630,15 @@ public class Main extends Activity {
             cbWxX = cbPlX + (cbPlW > 0 ? cbPlW + gap : 0); cbWxW = wx ? mapX + 12 + rowW - cbWxX : 0;
         } else {
             premPillH = noDock ? 0 : 62;
-            cbDockW = premPillH; cbDockX = m;
-            cbVX = noDock ? m : m + cbDockW + m; cbVY = top; cbVW = 392 + Math.min(110, Math.max(0, ex) / 4f); cbVH = H - m - top;
+            // 2.42 (#91, carros con el volante a la derecha): la píldora de apps puede ir al borde derecho
+            boolean dockR = !noDock && "right".equals(prefs.getString("carb_dock", "left"));
+            cbDockW = premPillH; cbDockX = dockR ? W0 - m - cbDockW : m;
+            cbVX = noDock || dockR ? m : m + cbDockW + m; cbVY = top; cbVW = 392 + Math.min(110, Math.max(0, ex) / 4f); cbVH = H - m - top;
             int n = Math.max(1, dockCount);
             cbDockH = Math.min(H - top - m, n * 58 + 16);
             cbDockY = top + (H - top - m - cbDockH) / 2;
             dockTop = H;
-            mapX = cbVX + cbVW + m; mapY = top; mapW = W0 - m - mapX; mapH = H - m - top;
+            mapX = cbVX + cbVW + m; mapY = top; mapW = (dockR ? cbDockX - m : W0 - m) - mapX; mapH = H - m - top;
             cbOvH = showPlayer || wx ? 126 : 0;
             cbOvY = mapY + mapH - 12 - cbOvH;
             float gap = 10, rowW = mapW - 24;
@@ -7758,7 +7871,7 @@ public class Main extends Activity {
         renderCarbMaint();
     }
 
-    /** Elegir el color del carro de Carbono (presión larga sobre el carro o Ajustes → Pantalla de inicio). */
+    /** Elegir el color del carro de Carbono (presión larga sobre el carro o Ajustes → Personalización). */
     private void chooseCarbCar() {
         final String[] cols = Carbono.CAR_COLORS;
         String[] names = new String[cols.length];
@@ -8477,124 +8590,135 @@ public class Main extends Activity {
         else toast("Tema premium quitado");
     }
 
+    /** Temas premium (2.42): en cuadrícula, 2 por fila (3 con la vista vertical, que es alta), una miniatura por tema. */
     private void premiumGallery(LinearLayout body, boolean portrait) {
-        TextView h2 = tv(I18n.t("Temas premium").toUpperCase(I18n.loc), 11, MUTED, true);
-        h2.setPadding((int) (6 * s), (int) (10 * s), 0, (int) (8 * s));
-        body.addView(h2);
-        for (String id : Prem.IDS) premiumCell(body, portrait, id);
+        TextView note = tv("Todos los temas son gratis en NordDrive.", 12, MUTED, false);
+        multiLine(note);
+        note.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (10 * s));
+        body.addView(note);
+        int perRow = portrait ? 3 : 2;
+        float gap = 12;
+        LinearLayout rowL = null;
+        for (int k = 0; k < Prem.IDS.length; k++) {
+            if (k % perRow == 0) {
+                rowL = new LinearLayout(this);
+                rowL.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+                rlp.bottomMargin = (int) (gap * s);
+                body.addView(rowL, rlp);
+            }
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (k % perRow != perRow - 1) clp.rightMargin = (int) (gap * s);
+            rowL.addView(premiumCell(portrait, Prem.IDS[k]), clp);
+        }
+        // la última fila incompleta: celdas vacías para que las tarjetas no se estiren
+        int rest = Prem.IDS.length % perRow;
+        if (rest > 0 && rowL != null) for (int k = rest; k < perRow; k++) {
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, 1, 1f);
+            if (k != perRow - 1) clp.rightMargin = (int) (gap * s);
+            rowL.addView(new View(this), clp);
+        }
     }
 
-    private void premiumCell(LinearLayout body, boolean portrait, final String id) {
+    private View premiumThumb(String id, boolean portrait, boolean light, boolean sel) {
+        if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Faro.ID.equals(id) || Nord.is(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, light); t.variant = Nord.of(id); t.selected = sel; return t; }
+        if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Cards.ID.equals(id)) { Cards.Thumb t = new Cards.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        if (Cockpit.ID.equals(id)) { Cockpit.Thumb t = new Cockpit.Thumb(this, s, portrait, light); t.selected = sel; return t; }
+        Aurora.Thumb t = new Aurora.Thumb(this, s, portrait, light); t.selected = sel; return t;
+    }
+
+    /** Una tarjeta de tema premium: la miniatura en el modo de la pantalla (con su selector Oscuro | Claro), el nombre,
+     *  la descripción corta («Ver más» la abre completa) y el botón. */
+    private View premiumCell(final boolean portrait, final String id) {
         final boolean unlocked = premiumUnlocked(id), inUse = premiumActive() && id.equals(prefs.getString("premium_theme", null));
+        final boolean free = Prem.free(id);
         LinearLayout cell = new LinearLayout(this);
-        cell.setOrientation(portrait ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        cell.setOrientation(LinearLayout.VERTICAL);
         cell.setBackground(round(inUse ? RED_DARK : CARD, 16));
-        int cp = (int) (10 * s);
-        cell.setPadding(cp, cp, cp, (int) (12 * s));
-        LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(-1, -2);
-        cellLp.bottomMargin = (int) (10 * s);
-        body.addView(cell, cellLp);
-        // las dos versiones, oscura y clara: el tema sigue el modo de Apariencia
-        LinearLayout thumbs = new LinearLayout(this);
-        thumbs.setOrientation(LinearLayout.HORIZONTAL);
+        int cp = (int) (9 * s);
+        cell.setPadding(cp, cp, cp, (int) (11 * s));
+        final boolean flip = styleFlip.contains(id), light = flip ? !LIGHT : LIGHT;
+        FrameLayout tb = new FrameLayout(this);
+        tb.addView(premiumThumb(id, portrait, light, inUse && !flip), new FrameLayout.LayoutParams(-1, -2));
+        // selector chiquito para ver el otro modo (el tema sigue el modo claro u oscuro de Apariencia)
+        LinearLayout chip = new LinearLayout(this);
+        chip.setBackground(round(0xAA000000, 12));
+        int c2 = (int) (2 * s);
+        chip.setPadding(c2, c2, c2, c2);
         for (int i = 0; i < 2; i++) {
-            LinearLayout col = new LinearLayout(this);
-            col.setOrientation(LinearLayout.VERTICAL);
-            View th;
-            boolean sel = inUse && (i == 1) == LIGHT;
-            if (Cobalto.ID.equals(id)) { Cobalto.Thumb t = new Cobalto.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
-            else if (Faro.ID.equals(id) || Nord.is(id)) { Faro.Thumb t = new Faro.Thumb(this, s, portrait, i == 1); t.variant = Nord.of(id); t.selected = sel; th = t; }
-            else if (Carbono.ID.equals(id)) { Carbono.Thumb t = new Carbono.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
-            else if (Cards.ID.equals(id)) { Cards.Thumb t = new Cards.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
-            else if (Cockpit.ID.equals(id)) { Cockpit.Thumb t = new Cockpit.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
-            else { Aurora.Thumb t = new Aurora.Thumb(this, s, portrait, i == 1); t.selected = sel; th = t; }
-            col.addView(th, new LinearLayout.LayoutParams(-1, -2));
-            TextView cap = tv(i == 0 ? "Oscuro" : "Claro", 11, MUTED, false);
-            cap.setGravity(Gravity.CENTER);
-            cap.setPadding(0, (int) (5 * s), 0, 0);
-            col.addView(cap, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
-            if (i == 0) lp.rightMargin = (int) (10 * s);
-            thumbs.addView(col, lp);
+            boolean on = (i == 1) == light;
+            TextView o = tv(i == 0 ? "Oscuro" : "Claro", 10.5f, on ? Color.WHITE : 0xFFDDDDDD, on);
+            o.setText(o.getText() + " ");
+            o.setEllipsize(null);
+            o.setPadding((int) (8 * s), (int) (3 * s), (int) (6 * s), (int) (3 * s));
+            if (on) o.setBackground(round(RED, 10));
+            chip.addView(o);
         }
-        LinearLayout info = new LinearLayout(this);
-        info.setOrientation(LinearLayout.VERTICAL);
-        if (portrait) {
-            cell.addView(thumbs, new LinearLayout.LayoutParams(0, -2, 1f));
-            info.setPadding((int) (14 * s), (int) (4 * s), (int) (4 * s), 0);
-            cell.addView(info, new LinearLayout.LayoutParams(0, -2, 1f));
-        } else {
-            cell.addView(thumbs, new LinearLayout.LayoutParams(-1, -2));
-            info.setPadding((int) (4 * s), (int) (10 * s), (int) (4 * s), 0);
-            cell.addView(info, new LinearLayout.LayoutParams(-1, -2));
-        }
+        chip.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            if (!styleFlip.remove(id)) styleFlip.add(id);
+            showSettings(C_STYLE);
+        }});
+        FrameLayout.LayoutParams chlp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.RIGHT);
+        chlp.rightMargin = chlp.bottomMargin = (int) (6 * s);
+        tb.addView(chip, chlp);
+        cell.addView(tb, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout nameRow = new LinearLayout(this);
         nameRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView nm = tv(Prem.name(id), 16, TEXT, true);
+        nameRow.setPadding((int) (2 * s), (int) (9 * s), (int) (2 * s), 0);
+        TextView nm = tv(Prem.name(id), 15, TEXT, true);
         nameRow.addView(nm, new LinearLayout.LayoutParams(0, -2, 1));
-        final boolean free = Prem.free(id);
         TextView badge = tv(inUse ? "En uso" : free ? "Gratis" : "Premium", 11, inUse ? 0xFFFFFFFF : RED, true);
         badge.setBackground(inUse ? round(RED, 10) : round(RED_DARK, 10));
         badge.setPadding((int) (8 * s), (int) (2 * s), (int) (8 * s), (int) (2 * s));
         nameRow.addView(badge);
-        info.addView(nameRow);
-        TextView ds = tv(Prem.desc(id), 12, MUTED, false);
-        multiLine(ds);
-        ds.setMaxLines(8);
+        cell.addView(nameRow);
+        TextView ds = tv(Prem.desc(id), 11.5f, MUTED, false);
+        ds.setSingleLine(false);
+        ds.setMaxLines(2);
+        ds.setEllipsize(TextUtils.TruncateAt.END);
         ds.setLineSpacing(2 * s, 1f);
-        ds.setPadding(0, (int) (5 * s), 0, 0);
-        info.addView(ds);
-        TextView mode = tv("Sigue el modo claro u oscuro de Apariencia.", 12, SOFT, false);
-        multiLine(mode);
-        mode.setPadding(0, (int) (6 * s), 0, 0);
-        info.addView(mode);
-        if (unlocked) {
-            TextView btn = tv(inUse ? "Quitar el tema premium" : "Aplicar", 14, inUse ? TEXT : 0xFFFFFFFF, true);
-            btn.setText(btn.getText() + " ");   // en negrita la última letra se recortaba
-            btn.setEllipsize(null);
-            btn.setGravity(Gravity.CENTER);
-            btn.setBackground(round(inUse ? BTN : RED, 18));
-            btn.setPadding((int) (18 * s), (int) (9 * s), (int) (18 * s), (int) (9 * s));
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
-            blp.topMargin = (int) (10 * s);
-            info.addView(btn, blp);
-            btn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { applyPremium(inUse ? null : id); } });
-            if (!inUse) cell.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { applyPremium(id); } });
-            TextView test = tv(free ? "Gratis para todos. Los próximos temas premium se desbloquearán con una donación."
-                : debugUnlock() ? "Versión de prueba: se puede aplicar sin código." : "Desbloqueado en esta pantalla. ¡Gracias por tu donación!", 11, MUTED, false);
-            multiLine(test);
-            test.setPadding(0, (int) (8 * s), 0, 0);
-            info.addView(test);
-        } else {
-            TextView btn = tv("Desbloquear", 14, 0xFFFFFFFF, true);
-            btn.setText(btn.getText() + " ");
-            btn.setEllipsize(null);
-            btn.setGravity(Gravity.CENTER);
-            btn.setBackground(round(RED, 18));
-            btn.setPadding((int) (18 * s), (int) (9 * s), (int) (18 * s), (int) (9 * s));
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
-            blp.topMargin = (int) (10 * s);
-            info.addView(btn, blp);
-            View.OnClickListener open = new View.OnClickListener() { public void onClick(View v) { unlockDialog(id); } };
-            btn.setOnClickListener(open);
-            cell.setOnClickListener(open);
-            TextView soon = tv(Prem.bundle() ? "Se desbloquea con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de NordDrive siguen siendo gratis."
-                : "Se desbloquea con una donación. Todas las funciones de NordDrive siguen siendo gratis.", 11, MUTED, false);
-            multiLine(soon);
-            soon.setPadding(0, (int) (8 * s), 0, 0);
-            info.addView(soon);
-        }
+        ds.setPadding((int) (2 * s), (int) (4 * s), (int) (2 * s), 0);
+        cell.addView(ds);
+        LinearLayout br = new LinearLayout(this);
+        br.setGravity(Gravity.CENTER_VERTICAL);
+        br.setPadding(0, (int) (9 * s), 0, 0);
+        TextView btn = tv(!unlocked ? "Desbloquear" : inUse ? "Quitar" : "Aplicar", 13, inUse ? TEXT : 0xFFFFFFFF, true);
+        btn.setText(btn.getText() + " ");   // en negrita la última letra se recortaba
+        btn.setEllipsize(null);
+        btn.setGravity(Gravity.CENTER);
+        btn.setBackground(round(inUse ? BTN : RED, 16));
+        btn.setPadding((int) (15 * s), (int) (7 * s), (int) (15 * s), (int) (7 * s));
+        br.addView(btn);
+        TextView more = tv("Ver más", 12, SOFT, false);
+        more.setPadding((int) (12 * s), (int) (8 * s), (int) (8 * s), (int) (8 * s));
+        br.addView(more);
+        cell.addView(br);
+        View.OnClickListener act = new View.OnClickListener() { public void onClick(View v) {
+            if (!unlocked) unlockDialog(id); else applyPremium(inUse ? null : id);
+        }};
+        btn.setOnClickListener(act);
+        if (!inUse) cell.setOnClickListener(act);
+        more.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            new TB(Main.this, dlg()).raw()
+                .setTitle(I18n.t(Prem.name(id)))
+                .setMessage(I18n.t(Prem.desc(id)) + "\n\n" + I18n.t("Sigue el modo claro u oscuro de Apariencia."))
+                .setPositiveButton(I18n.t("Cerrar"), null)
+                .show();
+        }});
         if (getPackageName().endsWith(".debug") && !free) {
             // solo en StradaOS Prueba: probar el desbloqueo de verdad (con el ID y el código de esta pantalla)
             final boolean t = prefs.getBoolean("lic_test", false);
             TextView tt = tv(t ? "Prueba: volver a aplicar sin código" : "Prueba: desbloquear como en la versión normal", 11, RED, true);
             multiLine(tt);
-            tt.setPadding(0, (int) (10 * s), 0, 0);
-            info.addView(tt);
+            tt.setPadding((int) (2 * s), (int) (6 * s), 0, 0);
+            cell.addView(tt);
             tt.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 prefs.edit().putBoolean("lic_test", !t).apply();
                 showSettings(C_STYLE); }});
         }
+        return cell;
     }
 
     // ── Desbloqueo con donación (Fase 3, 2.27): ID de la pantalla → donación en Ko-fi → código STRD-XXXX-XXXX ──
@@ -10946,6 +11070,17 @@ public class Main extends Activity {
             if (res == RESULT_OK && data != null && data.getData() != null) backupDocument(data.getData(), req == REQ_BACKUP_CREATE);
             return;
         }
+        if (req == REQ_ICON) {
+            ImageCb cb = iconWait;
+            iconWait = null;
+            if (cb != null && res == RESULT_OK && data != null && data.getData() != null) {
+                final Uri uri = data.getData();
+                cb.on(new CarPhoto.Opener() {
+                    public InputStream open() throws Exception { return getContentResolver().openInputStream(uri); }
+                });
+            }
+            return;
+        }
         if (req != REQ_PHOTO || res != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         processPhoto(new CarPhoto.Opener() {
@@ -10954,36 +11089,51 @@ public class Main extends Activity {
     }
 
     private void browseImages() {
-        final ProgressDialogLite pd = new ProgressDialogLite("Buscando fotos…");
+        findImages(15000, "Buscando fotos…", new FilesCb() {
+            public void on(final List<File> found) {
+                if (found.isEmpty()) {
+                    toast("No encontré fotos (.jpg/.png). Cópialas a la memoria USB o a Download.");
+                    return;
+                }
+                final int n = Math.min(found.size(), 80);
+                String[] names = new String[n];
+                for (int i = 0; i < n; i++) names[i] = found.get(i).getName() + "  ·  " + found.get(i).getParentFile().getName();
+                new TB(Main.this, dlg())
+                    .setTitle("Elige la foto")
+                    .setItems(names, new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface d, int w) {
+                            final File f = found.get(w);
+                            processPhoto(new CarPhoto.Opener() {
+                                public InputStream open() throws Exception { return new java.io.FileInputStream(f); }
+                            });
+                        }
+                    }).setNegativeButton("Cancelar", null).show();
+            }
+        });
+    }
+
+    interface FilesCb { void on(List<File> found); }
+
+    /** Imágenes de la memoria y de las USB, las más nuevas primero (se buscan en segundo plano). */
+    private void findImages(final long minBytes, String msg, final FilesCb cb) {
+        final ProgressDialogLite pd = new ProgressDialogLite(msg);
         new Thread(new Runnable() {
             public void run() {
                 final List<File> found = new ArrayList<File>();
                 File ext = android.os.Environment.getExternalStorageDirectory();
                 String[] roots = {ext.getAbsolutePath(), "/mnt", "/storage", "/udisk", "/mnt/usb_storage"};
-                for (String r : roots) scanImages(new File(r), 4, found);
+                synchronized (scanned) {
+                    scanned.clear();   // si no, la segunda búsqueda se saltaba las carpetas ya vistas
+                    scannedFiles.clear();
+                    for (String r : roots) scanImages(new File(r), 4, found, minBytes);
+                }
                 Collections.sort(found, new Comparator<File>() {
                     public int compare(File a, File b) { long x = b.lastModified() - a.lastModified(); return x > 0 ? 1 : x < 0 ? -1 : 0; }
                 });
                 runOnUiThread(new Runnable() {
                     public void run() {
                         pd.dismiss();
-                        if (found.isEmpty()) {
-                            toast("No encontré fotos (.jpg/.png). Cópialas a la memoria USB o a Download.");
-                            return;
-                        }
-                        final int n = Math.min(found.size(), 80);
-                        String[] names = new String[n];
-                        for (int i = 0; i < n; i++) names[i] = found.get(i).getName() + "  ·  " + found.get(i).getParentFile().getName();
-                        new TB(Main.this, dlg())
-                            .setTitle("Elige la foto")
-                            .setItems(names, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface d, int w) {
-                                    final File f = found.get(w);
-                                    processPhoto(new CarPhoto.Opener() {
-                                        public InputStream open() throws Exception { return new java.io.FileInputStream(f); }
-                                    });
-                                }
-                            }).setNegativeButton("Cancelar", null).show();
+                        cb.on(found);
                     }
                 });
             }
@@ -10991,11 +11141,14 @@ public class Main extends Activity {
     }
 
     private final java.util.HashSet<String> scanned = new java.util.HashSet<String>();
+    /** Imágenes ya listadas: una carpeta raíz que también cuelga de otra (/mnt/usb_storage en /mnt) salía dos veces. */
+    private final java.util.HashSet<String> scannedFiles = new java.util.HashSet<String>();
 
-    private void scanImages(File dir, int depth, List<File> out) {
+    private void scanImages(File dir, int depth, List<File> out, long minBytes) {
         if (depth < 0 || dir == null || out.size() > 400) return;
+        String canon = dir.getAbsolutePath();
         try {
-            String canon = dir.getCanonicalPath();
+            canon = dir.getCanonicalPath();
             if (!scanned.add(canon) && depth < 4) return;
         } catch (Throwable ignored) { }
         File[] fs = dir.listFiles();
@@ -11003,12 +11156,12 @@ public class Main extends Activity {
         for (File f : fs) {
             String n = f.getName().toLowerCase(ES);
             if (f.isFile() && (n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp"))
-                    && f.length() > 15000 && !n.startsWith(".")) out.add(f);
+                    && f.length() > minBytes && !n.startsWith(".") && scannedFiles.add(canon + "/" + f.getName())) out.add(f);
         }
         for (File f : fs) {
             String n = f.getName();
             if (f.isDirectory() && !n.startsWith(".") && !"Android".equals(n) && !"LOST.DIR".equals(n)
-                    && !n.equalsIgnoreCase("thumbnails") && !"StradaDiag".equals(n)) scanImages(f, depth - 1, out);
+                    && !n.equalsIgnoreCase("thumbnails") && !"StradaDiag".equals(n)) scanImages(f, depth - 1, out, minBytes);
         }
     }
 
@@ -11178,6 +11331,7 @@ public class Main extends Activity {
     private void applyTheme() {
         String mode = prefs.getString("theme", "dark");
         LIGHT = !themeDark(mode);
+        MAP_LIGHT = mapLight();
         if (LIGHT) {
             BG = 0xFFE9ECF1; CARD = 0xFFFFFFFF; INNER = 0xFFF1F3F7; BTN = 0xFFE2E6EC; DOCK = 0xFFDDE1E8;
             TEXT = 0xFF14161B; MUTED = 0xFF6B7280; SOFT = 0xFF3A404C; CIRCLE = 0xFFFFFFFF; ICON = 0xFF2B303A;
@@ -11196,6 +11350,27 @@ public class Main extends Activity {
     private Boolean themeShown, themeWant;
     private long themeWantAt;
     private boolean themeForce;
+
+    /**
+     * #86 (RGalindo2004): modo del mapa aparte del de la interfaz. «same» (de fábrica) = igual que la interfaz;
+     * «auto» = por horario (el mismo de Apariencia → Tema); «system» = el modo oscuro de la pantalla (o las luces en FYT).
+     */
+    private boolean mapLight() {
+        String m = prefs.getString("map_theme", "same");
+        if ("dark".equals(m)) return false;
+        if ("light".equals(m)) return true;
+        if ("auto".equals(m)) return !darkHours();
+        if ("system".equals(m)) return !systemNight();
+        return LIGHT;
+    }
+
+    /** Lo que se ve ahora (interfaz y mapa): si cambia algo, se vuelve a armar la pantalla. */
+    private int themeKey() { return (LIGHT ? 1 : 0) | (MAP_LIGHT ? 2 : 0); }
+
+    /** ¿La interfaz o el mapa usan este modo («system», «auto»…)? */
+    private boolean themeUses(String mode) {
+        return mode.equals(prefs.getString("theme", "dark")) || mode.equals(prefs.getString("map_theme", "same"));
+    }
 
     /** Lo que pide el modo elegido, sin espera: true = oscuro. */
     private boolean themeWanted(String mode) {
@@ -11246,9 +11421,9 @@ public class Main extends Activity {
     private final Runnable themeRecheck = new Runnable() { public void run() {
         try {
             if (root == null) return;
-            boolean was = LIGHT;
+            int was = themeKey();
             applyTheme();
-            if (was != LIGHT) { applyAccent(); rebuild(); }
+            if (was != themeKey()) { applyAccent(); rebuild(); }
         } catch (Throwable e) { Guard.log("Tema con espera: " + e); }
     }};
 
@@ -11262,7 +11437,7 @@ public class Main extends Activity {
     private final android.database.ContentObserver lightsObs = new android.database.ContentObserver(new Handler(android.os.Looper.getMainLooper())) {
         @Override public void onChange(boolean selfChange) {
             try {
-                if (prefs == null || root == null || !"system".equals(prefs.getString("theme", "dark")) || !fytOn()) return;
+                if (prefs == null || root == null || !themeUses("system") || !fytOn()) return;
                 h.removeCallbacks(brightApply);
                 h.postDelayed(brightApply, 300);
             } catch (Throwable ignored) { }
@@ -11401,7 +11576,7 @@ public class Main extends Activity {
     private final android.database.ContentObserver brightObs = new android.database.ContentObserver(new Handler(android.os.Looper.getMainLooper())) {
         @Override public void onChange(boolean selfChange) {
             try {
-                if (prefs == null || root == null || !"auto".equals(prefs.getString("theme", "dark")) || !prefs.getBoolean("auto_bright", false)) return;
+                if (prefs == null || root == null || !themeUses("auto") || !prefs.getBoolean("auto_bright", false)) return;
                 h.removeCallbacks(brightApply);
                 h.postDelayed(brightApply, 800);
             } catch (Throwable ignored) { }
@@ -11410,9 +11585,9 @@ public class Main extends Activity {
 
     private final Runnable brightApply = new Runnable() { public void run() {
         try {
-            boolean was = LIGHT;
+            int was = themeKey();
             applyTheme();
-            if (was != LIGHT) { applyAccent(); rebuild(); }
+            if (was != themeKey()) { applyAccent(); rebuild(); }
             else if (settingsView != null && settingsCat == C_LOOK) showSettings(settingsCat);   // «Brillo actual» al día
         } catch (Throwable e) { Guard.log("Tema por brillo: " + e); }
     }};
@@ -11443,9 +11618,9 @@ public class Main extends Activity {
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         pickTime(title, cur, h24, new IntCb() { public void on(int minutes) {
             prefs.edit().putInt(key, minutes).apply();
-            boolean was = LIGHT;
+            int was = themeKey();
             applyThemeNow();   // horario elegido a mano: sin espera
-            if (was != LIGHT) { applyAccent(); rebuild(); }
+            if (was != themeKey()) { applyAccent(); rebuild(); }
             showSettings(settingsCat);
         }});
     }
@@ -11598,7 +11773,10 @@ public class Main extends Activity {
     static final int C_VEHICLE = 1, C_MAINT = 2, C_HOME = 3, C_DOCK = 4, C_LOOK = 5, C_CONN = 6, C_MAP = 7, C_MUSIC = 8, C_SYS = 9, C_ABOUT = 10,
         C_STYLE = 11;
     /** Orden en pantalla (los números de categoría no cambian: los usan los ganchos de prueba «ajustes:N»). */
-    static final int[] CAT_ORDER = {0, C_STYLE, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    // 2.42 (Bloque 28): en tres grupos: Pantalla · Tu carro · StradaOS
+    static final int[] CAT_ORDER = {0, C_STYLE, C_LOOK, C_HOME, C_DOCK, C_VEHICLE, C_MAINT, C_MAP, C_MUSIC, C_CONN, C_SYS, C_ABOUT};
+    /** Título del grupo que empieza en esta categoría (barra lateral de Ajustes), o null. */
+    static String catGroup(int c) { return c == C_STYLE ? "Pantalla" : c == C_VEHICLE ? "Tu carro" : c == C_SYS ? "NordDrive" : null; }
 
     private android.widget.ScrollView settingsScroll;
     private int settingsScrollCat = -1;
@@ -11607,6 +11785,8 @@ public class Main extends Activity {
 
     private void closeSettings() {
         settingsCat = -1;
+        styleTab = -1;
+        styleFlip.clear();
         settingsSub = null;
         Obd.removeListener(obdSettingsL);
         settingsScroll = null; settingsScrollCat = -1; settingsPendingY = -1;
@@ -11672,6 +11852,13 @@ public class Main extends Activity {
             final int i = CAT_ORDER[k];
             final int idx = i;
             boolean sel = i == cat;
+            String grp = catGroup(i);
+            if (grp != null) {
+                TextView gt = tv("", 10.5f, MUTED, true);
+                gt.setText("NordDrive".equals(grp) ? "NORDDRIVE" : I18n.t(grp).toUpperCase(I18n.loc));
+                gt.setPadding((int) (12 * s), (int) (6 * s), 0, (int) (3 * s));
+                side.addView(gt);
+            }
             LinearLayout it = new LinearLayout(this);
             it.setGravity(Gravity.CENTER_VERTICAL);
             it.setPadding((int) (12 * s), 0, (int) (8 * s), 0);
@@ -11683,8 +11870,9 @@ public class Main extends Activity {
             TextView lt = tv(CAT_NAMES[i], 14, sel ? RED : SOFT, sel);
             lt.setPadding((int) (12 * s), 0, 0, 0);
             it.addView(lt);
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, (int) (38 * s));
-            ilp.bottomMargin = (int) (3 * s);
+            // un poco más bajas desde la 2.42 para que quepan los títulos de los grupos
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, (int) (35 * s));
+            ilp.bottomMargin = (int) (2 * s);
             side.addView(it, ilp);
             if (i == 0) {
                 View d = new View(this);
@@ -11856,48 +12044,59 @@ public class Main extends Activity {
         toast(I18n.t("Tema aplicado:") + " " + I18n.t(t.name));
     }
 
-    private void catStyle(LinearLayout body) {
-        TextView intro = tv("Cambia el aspecto de la pantalla de inicio con un toque. Puedes seguir ajustando cada detalle en las demás secciones.", 13, MUTED, false);
-        multiLine(intro);
-        intro.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (6 * s));
-        body.addView(intro);
-        TextView h2 = tv(I18n.t("Temas gratis").toUpperCase(I18n.loc), 11, MUTED, true);
-        h2.setPadding((int) (6 * s), (int) (10 * s), 0, (int) (8 * s));
-        body.addView(h2);
+    /** Pestaña de Personalización (2.42): -1 = la del tema en uso, 0 = gratis, 1 = premium. */
+    private int styleTab = -1;
+    /** Temas premium cuya miniatura se está viendo en el otro modo (claro u oscuro) con su selector. */
+    private final java.util.HashSet<String> styleFlip = new java.util.HashSet<String>();
 
-        // Subsección Horizontal | Vertical: el mismo tema sirve en las dos orientaciones; aquí se ve cómo queda en cada una
-        if (stylePreview >= 0 && stylePreviewFor != vertical) stylePreview = -1;
-        final boolean portrait = stylePreview < 0 ? vertical : stylePreview == 1;
-        LinearLayout tabs = new LinearLayout(this);
-        tabs.setGravity(Gravity.CENTER_VERTICAL);
+    /** Grupo de botones tipo «segmented» suelto (sin fila de ajuste). */
+    private LinearLayout segGroup(String[] opts, int sel, final IntCb cb) {
         LinearLayout g = new LinearLayout(this);
         g.setBackground(round(BTN, 18));
         int pp = (int) (3 * s);
         g.setPadding(pp, pp, pp, pp);
-        String[] opts = {"Horizontal", "Vertical"};
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < opts.length; i++) {
             final int idx = i;
-            boolean sel = (i == 1) == portrait;
-            TextView o = tv(opts[i], 13, sel ? Color.WHITE : SOFT, sel);
+            boolean on = i == sel;
+            TextView o = tv(opts[i], 13, on ? Color.WHITE : SOFT, on);
             o.setGravity(Gravity.CENTER);
             o.setText(o.getText() + " ");
             o.setEllipsize(null);
-            o.setPadding((int) (18 * s), (int) (7 * s), (int) (15 * s), (int) (7 * s));
-            if (sel) o.setBackground(round(RED, 15));
-            o.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-                stylePreview = idx;
-                stylePreviewFor = vertical;
-                showSettings(C_STYLE);
-            }});
+            o.setPadding((int) (16 * s), (int) (7 * s), (int) (13 * s), (int) (7 * s));
+            if (on) o.setBackground(round(RED, 15));
+            o.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cb.on(idx); } });
             g.addView(o);
         }
-        tabs.addView(g);
-        TextView note = tv("Cada tema se adapta solo a la orientación de la pantalla.", 12, MUTED, false);
-        multiLine(note);
-        note.setPadding((int) (12 * s), 0, 0, 0);
-        tabs.addView(note, new LinearLayout.LayoutParams(0, -2, 1));
-        tabs.setPadding((int) (2 * s), 0, 0, (int) (10 * s));
+        return g;
+    }
+
+    private void catStyle(LinearLayout body) {
+        secThemeOwn(body);   // 2.42: lo propio del tema premium puesto (antes en Pantalla de inicio)
+        TextView intro = tv("Cambia el aspecto de la pantalla de inicio con un toque. Puedes seguir ajustando cada detalle en las demás secciones.", 13, MUTED, false);
+        multiLine(intro);
+        intro.setPadding((int) (6 * s), 0, (int) (6 * s), (int) (10 * s));
+        body.addView(intro);
+
+        // 2.42: pestañas Temas gratis | Temas premium (se abre en la del tema en uso) y, a la derecha, Horizontal | Vertical
+        if (stylePreview >= 0 && stylePreviewFor != vertical) stylePreview = -1;
+        final boolean portrait = stylePreview < 0 ? vertical : stylePreview == 1;
+        final int tab = styleTab >= 0 ? styleTab : premiumActive() ? 1 : 0;
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setGravity(Gravity.CENTER_VERTICAL);
+        tabs.addView(segGroup(new String[]{"Temas gratis", "Temas premium"}, tab, new IntCb() { public void on(int i) {
+            styleTab = i;
+            settingsScroll = null;   // la otra pestaña empieza arriba
+            showSettings(C_STYLE);
+        }}));
+        tabs.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        tabs.addView(segGroup(new String[]{"Horizontal", "Vertical"}, portrait ? 1 : 0, new IntCb() { public void on(int i) {
+            stylePreview = i;
+            stylePreviewFor = vertical;
+            showSettings(C_STYLE);
+        }}));
+        tabs.setPadding((int) (2 * s), 0, (int) (2 * s), (int) (12 * s));
         body.addView(tabs);
+        if (tab == 1) { premiumGallery(body, portrait); return; }
 
         // mismas reglas que la pantalla de inicio, para que la miniatura muestre lo que de verdad aparece
         boolean navShown = prefs.getInt("nav_btn_size", 0) != 3;
@@ -11964,7 +12163,6 @@ public class Main extends Activity {
                 public void onClick(View v) { applyFreeTheme(t); }
             });
         }
-        premiumGallery(body, portrait);
     }
 
     private static void multiLine(TextView v) {
@@ -12083,6 +12281,93 @@ public class Main extends Activity {
         r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cb.on(on ? 0 : 1); } });
     }
 
+    // ── 2.42 (Bloque 28, #91): las opciones según el tema puesto ──
+    // Cada tema premium arma la pantalla con su propio código y solo usa parte de las opciones de Pantalla de inicio y
+    // Barra de apps. Las que no usa se ven atenuadas, no se pueden tocar y dicen por qué; vuelven solas al cambiar de tema.
+
+    /** El tema premium en uso, o null con un tema gratis (el diseño clásico, donde todo aplica). */
+    private String themeId() { return premiumActive() ? prefs.getString("premium_theme", Aurora.ID) : null; }
+
+    /** Por qué la opción no cambia nada con el tema puesto (en español, con el nombre del tema), o null si aplica. */
+    private String themeOff(String opt) {
+        String id = themeId();
+        if (id == null) return null;
+        boolean au = Aurora.ID.equals(id), cob = Cobalto.ID.equals(id), fa = Faro.ID.equals(id), cb = Carbono.ID.equals(id),
+            cd = Cards.ID.equals(id), ck = Cockpit.ID.equals(id);
+        String r = null;
+        if ("player_side".equals(opt)) r = cb ? "Con {} el reproductor va sobre el mapa" : au || cob || fa ? "Con {} las tarjetas tienen un lugar fijo" : null;
+        else if ("show_player".equals(opt)) r = au || cob ? "Con {} las tarjetas tienen un lugar fijo" : null;
+        else if ("show_car".equals(opt)) r = au || cob ? "Con {} las tarjetas tienen un lugar fijo" : fa || cb ? "{} siempre muestra tu vehículo" : "{} no tiene tarjeta del vehículo";
+        else if ("speedo".equals(opt)) r = cb || cd || ck ? "{} tiene su propio velocímetro" : null;
+        else if ("map_gauge".equals(opt)) r = "{} tiene su propio velocímetro";
+        else if ("nav_btn".equals(opt)) r = fa || cb || cd || ck ? "Con {} se navega con «Ir a…» del mapa" : null;
+        else if ("dock_labels".equals(opt)) r = au || cob || fa || cb ? "La barra de {} no tiene espacio para los nombres" : null;
+        else if ("oil_home".equals(opt)) r = fa || cb || cd || ck ? "{} tiene su propia tarjeta de mantenimientos" : null;
+        return r == null ? null : r.replace("{}", Prem.name(id));
+    }
+
+    /** Atenúa la última fila de la tarjeta: no se puede tocar, dice por qué debajo del texto y al tocarla lo repite. */
+    private void dimLast(LinearLayout card, final String why) {
+        if (why == null || card == null) return;
+        LinearLayout r = null;
+        for (int i = card.getChildCount() - 1; i >= 0 && r == null; i--)
+            if (card.getChildAt(i) instanceof LinearLayout) r = (LinearLayout) card.getChildAt(i);
+        if (r == null) return;
+        lockTree(r);
+        r.setAlpha(0.42f);
+        if (r.getChildCount() > 0 && r.getChildAt(0) instanceof LinearLayout) {
+            TextView w = tv(why, 12, SOFT, false);
+            w.setSingleLine(false);
+            w.setTypeface(Typeface.create("sans-serif", Typeface.ITALIC));
+            w.setPadding(0, (int) (4 * s), 0, 0);
+            ((LinearLayout) r.getChildAt(0)).addView(w);
+        }
+        r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toast(why); } });
+    }
+
+    private static void lockTree(View v) {
+        v.setOnClickListener(null);
+        v.setOnLongClickListener(null);
+        v.setClickable(false);
+        v.setLongClickable(false);
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) lockTree(((ViewGroup) v).getChildAt(i));
+    }
+
+    /** Arriba de Pantalla de inicio y Barra de apps con un tema premium: cuál está puesto y qué significa lo atenuado. */
+    private void themeBanner(LinearLayout body) {
+        String id = themeId();
+        if (id == null) return;
+        LinearLayout b = new LinearLayout(this);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable d = round(RED_DARK, 16);
+        d.setStroke(Math.max(1, (int) s), (RED & 0x00FFFFFF) | 0x55000000);
+        b.setBackground(d);
+        b.setPadding((int) (16 * s), (int) (12 * s), (int) (12 * s), (int) (12 * s));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, 0, (int) (12 * s), 0);
+        TextView t = tv("Tema en uso: " + Prem.name(id), 15, TEXT, true);
+        t.setSingleLine(false);
+        col.addView(t);
+        TextView st = tv("Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.", 12, SOFT, false);
+        st.setSingleLine(false);
+        st.setPadding(0, (int) (3 * s), 0, 0);
+        col.addView(st);
+        b.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView btn = tv("Cambiar tema", 13, TEXT, true);
+        btn.setText(btn.getText() + " ");
+        btn.setEllipsize(null);
+        btn.setBackground(round(BTN, 16));
+        btn.setPadding((int) (14 * s), (int) (8 * s), (int) (14 * s), (int) (8 * s));
+        b.addView(btn);
+        View.OnClickListener go = new View.OnClickListener() { public void onClick(View v) { settingsSub = null; showSettings(C_STYLE); } };
+        btn.setOnClickListener(go);
+        b.setOnClickListener(go);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = (int) (4 * s);
+        body.addView(b, lp);
+    }
+
     private String appLabel(String key, String def) {
         String c = prefs.getString(key, null);
         return c == null ? def : labelOf(c);
@@ -12107,6 +12392,13 @@ public class Main extends Activity {
         segmented(un, "Velocidad", "Automático: mph en EE. UU. y Reino Unido", new String[]{"Auto", "km/h", "mph"}, "kmh".equals(su) ? 1 : "mph".equals(su) ? 2 : 0,
             new IntCb() { public void on(int i) {
                 prefs.edit().putString("speed_unit", i == 1 ? "kmh" : i == 2 ? "mph" : "auto").apply(); rebuild(); showSettings(settingsCat);
+            }});
+        // #87 (RGalindo2004): unidad del tablero para el aceite y los mantenimientos, aparte de la velocidad
+        String mu = prefs.getString("maint_unit", "same");
+        segmented(un, "Mantenimientos", "La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)",
+            new String[]{"Como la velocidad", "km", "mi"}, "km".equals(mu) ? 1 : "mi".equals(mu) ? 2 : 0,
+            new IntCb() { public void on(int i) {
+                prefs.edit().putString("maint_unit", i == 1 ? "km" : i == 2 ? "mi" : "same").apply(); rebuild(); showSettings(settingsCat);
             }});
         final String unitLbl = useMph() ? " mph" : " km/h";
         String[] offLbl = new String[SPEED_OFFSETS.length];
@@ -12192,12 +12484,13 @@ public class Main extends Activity {
         addIcon(o, 0, "oil_barrel");
         maintSection(body);
         LinearLayout h = section(body, "En el inicio");
-        if (carSpeed)
+        if (carSpeed) {
             toggle(h, "Mantenimiento en el inicio", "Junto a la velocidad se ve el más próximo (el aceite u otro). Los avisos siguen saliendo aunque lo ocultes",
                 prefs.getBoolean("oil_home", true), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("oil_home", i == 1).apply(); rebuild();
                 }});
-        else
+            dimLast(h, themeOff("oil_home"));
+        } else
             row(h, "Mantenimiento en el inicio", "Se muestra junto a la velocidad: activa «Velocidad y servicio» en Pantalla de inicio", null,
                 new Runnable() { public void run() { showSettings(C_HOME); } });
     }
@@ -12329,6 +12622,10 @@ public class Main extends Activity {
         segmented(tx, "Tamaño de la letra", "Para leer mejor de lejos o que quepa más", new String[]{"S", "M", "L", "XL"}, prefs.getInt("font_size", 1), new IntCb() { public void on(int i) {
             prefs.edit().putInt("font_size", i).apply(); rebuild(); showSettings(settingsCat);
         }});
+    }
+
+    /** Íconos de la barra y pack de íconos. Desde la 2.42 están en Barra de apps (antes en Apariencia). */
+    private void secIcons(LinearLayout body) {
         LinearLayout ic = section(body, "Íconos");
         boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
         segmented(ic, "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"NordDrive", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
@@ -12365,56 +12662,11 @@ public class Main extends Activity {
             }});
     }
 
-    /** Pantalla de inicio: qué tarjetas se ven, el mapa y la barra de arriba. */
+    /** Pantalla de inicio: qué tarjetas se ven, la barra de arriba y el diseño. Con un tema premium, lo que el tema no
+     *  usa sale atenuado y dice por qué (2.42, Bloque 28). El mapa pasó a Mapa y clima; el reposo y la pantalla
+     *  completa, a Sistema; los ajustes propios del tema, a Personalización. */
     private void catHome(LinearLayout body) {
-        if (premiumActive()) {
-            LinearLayout pn = section(body, "Tema premium");
-            String pid = prefs.getString("premium_theme", Aurora.ID);
-            LinearLayout r = rowBase(pn, I18n.t(Prem.name(pid)) + " · " + I18n.t("En uso"), "El tema arma la pantalla de inicio. Las tarjetas, la barra y el velocímetro de aquí se usan otra vez al quitarlo en Personalización.");
-            r.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_STYLE); } });
-            if (Carbono.ID.equals(pid)) {
-                final String[] ccols = Carbono.CAR_COLORS;
-                int cci = Math.max(0, java.util.Arrays.asList(ccols).indexOf(Carbono.car(prefs.getString("carb_car", "silver"))));
-                choice(pn, "Color del carro", "El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.", Carbono.CAR_NAMES, cci, new IntCb() { public void on(int i) {
-                    prefs.edit().putString("carb_car", ccols[i]).apply(); rebuild(); showSettings(C_HOME);
-                }});
-            }
-            if (Cards.ID.equals(pid)) {
-                final String[] dk = {"bottom", "left", "right"};
-                int di = Math.max(0, java.util.Arrays.asList(dk).indexOf(prefs.getString("cards_dock", "bottom")));
-                segmented(pn, "Barra de apps", noDock ? "Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo."
-                        : "A los costados, las tarjetas llegan hasta abajo.",
-                    new String[]{"Abajo", "Izquierda", "Derecha"}, di, new IntCb() { public void on(int i) {
-                        prefs.edit().putString("cards_dock", dk[i]).apply(); rebuild(); showSettings(C_HOME);
-                    }});
-            }
-            if (Cockpit.ID.equals(pid)) {
-                final String[] ck = {"left", "right", "bottom"};
-                int ci = Math.max(0, java.util.Arrays.asList(ck).indexOf(prefs.getString("ck_dock", "left")));
-                segmented(pn, "Barra de apps", noDock ? "Está oculta en Barra de apps → Diseño de la barra." : "A un costado o abajo de todo.",
-                    new String[]{"Izquierda", "Derecha", "Abajo"}, ci, new IntCb() { public void on(int i) {
-                        prefs.edit().putString("ck_dock", ck[i]).apply(); rebuild(); showSettings(C_HOME);
-                    }});
-                segmented(pn, "Reproductor de música", "Los mantenimientos van del otro lado.", new String[]{"Izquierda", "Derecha"},
-                    "right".equals(prefs.getString("ck_player", "left")) ? 1 : 0, new IntCb() { public void on(int i) {
-                        prefs.edit().putString("ck_player", i == 0 ? "left" : "right").apply(); rebuild(); showSettings(C_HOME);
-                    }});
-            }
-            if (Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Cards.ID.equals(pid) || Cockpit.ID.equals(pid)) {
-                if (Faro.ID.equals(pid)) {
-                final String[] cols = Faro.CAR_COLORS;
-                int ci = Math.max(0, java.util.Arrays.asList(cols).indexOf(Faro.car(prefs.getString("faro_car", "silver"))));
-                choice(pn, "Color del carro", "El carro del tema Faro, visto desde arriba. También se cambia con una presión larga sobre el carro.", Faro.CAR_NAMES, ci, new IntCb() { public void on(int i) {
-                    prefs.edit().putString("faro_car", cols[i]).apply(); rebuild(); showSettings(C_HOME);
-                }});
-                }
-                segmented(pn, "Intensidad del mapa", "Qué tan visible es el mapa sobre el fondo. Auto lo pone más fuerte en las pantallas sencillas de los radios y suave en las de alta gama. Súbela si al sol no se ve bien.",
-                    new String[]{"Auto", "Baja", "Media", "Alta"}, Math.max(-1, Math.min(2, prefs.getInt("faro_mapa", -1))) + 1, new IntCb() { public void on(int i) {
-                        if (i == 0) prefs.edit().remove("faro_mapa").apply(); else prefs.edit().putInt("faro_mapa", i - 1).apply();
-                        rebuild(); showSettings(C_HOME);
-                    }});
-            }
-        }
+        themeBanner(body);
         if (boxW > 0 && canVertical(boxW, boxH)) {
             // Solo en pantallas casi cuadradas o verticales (en las horizontales no tiene sentido).
             final String[] lk = {"auto", "horizontal", "vertical"};
@@ -12425,29 +12677,36 @@ public class Main extends Activity {
                     prefs.edit().putString("layout_mode", lk[i]).apply(); rebuild();
                 }});
         }
+        final String tid = themeId();
         LinearLayout lay = section(body, "Tarjetas");
-        // Sport Cockpit tiene su propio lado del reproductor arriba (en «Tema premium»): aquí no se repite
-        if (!(premiumActive() && Cockpit.ID.equals(prefs.getString("premium_theme", null))))
-        segmented(lay, "Reproductor de música", "Ponlo del lado del conductor para tenerlo a la mano", new String[]{"Izquierda", "Derecha"},
-            playerLeft ? 0 : 1, new IntCb() { public void on(int i) {
+        // una sola fila para el lado del reproductor: el del diseño clásico o el propio de Premium Cards y Sport Cockpit
+        final String psKey = Cockpit.ID.equals(tid) ? "ck_player" : Cards.ID.equals(tid) ? "cards_player" : "player_side";
+        boolean psLeft = "left".equals(prefs.getString(psKey, "player_side".equals(psKey) ? "right" : "left"));
+        segmented(lay, "Reproductor de música", Cockpit.ID.equals(tid) ? "Los mantenimientos van del otro lado." : "Ponlo del lado del conductor para tenerlo a la mano",
+            new String[]{"Izquierda", "Derecha"}, psLeft ? 0 : 1, new IntCb() { public void on(int i) {
                 // botones en el orden de la pantalla: izquierda, derecha
-                prefs.edit().putString("player_side", i == 0 ? "left" : "right").apply(); rebuild();
+                prefs.edit().putString(psKey, i == 0 ? "left" : "right").apply(); rebuild();
             }});
+        dimLast(lay, themeOff("player_side"));
         toggle(lay, "Tarjeta del reproductor", "Si la ocultas, el mapa gana espacio", showPlayer, new IntCb() { public void on(int i) {
             prefs.edit().putBoolean("show_player", i == 1).apply(); rebuild();
         }});
+        dimLast(lay, themeOff("show_player"));
         toggle(lay, "Tarjeta del vehículo", "Si la ocultas, la velocidad pasa arriba y el mapa y el reproductor ganan espacio", showCar, new IntCb() { public void on(int i) {
             prefs.edit().putBoolean("show_car", i == 1).apply(); rebuild();
         }});
+        dimLast(lay, themeOff("show_car"));
         toggle(lay, "Velocidad y servicio", "En la tarjeta del vehículo (o arriba si la ocultas). Apágalo si tu carro o pantalla no tiene GPS: la foto ocupa ese espacio",
             carSpeed, new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("car_speed", i == 1).apply(); rebuild();
             }});
-        if (carSpeed && showCar) {
+        // con un tema premium el velocímetro no depende de la tarjeta del vehículo del diseño clásico
+        if (carSpeed && (showCar || tid != null)) {
             segmented(lay, "Velocímetro", "En la tarjeta del vehículo. Toma el color de acento", new String[]{"Digital", "Analógico", "Mixto"},
                 prefs.getInt("speedo", 0), new IntCb() { public void on(int i) {
                     prefs.edit().putInt("speedo", i).apply(); rebuild();
                 }});
+            dimLast(lay, themeOff("speedo"));
         }
         // solo donde hay dónde dibujarlas: velocímetro analógico o mixto, Faro y Carbono (el digital de los demás
         // temas no tiene espacio libre al lado del número)
@@ -12458,44 +12717,6 @@ public class Main extends Activity {
                     // interruptor no cambiaba hasta salir y volver)
                     prefs.edit().putBoolean("speedo_rpm", i == 1).apply(); rebuild();
                 }});
-        LinearLayout mp = section(body, "Mapa");
-        final String[] connKeys = {"both", "aa", "cp", "none"};
-        choice(mp, "Botones de conexión", "Con uno o ninguno, el clima ocupa el espacio libre del mapa",
-            new String[]{"Android Auto y CarPlay", "Solo Android Auto", "Solo CarPlay", "Ninguno"},
-            Math.max(0, java.util.Arrays.asList(connKeys).indexOf(prefs.getString("conn_buttons", "both"))), new IntCb() { public void on(int i) {
-                prefs.edit().putString("conn_buttons", connKeys[i]).apply(); rebuild();
-            }});
-        final int nbSize = prefs.getInt("nav_btn_size", 0);
-        choice(mp, "Botón del navegador", "El botón redondo del mapa que abre tu app de navegación",
-            new String[]{"Normal", "Grande", "Muy grande", "Oculto"}, nbSize, new IntCb() { public void on(int i) {
-                prefs.edit().putInt("nav_btn_size", i).apply(); rebuild();
-            }});
-        if (nbSize != 3) {
-            final String[] sideKeys = {"auto", "left", "right"};
-            segmented(mp, "Lado del botón del navegador", "Automático: del lado del reproductor (el del conductor)",
-                new String[]{"Automático", "Izquierda", "Derecha"},
-                Math.max(0, java.util.Arrays.asList(sideKeys).indexOf(prefs.getString("nav_btn_side", "auto"))), new IntCb() { public void on(int i) {
-                    prefs.edit().putString("nav_btn_side", sideKeys[i]).apply(); rebuild();
-                }});
-        }
-        if (carSpeed && !showCar) {
-            final boolean mg = prefs.getBoolean("map_gauge", false);
-            toggle(mp, "Velocímetro sobre el mapa", "Redondo, en una esquina del mapa (en vez de la velocidad de arriba)", mg, new IntCb() { public void on(int i) {
-                prefs.edit().putBoolean("map_gauge", i == 1).apply(); rebuild();
-            }});
-            if (mg) {
-                final String[] corners = {"auto", "tl", "tr", "bl", "br"};
-                choice(mp, "Esquina del velocímetro", "Automático: arriba, en el lado contrario al botón del navegador",
-                    new String[]{"Automático", "Arriba a la izquierda", "Arriba a la derecha", "Abajo a la izquierda", "Abajo a la derecha"},
-                    Math.max(0, java.util.Arrays.asList(corners).indexOf(prefs.getString("map_gauge_corner", "auto"))), new IntCb() { public void on(int i) {
-                        prefs.edit().putString("map_gauge_corner", corners[i]).apply(); rebuild();
-                    }});
-                segmented(mp, "Tamaño del velocímetro", "En pantallas bajas se limita para no tapar el mapa", new String[]{"Pequeño", "Normal", "Grande"},
-                    prefs.getInt("map_gauge_size", 1), new IntCb() { public void on(int i) {
-                        prefs.edit().putInt("map_gauge_size", i).apply(); rebuild();
-                    }});
-            }
-        }
         LinearLayout top = section(body, "Barra de arriba");
         toggle(top, "Íconos de Wi-Fi y Bluetooth", "Arriba, junto al clima. Toca para encender o apagar; déjalo presionado para abrir sus ajustes",
             prefs.getBoolean("status_icons", true), new IntCb() { public void on(int i) {
@@ -12506,6 +12727,10 @@ public class Main extends Activity {
             new IntCb() { public void on(int i) {
                 prefs.edit().putString("clock", i == 1 ? "12" : i == 2 ? "24" : "auto").apply(); updateClock(); showSettings(settingsCat);
             }});
+    }
+
+    /** Pantalla en reposo (2.22). Desde la 2.42 está en Sistema. */
+    private void secIdle(LinearLayout body) {
         // 2.22: pantalla en reposo (#27, #28), apagada por defecto
         LinearLayout idl = section(body, "Pantalla en reposo");
         final boolean idleOn = prefs.getBoolean("idle_on", false);
@@ -12536,6 +12761,10 @@ public class Main extends Activity {
                 }});
             row(idl, "Ver ahora", "Toca la pantalla para volver", null, new Runnable() { public void run() { showIdle(); } });
         }
+    }
+
+    /** Ocultar la barra del sistema. Desde la 2.42 está en Sistema. */
+    private void secFullscreen(LinearLayout body) {
         if (SDK >= 19) {
             LinearLayout scr = section(body, "Pantalla completa");
             toggle(scr, "Ocultar la barra del sistema", "Esconde también la barra de navegación de tu pantalla (abajo o al costado). Desliza desde el borde para verla un momento",
@@ -12543,6 +12772,81 @@ public class Main extends Activity {
                     prefs.edit().putBoolean("hide_navbar", i == 1).apply();
                     noImmersive = false; stormCount = 0;
                     immersive(); rebuild(); showSettings(settingsCat);
+                }});
+        }
+    }
+
+    /** Botones del mapa del inicio (conexión, navegador, velocímetro sobre el mapa). Desde la 2.42 están en Mapa y clima. */
+    private void secMapButtons(LinearLayout body) {
+        LinearLayout mp = section(body, "Botones del mapa");
+        final String[] connKeys = {"both", "aa", "cp", "none"};
+        choice(mp, "Botones de conexión", "Con uno o ninguno, el clima ocupa el espacio libre del mapa",
+            new String[]{"Android Auto y CarPlay", "Solo Android Auto", "Solo CarPlay", "Ninguno"},
+            Math.max(0, java.util.Arrays.asList(connKeys).indexOf(prefs.getString("conn_buttons", "both"))), new IntCb() { public void on(int i) {
+                prefs.edit().putString("conn_buttons", connKeys[i]).apply(); rebuild();
+            }});
+        final int nbSize = prefs.getInt("nav_btn_size", 0);
+        choice(mp, "Botón del navegador", "El botón redondo del mapa que abre tu app de navegación",
+            new String[]{"Normal", "Grande", "Muy grande", "Oculto"}, nbSize, new IntCb() { public void on(int i) {
+                prefs.edit().putInt("nav_btn_size", i).apply(); rebuild();
+            }});
+        final String navOff = themeOff("nav_btn");
+        dimLast(mp, navOff);
+        if (nbSize != 3 && navOff == null) {
+            final String[] sideKeys = {"auto", "left", "right"};
+            segmented(mp, "Lado del botón del navegador", "Automático: del lado del reproductor (el del conductor)",
+                new String[]{"Automático", "Izquierda", "Derecha"},
+                Math.max(0, java.util.Arrays.asList(sideKeys).indexOf(prefs.getString("nav_btn_side", "auto"))), new IntCb() { public void on(int i) {
+                    prefs.edit().putString("nav_btn_side", sideKeys[i]).apply(); rebuild();
+                }});
+        }
+        final String mgOff = themeOff("map_gauge");
+        if (carSpeed && !showCar) {
+            final boolean mg = prefs.getBoolean("map_gauge", false);
+            toggle(mp, "Velocímetro sobre el mapa", "Redondo, en una esquina del mapa (en vez de la velocidad de arriba)", mg, new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("map_gauge", i == 1).apply(); rebuild();
+            }});
+            dimLast(mp, mgOff);
+            if (mg && mgOff == null) {
+                final String[] corners = {"auto", "tl", "tr", "bl", "br"};
+                choice(mp, "Esquina del velocímetro", "Automático: arriba, en el lado contrario al botón del navegador",
+                    new String[]{"Automático", "Arriba a la izquierda", "Arriba a la derecha", "Abajo a la izquierda", "Abajo a la derecha"},
+                    Math.max(0, java.util.Arrays.asList(corners).indexOf(prefs.getString("map_gauge_corner", "auto"))), new IntCb() { public void on(int i) {
+                        prefs.edit().putString("map_gauge_corner", corners[i]).apply(); rebuild();
+                    }});
+                segmented(mp, "Tamaño del velocímetro", "En pantallas bajas se limita para no tapar el mapa", new String[]{"Pequeño", "Normal", "Grande"},
+                    prefs.getInt("map_gauge_size", 1), new IntCb() { public void on(int i) {
+                        prefs.edit().putInt("map_gauge_size", i).apply(); rebuild();
+                    }});
+            }
+        }
+    }
+
+    /** Lo propio del tema premium en uso (color del carro, intensidad del mapa), arriba en Personalización (2.42). */
+    private void secThemeOwn(LinearLayout body) {
+        if (!premiumActive()) return;
+        String pid = prefs.getString("premium_theme", Aurora.ID);
+        if (!(Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Cards.ID.equals(pid) || Cockpit.ID.equals(pid))) return;
+        LinearLayout pn = section(body, "Ajustes de " + Prem.name(pid));
+        if (Carbono.ID.equals(pid)) {
+            final String[] ccols = Carbono.CAR_COLORS;
+            int cci = Math.max(0, java.util.Arrays.asList(ccols).indexOf(Carbono.car(prefs.getString("carb_car", "silver"))));
+            choice(pn, "Color del carro", "El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.", Carbono.CAR_NAMES, cci, new IntCb() { public void on(int i) {
+                prefs.edit().putString("carb_car", ccols[i]).apply(); rebuild(); showSettings(settingsCat);
+            }});
+        }
+        if (Faro.ID.equals(pid) || Carbono.ID.equals(pid) || Cards.ID.equals(pid) || Cockpit.ID.equals(pid)) {
+            if (Faro.ID.equals(pid)) {
+            final String[] cols = Faro.CAR_COLORS;
+            int ci = Math.max(0, java.util.Arrays.asList(cols).indexOf(Faro.car(prefs.getString("faro_car", "silver"))));
+            choice(pn, "Color del carro", "El carro del tema Faro, visto desde arriba. También se cambia con una presión larga sobre el carro.", Faro.CAR_NAMES, ci, new IntCb() { public void on(int i) {
+                prefs.edit().putString("faro_car", cols[i]).apply(); rebuild(); showSettings(settingsCat);
+            }});
+            }
+            segmented(pn, "Intensidad del mapa", "Qué tan visible es el mapa sobre el fondo. Auto lo pone más fuerte en las pantallas sencillas de los radios y suave en las de alta gama. Súbela si al sol no se ve bien.",
+                new String[]{"Auto", "Baja", "Media", "Alta"}, Math.max(-1, Math.min(2, prefs.getInt("faro_mapa", -1))) + 1, new IntCb() { public void on(int i) {
+                    if (i == 0) prefs.edit().remove("faro_mapa").apply(); else prefs.edit().putInt("faro_mapa", i - 1).apply();
+                    rebuild(); showSettings(settingsCat);
                 }});
         }
     }
@@ -12583,29 +12887,66 @@ public class Main extends Activity {
 
     /** Barra de apps: cómo se ve la barra, qué abre cada botón y el cajón. */
     private void catDock(LinearLayout body) {
+        themeBanner(body);
+        final String tid = themeId();
         LinearLayout lay = section(body, "Diseño de la barra");
-        segmented(lay, "Barra de botones", "Lateral: los botones van al costado y todo se ve más grande en pantallas bajas como 1280×480. Oculta: el botón Apps va arriba", new String[]{"Normal", "Compacta", "Lateral", "Oculta"},
-            noDock ? 3 : sideDock ? 2 : compactDock ? 1 : 0, new IntCb() { public void on(int i) {
-                prefs.edit().putString("dock_mode", i == 3 ? "none" : i == 2 ? "side" : i == 1 ? "compact" : "normal").apply(); rebuild();
-            }});
+        if (tid == null)
+            segmented(lay, "Barra de botones", "Lateral: los botones van al costado y todo se ve más grande en pantallas bajas como 1280×480. Oculta: el botón Apps va arriba", new String[]{"Normal", "Compacta", "Lateral", "Oculta"},
+                noDock ? 3 : sideDock ? 2 : compactDock ? 1 : 0, new IntCb() { public void on(int i) {
+                    prefs.edit().putString("dock_mode", i == 3 ? "none" : i == 2 ? "side" : i == 1 ? "compact" : "normal").apply(); rebuild();
+                }});
+        else
+            // 2.42: los temas premium no tienen barra compacta ni lateral (cada uno tiene la suya): solo se ve o se oculta.
+            // Al volver a mostrarla se conserva la compacta o la lateral que se usaba con el diseño clásico.
+            segmented(lay, "Barra de botones", "Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite",
+                new String[]{"Visible", "Oculta"}, noDock ? 1 : 0, new IntCb() { public void on(int i) {
+                    if (i == 1) prefs.edit().putString("dock_mode", "none").apply();
+                    else if (noDock) prefs.edit().putString("dock_mode", "normal").apply();
+                    rebuild();
+                }});
         if (!noDock) {
-            if (sideDock) {
+            if (tid == null && sideDock) {
                 String rs = prefs.getString("rail_side", "auto");
                 segmented(lay, "Lado de la barra lateral", "Automático: del lado del reproductor", new String[]{"Automático", "Izquierda", "Derecha"},
                     "left".equals(rs) ? 1 : "right".equals(rs) ? 2 : 0, new IntCb() { public void on(int i) {
                         prefs.edit().putString("rail_side", i == 1 ? "left" : i == 2 ? "right" : "auto").apply(); rebuild();
                     }});
             }
+            // 2.42 (#91): el lado de la barra de los temas que lo permiten, aquí donde uno lo busca (antes estaba en
+            // Pantalla de inicio → Tema premium). Carbono: a la izquierda o a la derecha (en vertical va abajo).
+            if (Carbono.ID.equals(tid) && !vertical) {
+                segmented(lay, "Lado de la barra", "Del lado del conductor (volante a la derecha: Derecha)", new String[]{"Izquierda", "Derecha"},
+                    "right".equals(prefs.getString("carb_dock", "left")) ? 1 : 0, new IntCb() { public void on(int i) {
+                        prefs.edit().putString("carb_dock", i == 1 ? "right" : "left").apply(); rebuild();
+                    }});
+            } else if (Cards.ID.equals(tid) || Cockpit.ID.equals(tid)) {
+                final boolean cd = Cards.ID.equals(tid);
+                final String key = cd ? "cards_dock" : "ck_dock";
+                String cur = prefs.getString(key, cd ? "bottom" : "left");
+                final String[] keys = {"left", "bottom", "right"};
+                int sel = "bottom".equals(cur) ? 1 : "right".equals(cur) ? 2 : 0;
+                segmented(lay, "Lado de la barra", cd ? "A los costados, las tarjetas llegan hasta abajo." : "A un costado o abajo de todo.",
+                    new String[]{"Izquierda", "Abajo", "Derecha"}, sel, new IntCb() { public void on(int i) {
+                        prefs.edit().putString(key, keys[i]).apply(); rebuild();
+                    }});
+            }
             toggle(lay, "Nombres de los botones", "Debajo de cada ícono de la barra", dockLabels, new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("dock_labels", i == 1).apply(); rebuild();
             }});
+            dimLast(lay, themeOff("dock_labels"));
             final String[] counts = {"4", "5", "6", "7", "8", "9", "10"};
             choice(lay, "Cantidad de botones", "«Apps» siempre queda al final", counts, dockCount - 4, new IntCb() { public void on(int i) {
                 prefs.edit().putInt("dock_count", i + 4).apply(); rebuild(); showSettings(settingsCat);
             }});
-            choice(lay, "Tamaño de los íconos", "«Muy grande» y «Enorme» también agrandan los nombres", new String[]{"Pequeño", "Normal", "Grande", "Muy grande", "Enorme"}, Math.max(0, Math.min(4, prefs.getInt("dock_icon_size", 1))), new IntCb() { public void on(int i) {
+            // Aurora, Cobalto, Faro y Carbono: la píldora no deja crecer los íconos más allá de «Grande»
+            boolean xlCap = Aurora.ID.equals(tid) || Cobalto.ID.equals(tid) || Faro.ID.equals(tid) || Carbono.ID.equals(tid);
+            choice(lay, "Tamaño de los íconos", xlCap ? "Con " + Prem.name(tid) + ", Muy grande y Enorme se ven como Grande" : "«Muy grande» y «Enorme» también agrandan los nombres",
+                new String[]{"Pequeño", "Normal", "Grande", "Muy grande", "Enorme"}, Math.max(0, Math.min(4, prefs.getInt("dock_icon_size", 1))), new IntCb() { public void on(int i) {
                 prefs.edit().putInt("dock_icon_size", i).apply(); rebuild(); showSettings(settingsCat);
             }});
+        }
+        secIcons(body);
+        if (!noDock) {
             LinearLayout c = section(body, "Botones (déjalos presionados en el inicio para cambiarlos)");
         for (int i = 0; i < dockCount; i++) {
             final int idx = i;
@@ -12643,6 +12984,7 @@ public class Main extends Activity {
     }
 
     private void catMapWeather(LinearLayout body) {
+        secMapButtons(body);   // 2.42: antes en Pantalla de inicio
         LinearLayout w = section(body, "Clima");
         toggle(w, "Mostrar el clima", "Arriba, junto al saludo (necesita internet)", prefs.getBoolean("weather_on", true), new IntCb() { public void on(int i) {
             prefs.edit().putBoolean("weather_on", i == 1).apply(); refreshWeatherNow(); showSettings(settingsCat);
@@ -12677,6 +13019,18 @@ public class Main extends Activity {
                 prefs.edit().putBoolean("map_heading", i == 1).apply(); LiveMapView.headingUp = i == 1;
                 if (liveMap != null) liveMap.invalidate(); showSettings(settingsCat);
             }});
+        // 2.43 (#62): vista inclinada; (#85): nombre de la calle debajo de la flecha
+        segmented(mo, "Vista del mapa", "3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D",
+            new String[]{"2D", "3D"}, prefs.getBoolean("map_tilt", false) ? 1 : 0, new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("map_tilt", i == 1).apply(); LiveMapView.tilt3d = i == 1;
+                if (liveMap != null) liveMap.invalidate(); showSettings(settingsCat);
+            }});
+        toggle(mo, "Nombre de la calle", "Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet",
+            prefs.getBoolean("map_road_name", true), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("map_road_name", i == 1).apply(); LiveMapView.roadLabel = i == 1;
+                if (i == 0) RoadName.clear();
+                if (liveMap != null) liveMap.invalidate(); showSettings(settingsCat);
+            }});
         // #68: «Abajo» deja ver más camino por delante al navegar con el mapa según la dirección (Centro = como siempre)
         segmented(mo, "Posición del carro", "Abajo: al navegar ves más camino por delante (con el mapa según tu dirección)",
             new String[]{"Centro", "Abajo"}, prefs.getInt("map_car_pos", 0) == 1 ? 1 : 0, new IntCb() { public void on(int i) {
@@ -12705,6 +13059,25 @@ public class Main extends Activity {
                 edit("tomtom_key", "Clave API gratis de TomTom", ""));
         }
         LinearLayout m = mo;
+        // #86 (RGalindo2004): modo del mapa aparte del de la interfaz (p. ej. menús siempre oscuros y el mapa claro de día)
+        final String[] mapModes = {"same", "dark", "light", "auto", "system"};
+        final String mapMode = prefs.getString("map_theme", "same");
+        choice(m, "Modo del mapa", "Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla",
+            new String[]{"Igual que la interfaz", "Oscuro", "Claro", "Auto", "Sistema"},
+            Math.max(0, java.util.Arrays.asList(mapModes).indexOf(mapMode)), new IntCb() { public void on(int i) {
+                prefs.edit().putString("map_theme", mapModes[i]).apply();
+                applyThemeNow(); applyAccent(); rebuild(); showSettings(settingsCat);
+            }});
+        if ("auto".equals(mapMode) && !"auto".equals(prefs.getString("theme", "dark"))
+                && !prefs.getBoolean("auto_bright", false) && !prefs.getBoolean("auto_sun", false)) {
+            // el horario es el mismo de Apariencia → Tema; aquí se puede cambiar sin pasar la interfaz a Auto
+            row(m, "Mapa oscuro desde", null, fmtMinutes(prefs.getInt("dark_start", 18 * 60)), new Runnable() { public void run() {
+                askDarkTime("dark_start", 18 * 60, "Mapa oscuro desde");
+            }});
+            row(m, "Mapa claro desde", null, fmtMinutes(prefs.getInt("dark_end", 6 * 60)), new Runnable() { public void run() {
+                askDarkTime("dark_end", 6 * 60, "Mapa claro desde");
+            }});
+        }
         segmented(m, "Brillo del mapa", "Solo en modo oscuro", new String[]{"Bajo", "Medio", "Alto"}, prefs.getInt("map_bright", 1), new IntCb() { public void on(int i) {
             prefs.edit().putInt("map_bright", i).apply(); rebuild();
         }});
@@ -13229,6 +13602,12 @@ public class Main extends Activity {
                     showSettings(settingsCat);
                 }});
             }});
+        // #60 (VishwaPrabhathiya): que la app elegida además empiece a sonar (apagado de fábrica)
+        if (bootApp.length() > 0)
+            toggle(hm, "Reproducir al abrir", "Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no",
+                prefs.getBoolean("boot_play", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("boot_play", i == 1).apply(); showSettings(settingsCat);
+                }});
         // 2.38 (#80, #48): bienvenida con el logo y saludo por voz; al activarla la voz viene encendida y se muestra una vez
         final boolean wOn = prefs.getBoolean("welcome_on", false);
         toggle(hm, "Bienvenida al encender", "Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla",
@@ -13251,6 +13630,9 @@ public class Main extends Activity {
         }
         // Salidas (issue #9): una pantalla Android 11 quedó atrapada en StradaOS tras elegirlo como launcher desde su
         // modo fábrica (toda app, incluso la ventana de desinstalar, se abría y volvía a StradaOS).
+        // 2.42: antes al final de Pantalla de inicio
+        secIdle(body);
+        secFullscreen(body);
         LinearLayout out = section(body, "Salir de NordDrive");
         row(out, "Abrir el launcher de fábrica", "Sale de NordDrive sin desinstalarlo", null, new Runnable() { public void run() { openFactoryLauncher(); } });
         row(out, "Desactivar NordDrive", "Si la pantalla quedó atrapada en NordDrive: se apaga solo, sin ventanas de Android", null, new Runnable() { public void run() { confirmDisableSelf(); } });
@@ -13575,16 +13957,54 @@ public class Main extends Activity {
             if (isFinishing()) return;
             final ComponentName cn = ComponentName.unflattenFromString(comp);
             if (cn == null || !launchComponent(cn)) return;
+            final boolean play = prefs.getBoolean("boot_play", false);
+            if (play) bootPlay(cn.getPackageName());
             h.postDelayed(new Runnable() { public void run() {
                 // si el usuario ya abrió otra cosa, no se le quita
                 String now = topPackage();
                 if (now != null && !now.equals(cn.getPackageName()) && !now.equals(getPackageName())) return;
+                if (getPackageName().equals(now) && hasWindowFocus()) return;   // ya está en el inicio
+                // 2.41: como la vuelta del Bluetooth (2.30): solo startActivity no traía StradaOS al frente (comprobado en
+                // los emuladores 4.1, 4.2, 6 y 14: se quedaba en la app abierta). Primero la tarea propia (REORDER_TASKS).
+                try { ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).moveTaskToFront(getTaskId(), 0); }
+                catch (Throwable e) { BtBridge.log("Al encender, moveTaskToFront: " + e); }
                 try {
                     startActivity(new Intent(Main.this, Main.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 } catch (Throwable ignored) { }
-            }}, 3500);
+                BtBridge.log("Al encender: vuelta al inicio");
+            }}, play ? 4500 : 3500);   // con «Reproducir al abrir», un poco más para que alcance a sonar
         }}, delay);
+    }
+
+    /**
+     * #60 (VishwaPrabhathiya): con la app de música recién abierta al encender, le pide reproducir. Primero la tecla
+     * ▶ dirigida a esa app (su receptor de teclas multimedia) y, si no suena, la tecla ▶ normal (la recibe la app
+     * que tiene la sesión multimedia, que suele ser la que se acaba de abrir). Es PLAY, no play/pausa: si la app ya
+     * empezó a sonar sola, no la pausa. Con Android Auto o CarPlay sonando no se toca nada (sonarían dos cosas).
+     */
+    private void bootPlay(final String pkg) {
+        final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        h.postDelayed(new Runnable() { public void run() {
+            try {
+                if (am.isMusicActive() || projectionActive()) return;
+                long t = SystemClock.uptimeMillis();
+                for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                    Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON);
+                    i.setPackage(pkg);
+                    i.putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(t, t, a, KeyEvent.KEYCODE_MEDIA_PLAY, 0));
+                    sendBroadcast(i);
+                }
+                BtBridge.log("Al encender: ▶ a " + pkg);
+            } catch (Throwable e) { Guard.log("Reproducir al abrir: " + e); }
+        }}, 2200);
+        h.postDelayed(new Runnable() { public void run() {
+            try {
+                if (am.isMusicActive() || projectionActive()) return;
+                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+                BtBridge.log("Al encender: ▶ por tecla multimedia (" + pkg + " no sonó con la primera)");
+            } catch (Throwable e) { Guard.log("Reproducir al abrir: " + e); }
+        }}, 3400);
     }
 
     /** Tabla de compatibilidad: qué función sirve desde qué Android o marca de pantalla, y cómo está aquí. */
@@ -13609,6 +14029,7 @@ public class Main extends Activity {
         compatLine(b, "Android Auto con Open Headunit", "Android 4.1+ · cable USB", true, installed(PKG_HUR) ? "Open Headunit instalado" : "falta instalar Open Headunit");
         compatLine(b, "Android Auto / CarPlay de la pantalla", "Si la pantalla lo trae", nativeProjectionApp() != null, nativeProjectionApp() != null ? labelOf(nativeProjectionApp()) : "no detectado");
         compatLine(b, "CarPlay", "Pantalla con CarPlay o adaptador USB", carPlayApp() != null, carPlayApp() != null ? labelOf(carPlayApp()) : "no detectado");
+        compatLine(b, "Mapa en 3D (inclinado) y nombre de la calle", "Android 4.1+", true, LiveMapView.fileMap != null ? "nombre de la calle desde el mapa sin conexión" : "nombre de la calle por internet (Photon)");
         compatLine(b, "Mapa con internet seguro (TLS 1.2)", "Android 4.1+ (NordDrive lo activa)", true, SDK < 20 ? "en Android 4.x solo algunos servidores de mapas responden" : null);
         compatLine(b, "Instalar actualizaciones desde la app", "Android 4.1+", true, SDK >= 26 ? "pide permiso «Instalar apps desconocidas»" : null);
         compatLine(b, "Íconos de Wi-Fi y Bluetooth arriba", "Android 4.1+", true, clwBt ? "Bluetooth: estado del celular desde la app de fábrica; toca para abrirla" : null);
@@ -13668,6 +14089,9 @@ public class Main extends Activity {
         logo.setImageBitmap(asset("logo.png"));
         r.addView(logo, 0, new LinearLayout.LayoutParams((int) (56 * s), (int) (56 * s)));
         ((LinearLayout.LayoutParams) r.getChildAt(1).getLayoutParams()).leftMargin = (int) (14 * s);
+        // 2.41: descarga oficial (por la página falsa stradaos.com)
+        row(c, "Descarga oficial", "NordDrive se descarga solo desde su GitHub", null,
+            new Runnable() { public void run() { linkDialog("Descarga oficial", "NordDrive se publica solo en su GitHub. Se basa en StradaOS (github.com/lordnordic-debug/StradaOS).", Updates.REPO_URL); } });
         row(c, "Versión", null, Updates.currentVersion(this), null);
         row(c, "Android de la pantalla", "Real: " + androidName(SDK) + " · ver qué funciona aquí", android.os.Build.VERSION.RELEASE + " (API " + SDK + ")", new Runnable() { public void run() { showCompat(); } });
         row(c, "Registro de fallos", "Cierres inesperados o bloqueos de NordDrive en esta pantalla", Guard.read(this) == null ? "Sin fallos" : "Ver",
@@ -13779,6 +14203,8 @@ public class Main extends Activity {
         box.setPadding(pad, pad / 2, pad, 0);
         TextView v = tv("Tienes la " + Updates.currentVersion(this) + " · nueva: " + r.version, 13, MUTED, false);
         box.addView(v);
+        // 2.41: aviso contra páginas falsas antes de las notas (se retira con «[](#sin-aviso)» en las notas; ver Updates)
+        if (Updates.scamNotice(r.notes)) box.addView(scamCard());
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         // las notas vienen en español y en inglés (y a veces en más idiomas): se muestra la del idioma elegido
         String nt = Updates.plain(Updates.localNotes(r.notes));
@@ -13787,7 +14213,8 @@ public class Main extends Activity {
         notes.setSingleLine(false);
         notes.setPadding(0, (int) (10 * s), 0, (int) (10 * s));
         sc.addView(notes);
-        box.addView(sc, new LinearLayout.LayoutParams(-1, (int) (200 * s)));
+        // con el aviso contra estafas las notas quedan un poco más bajas, para que la ventana quepa en 600 px
+        box.addView(sc, new LinearLayout.LayoutParams(-1, (int) ((Updates.scamNotice(r.notes) ? 150 : 200) * s)));
         AlertDialog.Builder b = new TB(this, dlg())
             .setTitle("Nueva versión de NordDrive")
             .setView(box);
@@ -13812,6 +14239,40 @@ public class Main extends Activity {
             })
             .setNegativeButton("Más tarde", null);
         b.show();
+    }
+
+    /**
+     * 2.41: tarjeta de aviso contra estafas (stradaos.com y páginas parecidas no son de StradaOS). Va en la ventana de
+     * «Nueva versión», antes de las notas. Los textos pasan por I18n como todos, así que entran en cada idioma nuevo.
+     */
+    private View scamCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        int p = (int) (12 * s);
+        card.setPadding(p, (int) (10 * s), p, (int) (10 * s));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(12 * s);
+        bg.setColor((RED & 0x00FFFFFF) | 0x22000000);
+        bg.setStroke(Math.max(1, (int) (1.5f * s)), (RED & 0x00FFFFFF) | 0x99000000);
+        card.setBackgroundDrawable(bg);
+        TextView t = tv("Cuidado con las estafas", 14, RED, true);
+        card.addView(t);
+        TextView m = tv("StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:", 13, TEXT, false);
+        m.setSingleLine(false);
+        m.setPadding(0, (int) (4 * s), 0, 0);
+        card.addView(m);
+        TextView links = tv(Updates.REPO_URL.replace("https://", "") + "\n" + Updates.SITE_URL.replace("https://", "").replaceAll("/$", ""), 13, TEXT, true);
+        links.setSingleLine(false);
+        links.setPadding(0, (int) (4 * s), 0, 0);
+        card.addView(links);
+        TextView f = tv("Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.", 12, MUTED, false);
+        f.setSingleLine(false);
+        f.setPadding(0, (int) (4 * s), 0, 0);
+        card.addView(f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = (int) (10 * s);
+        card.setLayoutParams(lp);
+        return card;
     }
 
     /** Descarga el APK y abre el instalador; si esta pantalla no puede conectarse, muestra el código QR. */
@@ -14722,14 +15183,15 @@ public class Main extends Activity {
                 launch(shown.get(p));
             }
         });
-        // Dejar presionada una app: ocultarla del cajón o abrir su información en Android.
+        // Dejar presionada una app: ocultarla del cajón, abrir su información en Android o cambiarle el ícono.
         grid.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             public boolean onItemLongClick(AdapterView<?> a, View v, int p, long id) {
                 final ResolveInfo r = shown.get(p);
                 new TB(Main.this, dlg())
                     .setTitle(String.valueOf(r.loadLabel(pm)))
-                    .setItems(new String[]{"Ocultar del cajón", "Desinstalar", "Información de la app", "Mover"}, new DialogInterface.OnClickListener() {
+                    .setItems(new String[]{"Ocultar del cajón", "Desinstalar", "Información de la app", "Mover", "Editar ícono"}, new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface d, int w) {
+                            if (w == 4) { editIcon(r); return; }
                             if (w == 3) {
                                 moving[0] = r;
                                 titleTv.setText(I18n.t("Toca el lugar donde quieres poner «" + r.loadLabel(pm) + "»"));
@@ -14894,6 +15356,303 @@ public class Main extends Activity {
             root.removeView(drawer);
             drawer = null;
         }
+    }
+
+    // ── ícono propio de una app (cajón → dejar presionada → «Editar ícono») ──
+    // El mismo para los dos temas o uno para el claro y otro para el oscuro. Se ve en el cajón y en los botones que
+    // abren esa app. Ver AppIcons.
+
+    private static final int REQ_ICON = 87;   // 86 es REQ_BTEXP_CREATE (2.38)
+    interface ImageCb { void on(CarPhoto.Opener o); }
+    interface BmpCb { void on(Bitmap b); }
+    /** Quien espera la imagen que devuelve la galería (el editor de íconos); null = nadie. */
+    private ImageCb iconWait;
+
+    private void editIcon(ResolveInfo r) {
+        float keep = s;
+        s = uiS;
+        try { editIcon0(r); } finally { s = keep; }
+    }
+
+    private void editIcon0(ResolveInfo r) {
+        final String key = AppIcons.key(r.activityInfo.packageName, r.activityInfo.name);
+        final Drawable stock = stockIcon(r);
+        // lo que se va a guardar: [0] = tema claro, [1] = tema oscuro; null = el ícono de siempre
+        final Bitmap[] img = {AppIcons.get(this, key, true), AppIcons.get(this, key, false)};
+        final boolean[] same = {!AppIcons.separate(this, key)};
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (24 * s), (int) (4 * s), (int) (24 * s), 0);
+        final Runnable[] draw = new Runnable[1];
+        draw[0] = new Runnable() { public void run() {
+            float keep = s;
+            s = uiS;   // se vuelve a dibujar al tocar: mismo tamaño que el resto del cajón
+            try { iconEditorView(box, stock, img, same, draw[0]); } finally { s = keep; }
+        }};
+        draw[0].run();
+        TB b = new TB(this, dlg()).raw();
+        b.setTitle(I18n.t("Editar ícono") + "  ·  " + r.loadLabel(getPackageManager()))
+            .setView(box)
+            .setPositiveButton(I18n.t("Guardar"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                // 2.41: «Uno para cada tema» sin ninguna imagen elegida no guarda nada (los dos quedan con el de siempre)
+                // y al volver a abrir sale «El mismo en los dos temas»; se avisa para que no parezca que se perdió
+                if (img[0] == null && img[1] == null && !AppIcons.has(Main.this, key)) {
+                    toast("No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una");
+                    return;
+                }
+                saveIcon(key, same[0], img[0], img[1]);
+            }})
+            .setNegativeButton(I18n.t("Cancelar"), null);
+        if (AppIcons.has(this, key)) b.setNeutralButton(I18n.t("Restablecer"), new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int w) { saveIcon(key, true, null, null); }
+        });
+        b.show();
+    }
+
+    /** Contenido del editor: «el mismo / uno para cada tema» y cómo se ve el ícono sobre cada tema. */
+    private void iconEditorView(final LinearLayout box, Drawable stock, final Bitmap[] img, final boolean[] same, final Runnable redraw) {
+        box.removeAllViews();
+        LinearLayout seg = new LinearLayout(this);
+        seg.setBackground(round(BTN, 18));
+        int p = (int) (3 * s);
+        seg.setPadding(p, p, p, p);
+        String[] opts = {"El mismo en los dos temas", "Uno para cada tema"};
+        for (int i = 0; i < 2; i++) {
+            final boolean one = i == 0, sel = one == same[0];
+            TextView o = tv(opts[i], 14, sel ? Color.WHITE : SOFT, sel);
+            o.setGravity(Gravity.CENTER);
+            o.setPadding((int) (10 * s), (int) (9 * s), (int) (10 * s), (int) (9 * s));
+            if (sel) o.setBackground(round(RED, 15));
+            o.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                if (one == same[0]) return;
+                same[0] = one;
+                if (one) {
+                    // un solo ícono: el que se ve ahora (o, si ese es el de siempre, el del otro tema)
+                    int now = LIGHT ? 0 : 1;
+                    Bitmap keep = img[now] != null ? img[now] : img[1 - now];
+                    img[0] = img[1] = keep;
+                }
+                redraw.run();
+            }});
+            seg.addView(o, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        box.addView(seg, new LinearLayout.LayoutParams(-1, -2));
+
+        // vista previa sobre el fondo de cada tema; tocarla elige la imagen
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < 2; i++) {
+            final int t = i;
+            boolean light = t == 0;
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            col.setPadding(0, (int) (14 * s), 0, (int) (12 * s));
+            col.setBackground(round(light ? 0xFFE9ECF1 : 0xFF15171C, 16));   // el fondo de los temas claro y oscuro
+            ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            if (img[t] != null) iv.setImageBitmap(img[t]);
+            else {
+                Drawable sd = stock;   // una copia para cada vista previa (un Drawable no se comparte entre dos vistas)
+                if (sd != null && sd.getConstantState() != null) sd = sd.getConstantState().newDrawable();
+                iv.setImageDrawable(sd);
+            }
+            col.addView(iv, new LinearLayout.LayoutParams((int) (64 * s), (int) (64 * s)));
+            TextView cap = tv(light ? "Claro" : "Oscuro", 14, light ? 0xFF3A404C : 0xFFC5C8CE, false);
+            cap.setGravity(Gravity.CENTER);
+            cap.setPadding(0, (int) (10 * s), 0, 0);
+            col.addView(cap, new LinearLayout.LayoutParams(-1, -2));
+            col.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                String title = same[0] ? "Ícono para los dos temas" : t == 0 ? "Ícono para el tema claro" : "Ícono para el tema oscuro";
+                iconSource(title, img[t] != null, new BmpCb() { public void on(Bitmap b) {
+                    if (same[0]) img[0] = img[1] = b;
+                    else img[t] = b;   // null = el ícono de siempre
+                    redraw.run();
+                }});
+            }});
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            if (i == 0) lp.rightMargin = (int) (12 * s);
+            row.addView(col, lp);
+        }
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+        rlp.topMargin = (int) (14 * s);
+        box.addView(row, rlp);
+        TextView hint = tv("Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente", 13, MUTED, false);
+        hint.setSingleLine(false);
+        hint.setEllipsize(null);
+        hint.setLineSpacing(0, 1.15f);
+        hint.setPadding(0, (int) (12 * s), 0, (int) (4 * s));
+        box.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** De dónde sale la imagen: la memoria o una USB, la galería o el ícono de siempre (b = null). */
+    private void iconSource(String title, boolean hasOwn, final BmpCb cb) {
+        String[] items = hasOwn ? new String[]{"Memoria / USB", "Galería", "Ícono original"} : new String[]{"Memoria / USB", "Galería"};
+        new TB(this, dlg())
+            .setTitle(title)
+            .setItems(items, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                final ImageCb read = new ImageCb() { public void on(CarPhoto.Opener o) { readIcon(o, cb); } };
+                if (w == 2) cb.on(null);
+                else if (w == 0) browseIconFiles(read);
+                else {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                        i.setType("image/*");
+                        iconWait = read;
+                        startActivityForResult(Intent.createChooser(i, I18n.t("Elige la imagen")), REQ_ICON);
+                    } catch (Throwable e) { iconWait = null; browseIconFiles(read); }
+                }
+            }})
+            .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    /** Abre la imagen en segundo plano y la deja cuadrada, del tamaño de un ícono. */
+    private void readIcon(final CarPhoto.Opener o, final BmpCb cb) {
+        final ProgressDialogLite pd = new ProgressDialogLite("Abriendo la imagen…");
+        new Thread(new Runnable() { public void run() {
+            Bitmap b = null;
+            try {
+                Bitmap src = CarPhoto.decode(o);
+                b = AppIcons.fit(src);
+                src.recycle();
+            } catch (Throwable e) { Guard.log("Ícono propio: " + e); }
+            final Bitmap fb = b;
+            runOnUiThread(new Runnable() { public void run() {
+                pd.dismiss();
+                if (fb == null) toast("No se pudo abrir la imagen");
+                else cb.on(fb);
+            }});
+        }}).start();
+    }
+
+    /** Las imágenes de la memoria y de las USB con su miniatura (también las pequeñas: un ícono pesa poco). */
+    private void browseIconFiles(final ImageCb cb) {
+        findImages(0, "Buscando imágenes…", new FilesCb() { public void on(List<File> found) {
+            if (found.isEmpty()) { toast("No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download."); return; }
+            float keep = s;
+            s = uiS;
+            try { imageList(found, cb); } finally { s = keep; }
+        }});
+    }
+
+    private void imageList(List<File> found, final ImageCb cb) {
+        final List<File> list = new ArrayList<File>(found.subList(0, Math.min(found.size(), 120)));
+        final HashMap<File, Bitmap> thumbs = new HashMap<File, Bitmap>();
+        final java.util.HashSet<File> asked = new java.util.HashSet<File>();
+        // miniaturas de a una en segundo plano: una foto grande tarda y la lista no se traba
+        final java.util.concurrent.ExecutorService work = java.util.concurrent.Executors.newSingleThreadExecutor();
+        final int px = (int) (44 * s);
+        BaseAdapter ad = new BaseAdapter() {
+            public int getCount() { return list.size(); }
+            public Object getItem(int p) { return list.get(p); }
+            public long getItemId(int p) { return p; }
+            public View getView(int p, View cv, ViewGroup parent) {
+                float keep = s;
+                s = uiS;
+                try { return row(p); } finally { s = keep; }
+            }
+            private View row(int p) {
+                final File f = list.get(p);
+                LinearLayout row = new LinearLayout(Main.this);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding((int) (24 * s), (int) (8 * s), (int) (20 * s), (int) (8 * s));
+                ImageView iv = new ImageView(Main.this);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                Bitmap b = thumbs.get(f);
+                if (b != null) iv.setImageBitmap(b);
+                else if (asked.add(f)) {
+                    try {
+                        work.execute(new Runnable() { public void run() {
+                            final Bitmap t = AppIcons.thumb(f, px);
+                            if (t != null) runOnUiThread(new Runnable() { public void run() { thumbs.put(f, t); notifyDataSetChanged(); } });
+                        }});
+                    } catch (Throwable ignored) { }   // la lista ya se cerró
+                }
+                row.addView(iv, new LinearLayout.LayoutParams(px, px));
+                LinearLayout txt = new LinearLayout(Main.this);
+                txt.setOrientation(LinearLayout.VERTICAL);
+                txt.setPadding((int) (14 * s), 0, 0, 0);
+                TextView name = tv("", 16, TEXT, false);
+                name.setText(f.getName());   // nombres de archivo: no se traducen
+                txt.addView(name);
+                TextView where = tv("", 12, MUTED, false);
+                where.setText(f.getParentFile() != null ? f.getParentFile().getName() : "");
+                where.setPadding(0, (int) (4 * s), 0, 0);
+                txt.addView(where);
+                row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+                return row;
+            }
+        };
+        AlertDialog d = new TB(this, dlg())
+            .setTitle("Elige la imagen")
+            .setAdapter(ad, new DialogInterface.OnClickListener() { public void onClick(DialogInterface di, int w) {
+                final File f = list.get(w);
+                cb.on(new CarPhoto.Opener() { public InputStream open() throws Exception { return new java.io.FileInputStream(f); } });
+            }})
+            .setNegativeButton("Cancelar", null)
+            .show();
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() { public void onDismiss(DialogInterface di) { work.shutdownNow(); } });
+    }
+
+    /** Apps del cajón sin StradaOS (para los ganchos de prueba de íconos). */
+    private List<ResolveInfo> iconTestApps() {
+        Intent i = new Intent(Intent.ACTION_MAIN);
+        i.addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> out = new ArrayList<ResolveInfo>();
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(i, 0))
+            if (!r.activityInfo.packageName.startsWith("com.stradaos.launcher")) out.add(r);
+        Collections.sort(out, new Comparator<ResolveInfo>() {
+            public int compare(ResolveInfo a, ResolveInfo b) { return a.activityInfo.packageName.compareTo(b.activityInfo.packageName); }
+        });
+        return out;
+    }
+
+    /**
+     * Gancho de prueba «icono-demo:1»: ícono propio (claro = cuadro rojo, oscuro = cuadro azul, con la inicial) a todas
+     * las apps del cajón, así la regresión los ve en el cajón y en la barra; «icono-demo:0» los quita.
+     */
+    private void iconDemo(boolean on) {
+        for (ResolveInfo r : iconTestApps()) {
+            String key = AppIcons.key(r.activityInfo.packageName, r.activityInfo.name);
+            if (!on) { saveIconQuiet(key, true, null, null); continue; }
+            String ch = String.valueOf(r.loadLabel(getPackageManager()));
+            ch = ch.length() > 0 ? ch.substring(0, 1).toUpperCase(ES) : "?";
+            saveIconQuiet(key, false, demoIcon(0xFFE53935, ch), demoIcon(0xFF1E88E5, ch));
+        }
+        prefs.edit().putLong("app_icons_at", System.currentTimeMillis()).apply();
+        boolean open = drawer != null;
+        rebuild();
+        if (open) openDrawer();
+    }
+
+    private static Bitmap demoIcon(int color, String ch) {
+        Bitmap b = Bitmap.createBitmap(AppIcons.SIZE, AppIcons.SIZE, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(b);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(color);
+        float r = AppIcons.SIZE * 0.22f;
+        c.drawRoundRect(new android.graphics.RectF(12, 12, AppIcons.SIZE - 12, AppIcons.SIZE - 12), r, r, p);
+        p.setColor(Color.WHITE);
+        p.setTextSize(AppIcons.SIZE * 0.5f);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        p.setFakeBoldText(true);
+        c.drawText(ch, AppIcons.SIZE / 2f, AppIcons.SIZE / 2f - (p.ascent() + p.descent()) / 2f, p);
+        return b;
+    }
+
+    private void saveIconQuiet(String key, boolean same, Bitmap light, Bitmap dark) {
+        try { AppIcons.save(this, key, same, light, same ? null : dark); }
+        catch (Throwable e) { Guard.log("Ícono de prueba: " + e); }
+    }
+
+    /** Guarda (o, con los dos en null, quita) el ícono propio y vuelve a dibujar el cajón y la pantalla de inicio. */
+    private void saveIcon(String key, boolean same, Bitmap light, Bitmap dark) {
+        try { AppIcons.save(this, key, same, light, same ? null : dark); }
+        catch (Throwable e) { Guard.log("Guardar ícono propio: " + e); toast("No se pudo guardar el ícono"); }
+        prefs.edit().putLong("app_icons_at", System.currentTimeMillis()).apply();   // avisa a la copia automática
+        boolean open = drawer != null;
+        rebuild();   // los botones de la barra que abren esta app
+        if (open) openDrawer();
     }
 
     // ───────────────────────── Escáner OBD-II (2.26) ─────────────────────────

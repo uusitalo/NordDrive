@@ -1,5 +1,15 @@
 # NordDrive changelog
 
+## 1.7.0 — 2026-12-01
+- **Updated to StradaOS 2.43.0** (automatic sync). All NordDrive features kept; every theme stays unlocked.
+- From StradaOS 2.43.0:
+  - **Settings that follow your theme.** With a premium theme, the options that theme doesn't use are dimmed and say why (for example, “In Carbono the player sits on the map”). They work again on their own if you change themes.
+  - **Right-hand drive.** Carbono can put the app bar on the right, and Premium Cards the music player on the right (thanks, a808designs-cell). The bar position for Premium Cards and Sport Cockpit is now in Settings → App bar.
+  - **Settings in three groups:** Display, Your car and StradaOS. The map buttons moved to Map & weather; the idle screen and full screen to System; the bar icons to App bar; the theme's car color and map intensity to Personalization.
+  - **Personalization with tabs** “Free themes” and “Premium themes”, two themes per row and a Dark | Light switch on each preview.
+- Full upstream notes: https://github.com/lordnordic-debug/StradaOS/releases/tag/v2.43.0
+- NordDrive side (merged by hand): the settings group is called NordDrive; the new theme gallery shows Revontuli, Kaamos and Ruska with their own previews and says all themes are free; "Official download" points to NordDrive's GitHub; StradaOS's fake-site warning is not shown in NordDrive's update window.
+
 ## 1.6.0 — 2026-11-29
 - **Updated to StradaOS 2.40.0** (from 2.29.0, 172 upstream changes). New from upstream:
   - Three new home themes: **Carbono**, **Premium Cards** and **Sport Cockpit** — all unlocked, like every theme in NordDrive (no license key needed).

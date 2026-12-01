@@ -1942,3 +1942,67 @@ Próximos mantenimientos	Ближайшее обслуживание
 Los mantenimientos van del otro lado.	Обслуживание будет с другой стороны.
 A un costado o abajo de todo.	Сбоку или в самом низу.
 Está oculta en Barra de apps → Diseño de la barra.	Скрыта в разделе «Панель приложений → Расположение панели».
+# ícono propio de cada app: el mismo para los dos temas o uno para cada tema
+Editar ícono	Изменить значок
+El mismo en los dos temas	Одинаковый для обеих тем
+Uno para cada tema	Свой для каждой темы
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Нажмите на значок, чтобы изменить его. Лучше всего квадратное изображение PNG с прозрачным фоном
+Ícono para los dos temas	Значок для обеих тем
+Ícono para el tema claro	Значок для светлой темы
+Ícono para el tema oscuro	Значок для тёмной темы
+Ícono original	Исходный значок
+Elige la imagen	Выберите изображение
+Buscando imágenes…	Поиск изображений…
+Abriendo la imagen…	Открываем изображение…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Изображения (.png/.jpg) не найдены. Скопируйте их на USB-накопитель или в папку Download.
+No se pudo guardar el ícono	Не удалось сохранить значок
+# 2.41: modo del mapa aparte (#86), unidad de los mantenimientos (#87) y reproducir al encender (#60)
+Modo del mapa	Режим карты
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Отдельно от темы интерфейса. Авто: по расписанию. Система: следует тёмной теме экрана
+Igual que la interfaz	Как в интерфейсе
+Mapa oscuro desde	Тёмная карта с
+Mapa claro desde	Светлая карта с
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Единица вашей приборной панели, для масла и обслуживания (например, импортный автомобиль, который показывает мили)
+Como la velocidad	Как у скорости
+Reproducir al abrir	Воспроизводить при открытии
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Просит приложение начать воспроизведение. Почти все музыкальные приложения это принимают; некоторые штатные радио — нет
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Вы не выбрали изображение: значок остаётся прежним. Нажмите «Светлый» или «Тёмный», чтобы выбрать
+# 2.41: aviso contra páginas falsas (stradaos.com)
+Cuidado con las estafas	Осторожно, мошенники
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS бесплатен и не продаётся. stradaos.com и похожие сайты не наши: ничего там не оплачивайте и не скачивайте. Единственные официальные источники:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Если когда-нибудь появится новый сайт, мы объявим об этом здесь и там, где всегда рассказывали о StradaOS.
+Descarga oficial	Официальная загрузка
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS бесплатен. Скачивайте его только с GitHub или с нашего сайта
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS бесплатен и не продаётся. Единственные официальные источники — GitHub (github.com/lordnordic-debug/StradaOS) и наш сайт:
+# 2.42 (Bloque 28): opciones según el tema, Personalización y Ajustes en grupos
+Con {} el reproductor va sobre el mapa	В теме {} плеер лежит на карте
+Con {} las tarjetas tienen un lugar fijo	В теме {} у карточек фиксированное место
+{} siempre muestra tu vehículo	{} всегда показывает ваш автомобиль
+{} no tiene tarjeta del vehículo	В теме {} нет карточки автомобиля
+{} tiene su propio velocímetro	У темы {} свой спидометр
+Con {} se navega con «Ir a…» del mapa	В теме {} навигация через «Куда…» на карте
+La barra de {} no tiene espacio para los nombres	На панели {} нет места для названий
+{} tiene su propia tarjeta de mantenimientos	У темы {} своя карточка обслуживания
+Tema en uso: {}	Текущая тема: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Приглушённые настройки ничего не меняют в этой теме. Они снова заработают, если сменить тему.
+Cambiar tema	Сменить тему
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	В премиум-теме панель можно только показать или скрыть. Сторона — ниже, если тема это позволяет
+Visible	Показана
+Lado de la barra	Сторона панели
+Del lado del conductor (volante a la derecha: Derecha)	Со стороны водителя (правый руль: Справа)
+Con {}, Muy grande y Enorme se ven como Grande	В теме {} «Очень крупные» и «Огромные» выглядят как «Крупные»
+Botones del mapa	Кнопки карты
+Ajustes de {}	Настройки {}
+Pantalla	Экран
+Tu carro	Ваш автомобиль
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto бесплатны. Остальные открываются пожертвованием 5 USD или 8 USD за две темы. Все функции StradaOS остаются бесплатными.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto бесплатны. Остальные открываются пожертвованием. Все функции StradaOS остаются бесплатными.
+Quitar	Убрать
+Ver más	Подробнее
+Vista del mapa	Вид карты
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: карта наклоняется, и впереди видно больше дороги (лучше с «По направлению движения»). Если экран тормозит, вернитесь к 2D
+Nombre de la calle	Название улицы
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Под машиной, как в Waze. С офлайн-картой берётся из файла .map; иначе запрашивается через интернет
+Mapa en 3D (inclinado) y nombre de la calle	3D-карта (наклонная) и название улицы
+nombre de la calle desde el mapa sin conexión	название улицы из офлайн-карты
+nombre de la calle por internet (Photon)	название улицы через интернет (Photon)
